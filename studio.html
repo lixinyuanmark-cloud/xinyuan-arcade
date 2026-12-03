@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>发布控制台 · Xinyuan's Arcade</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1020;
+      color: #f4f7ff;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      line-height: 1.6;
+    }
+    a { color: #6c8cff; text-decoration: none; }
+    h1 { margin: 12px 0 6px; }
+    .hint { color: #9aa7c7; font-size: 0.92rem; margin-bottom: 24px; }
+    .card {
+      background: #151c36;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    label { display: grid; gap: 6px; font-size: 0.9rem; color: #c7d2ee; }
+    input, textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #f4f7ff;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #08121f;
+      background: linear-gradient(135deg, #35d6a6, #6c8cff);
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .status.ok { display: block; background: rgba(53, 214, 166, 0.15); border: 1px solid rgba(53, 214, 166, 0.4); }
+    .status.err { display: block; background: rgba(255, 92, 114, 0.15); border: 1px solid rgba(255, 92, 114, 0.4); }
+  </style>
+</head>
+<body>
+  <p><a href="/">← 返回游戏大厅</a></p>
+  <h1>🛠️ 手动发布控制台（备用）</h1>
+  <p class="hint">平时让 ChatGPT 自动发布即可；如想手动粘贴或拖入单个 HTML 文件发布，可用这里。</p>
+
+  <form class="card" id="pub-form">
+    <label>
+      发布口令（PUBLISH_TOKEN，仅暂存在当前标签页）
+      <input type="password" id="token" required placeholder="输入你的发布口令" />
+    </label>
+    <div class="row">
+      <label>
+        游戏英文 ID（用于网址，如 snake）
+        <input type="text" id="slug" required pattern="[a-z0-9-]+" placeholder="my-cool-game" />
+      </label>
+      <label>
+        游戏名称
+        <input type="text" id="title" required placeholder="贪吃蛇大作战" />
+      </label>
+    </div>
+    <div class="row">
+      <label>
+        图标 Emoji
+        <input type="text" id="emoji" value="🎮" maxlength="8" />
+      </label>
+      <label>
+        标签（英文逗号分隔）
+        <input type="text" id="tags" placeholder="Arcade, Fun" />
+      </label>
+    </div>
+    <label>
+      一句话简介
+      <input type="text" id="description" placeholder="方向键或触屏控制，吃苹果变长！" />
+    </label>
+    <label>
+      从本地选择 .html 文件（可选，选完自动填入下方代码框）
+      <input type="file" id="file-picker" accept=".html,.htm" />
+    </label>
+    <label>
+      完整单文件 HTML 代码
+      <textarea id="html" required placeholder="<!DOCTYPE html>..."></textarea>
+    </label>
+    <button type="submit" id="submit-btn">🚀 发布到 xinyuan.li</button>
+    <div id="status" class="status"></div>
+  </form>
+
+  <script>
+    const tokenInput = document.getElementById("token");
+    const saved = sessionStorage.getItem("xinyuan_pub_token");
+    if (saved) tokenInput.value = saved;
+
+    document.getElementById("file-picker").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("html").value = await file.text();
+      if (!document.getElementById("slug").value) {
+        const base = file.name.replace(/\.html?$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        if (base && base !== "index") document.getElementById("slug").value = base;
+      }
+    });
+
+    document.getElementById("pub-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      const status = document.getElementById("status");
+      const token = tokenInput.value.trim();
+      sessionStorage.setItem("xinyuan_pub_token", token);
+
+      btn.disabled = true;
+      status.className = "status ok";
+      status.textContent = "正在提交到 GitHub 并触发发布...";
+
+      try {
+        const res = await fetch("/api/publish", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            slug: document.getElementById("slug").value.trim(),
+            title: document.getElementById("title").value.trim(),
+            emoji: document.getElementById("emoji").value.trim() || "🎮",
+            description: document.getElementById("description").value.trim(),
+            tags: document.getElementById("tags").value.split(",").map((s) => s.trim()).filter(Boolean),
+            html: document.getElementById("html").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        status.className = "status ok";
+        status.innerHTML = `✅ 发布成功！约 20–30 秒后生效：<a href="${data.playUrl}" target="_blank">${data.playUrl}</a>`;
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = "❌ 发布失败：" + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

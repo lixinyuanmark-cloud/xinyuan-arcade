@@ -1,0 +1,93 @@
+openapi: 3.1.0
+info:
+  title: Xinyuan's Arcade Publisher API
+  version: 1.0.0
+  description: List, inspect, and publish single-file HTML5 games to Xinyuan's Arcade (https://xinyuan.li).
+servers:
+  - url: https://xinyuan.li
+paths:
+  /api/games:
+    get:
+      operationId: getGames
+      summary: List all published games or fetch one game's HTML source code
+      description: Call without slug to list all published games. Call with slug to fetch an existing game's metadata and HTML source before modifying it.
+      x-openai-isConsequential: false
+      parameters:
+        - name: slug
+          in: query
+          required: false
+          description: Optional lowercase game slug (e.g. star-catcher) to fetch its HTML source code.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Game list or single game details with HTML
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/publish:
+    post:
+      operationId: publishGame
+      summary: Publish or update a single-file HTML5 game on xinyuan.li
+      description: Creates or updates games/<slug>/index.html and games.json in one atomic commit and triggers Cloudflare Pages deployment.
+      x-openai-isConsequential: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - slug
+                - title
+                - html
+              properties:
+                slug:
+                  type: string
+                  description: URL-safe lowercase ID using only a-z, 0-9, and hyphens (e.g. snake-rush).
+                title:
+                  type: string
+                  description: Display title of the game (max 80 chars).
+                description:
+                  type: string
+                  description: Short fun summary of how to play (max 240 chars).
+                emoji:
+                  type: string
+                  description: Single emoji icon for the arcade card (e.g. 🚀).
+                tags:
+                  type: array
+                  maxItems: 5
+                  items:
+                    type: string
+                  description: Up to 5 short tags such as Arcade, Puzzle, Action.
+                html:
+                  type: string
+                  description: Complete standalone single-file HTML5 document (inline CSS and JS, no external dependencies, under 512 KB).
+      responses:
+        "200":
+          description: Published successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  action:
+                    type: string
+                  slug:
+                    type: string
+                  playUrl:
+                    type: string
+                  arcadeUrl:
+                    type: string
+                  deployNote:
+                    type: string
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []
