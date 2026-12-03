@@ -204,6 +204,21 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .meter { height:7px; background:#111810; border:1px solid #495244; border-radius:2px; }
 .meter > i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#914335,#d77459); transition:width .13s ease-out; }
 .meter.xp > i { background:linear-gradient(90deg,#40845d,#a2d1a2); }
+.campaign-brief { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; padding:7px 12px; border-top:1px solid #3c503e; background:#202b23; }
+.campaign-brief strong { color:#e1cf99; font-size:.8rem; }
+.campaign-brief span { color:#cbd6bd; font-size:.78rem; }
+.campaign-board { display:grid; gap:6px; padding:8px 12px 9px; border-top:1px solid #425744; background:#1b271f; }
+.campaign-summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+.campaign-summary strong { color:#efdbac; font-size:.84rem; margin-right:auto; }
+.campaign-summary span { font:650 .72rem var(--mono); }
+.campaign-summary .count-allied { color:#a6dcb6; }
+.campaign-summary .count-enemy { color:#f1a698; }
+.campaign-fronts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.campaign-front { --front:#e1c68c; display:grid; gap:1px; padding:4px 6px; border:1px solid #455847; border-left:3px solid var(--front); border-radius:3px; background:#151f18; line-height:1.25; }
+.campaign-front[data-pressure="held"] { --front:#91d8ab; }
+.campaign-front[data-pressure="under-fire"] { --front:#f0a094; }
+.campaign-front strong { color:#e6e6d3; font-size:.76rem; }
+.campaign-front span { color:var(--front); font-size:.69rem; }
 .squad-strip { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:8px 12px; border-top:1px solid #3c503e; background:#202c24; }
 .squad-title { display:grid; gap:2px; color:#d2ecd5; font-size:.84rem; }
 .squad-title span { color:#b4c7af; font:.7rem var(--mono); }
@@ -459,6 +474,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         </div>
         <div id="chapters" class="chapters" aria-label="Select a stage"></div>
         <div id="difficulties" class="difficulties" role="group" aria-label="Select difficulty"></div>
+        <div class="campaign-brief" id="campaign-brief" hidden>
+          <strong>Three-front campaign</strong>
+          <span id="campaign-muster"></span>
+        </div>
         <div class="endless-summary" id="endless-summary" aria-label="Endless progress and records" hidden>
           <div><small id="endless-detail">Reinforcements</small><strong id="endless-wave">No time limit</strong></div>
           <div><small>Longest Survival</small><strong id="endless-best-time">—</strong></div>
@@ -503,6 +522,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           <div class="bar-block"><div class="bar-label"><span>Health <small id="shield-amount" class="shield-amount" hidden></small></span><strong id="hp-text">136 / 136</strong></div><div id="hp-bar" class="meter hp" role="progressbar" aria-label="Health"><i></i></div></div>
           <div class="bar-block"><div class="bar-label"><span>Level <b id="level">1</b></span><strong id="xp-text">0 / 6</strong></div><div id="xp-bar" class="meter xp" role="progressbar" aria-label="Experience"><i></i></div></div>
         </div>
+        <section id="campaign-board" class="campaign-board" aria-label="Campaign front lines" hidden>
+          <div class="campaign-summary">
+            <strong id="campaign-wave"></strong>
+            <span class="count-allied" id="campaign-allies"></span>
+            <span class="count-enemy" id="campaign-enemies"></span>
+          </div>
+          <div class="campaign-fronts" id="campaign-fronts"></div>
+        </section>
         <div id="squad" class="squad-strip" aria-label="Allied squad" hidden>
           <div class="squad-title"><strong>Squad</strong><span id="squad-count"></span></div>
           <div class="squad-roster" id="squad-roster"></div>
@@ -537,7 +564,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         </section>
       </aside>
     </div>
-    <div class="control-hints"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <span>or arrow keys to move</span></span><span><kbd>SPACE</kbd> <span>Dash</span></span><span><kbd>Q</kbd> <span>Rally the squad</span></span><span><kbd>ESC</kbd> <span>Pause</span></span><span class="touch-hint">Drag to move. Tap Dash to evade or Rally to support your squad.</span></div>
+    <div class="control-hints"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <span>or arrow keys to move</span></span><span><kbd>SPACE</kbd> <span>Dash</span></span><span><kbd>Q</kbd> <span>Rally allies</span></span><span><kbd>ESC</kbd> <span>Pause</span></span><span class="touch-hint">Drag to move. Tap Dash to evade or Rally to support your squad.</span></div>
   </main>
   <div class="screen overlay" id="overlay" hidden>
     <div class="dialog run-dialog" id="run-dialog" role="dialog" aria-modal="true" aria-labelledby="run-title" tabindex="-1"></div>
@@ -552,7 +579,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div><dt>Moving and Dashing</dt><dd>Use WASD, the arrow keys, or drag on the battlefield to move. Skills fire automatically. Press Space or tap Dash to dash and avoid damage.</dd></div>
       <div><dt>Enemy Units</dt><dd>Shield soldiers advance up close and ranged soldiers fire orbs. Siege engines mark their impact zones with red circles. Vanguards flank from the jungle.</dd></div>
       <div><dt>Chests and Traps</dt><dd>Walk up to open a chest. Supply Chests restore HP and grant XP. Armory Chests offer gear or upgrades. You or an enemy can trigger spike plates and frost traps. Steam vents fire on a timer. Trap blasts affect every unit inside the warning circle.</dd></div>
-      <div><dt>Squad and Pincer Assaults</dt><dd>Three guards intercept enemies and two archers fire from the rear. Each campaign stage has five pincer assaults. Press Q or tap Rally to regroup allies, restore 22 HP to each, and briefly speed up their attacks. Ally kills drop XP, and fallen allies return after 16 seconds.</dd></div>
+      <div><dt>Campaign Fronts</dt><dd>Three allied companies advance along the top, middle, and bottom lanes. Watch the front-line panel and move between lanes to help where the enemy is gaining ground. The commander arrives after the last waves.</dd></div>
+      <div><dt>Rally and Reinforce</dt><dd>Your five escorts follow you. Press Q or tap Rally to regroup them and restore 22 HP to every standing ally. All allies briefly attack faster, and campaign companies hold their lanes. Fallen troops return after 16 seconds. Their kills drop XP.</dd></div>
       <div><dt>Command Skills</dt><dd>Level up to learn Shield Formation, Field Aid, and Volley. These are favored at level 5. They occupy active skill slots, fire automatically when their conditions are met, and can evolve with matching gear.</dd></div>
       <div><dt>Upgrades and Gear</dt><dd>Collect XP shards and pick one of three upgrades at each level. You can reroll twice per run. Equip up to 6 active skills, 6 gear items, and 3 passives. Active skills cap at level 5, while gear and passives cap at level 3. Passives are offered at level 3.</dd></div>
       <div><dt>Skill Evolutions</dt><dd>Select a skill in your build to see its matching gear. Either of the two listed items qualifies for a faction skill. Once a skill is maxed and you have matching gear, it can evolve from a level-up or a chest dropped by an Elite Standard-Bearer.</dd></div>
@@ -569,6 +597,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const DASH_COOLDOWN=3.4, DASH_DURATION=.22, DASH_SPEED=650;
   const RALLY_COOLDOWN=16, RALLY_DURATION=4.8, REINFORCE_DELAY=16;
   const ENEMY_LIMIT=160;
+  const CAMPAIGN_LIMIT=144, COMPANY_SIZE=12;
   const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120;
   const SKILL_LIMIT=6, GEAR_LIMIT=6, PASSIVE_LIMIT=3;
   const DIFFICULTIES={
@@ -826,6 +855,42 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.signal={title:'Endless Mode',body:'Reinforcements keep coming. A new wave starts every 30 seconds.',tone:'start',until:2.8};
     return g;
   }
+  function campaignWaveSize(chapter,difficulty,wave=1) {
+    const strength=17+chapter*2+Math.min(6,wave-1);
+    return Math.round(strength*DIFFICULTIES[difficulty].assaultSize);
+  }
+  function lanePoint(lane,x) {
+    const i=lane.findIndex(point=>point.x>=x);
+    if(i<1) return {x,y:lane.at(i===0?0:-1).y};
+    const from=lane[i-1], to=lane[i];
+    return {x,y:from.y+(to.y-from.y)*(x-from.x)/(to.x-from.x)};
+  }
+  function companyMember(g,slot,returning=false) {
+    const {lane,row,rank}=slot, archer=slot.kind==='archer';
+    const front=g.campaign.fronts[lane];
+    const x=(returning?112:front.flag.x-126)-row*33;
+    const post=lanePoint(front.route,x);
+    const unit=squadMember(g.heroPos,slot,returning);
+    const maxHp=archer?42:65;
+    return {...unit,x,y:post.y+rank*32,look:1,hp:maxHp,maxHp,lane,cd:.3+row*.23+Math.abs(rank)*.12};
+  }
+  function createCampaign(hero,seed,chapter,faction,difficulty) {
+    const g=create(hero,seed,chapter,faction,difficulty);
+    const map=CHAPTERS[g.chapter], size=campaignWaveSize(g.chapter,g.difficulty);
+    const fronts=map.lanes.map(route=>({route,flag:route[2],allies:COMPANY_SIZE,enemies:size,pressure:'contested',pending:0,rank:0}));
+    g.campaign={fronts,wave:1,nextWave:13*DIFFICULTIES[g.difficulty].spawnInterval,dispatchAt:0,friendly:COMPANY_SIZE*fronts.length+SQUAD_ROSTER.length,hostile:0,fallen:0};
+    for(const [lane,front] of fronts.entries()) {
+      for(let i=0;i<COMPANY_SIZE;i+=1) {
+        const row=Math.floor(i/4), rank=i%4-1.5, kind=row===2?'archer':'guard';
+        const slot={lane,row,rank,kind};
+        g.squad.units.push(companyMember(g,slot));
+      }
+      for(let i=0;i<size;i+=1) campaignTroop(g,front,i,true);
+    }
+    campaignCensus(g);
+    signal(g,map.name,'Allied companies are advancing on three fronts.','start',2.7);
+    return g;
+  }
   function stats(g) {
     const p=g.heroPos, gear=p.gear, base=baseStats(g.hero,g.faction,g.difficulty);
     const blood=p.hp<=p.maxHp*GEAR.blood.threshold?GEAR.blood.bonus*(gear.blood??0):0;
@@ -890,6 +955,20 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.enemies.push(unit);
     return unit;
   }
+  function campaignTroop(g,front,rank,opening=false) {
+    const lane=front.route, row=Math.floor(rank/4), depth=rank%4-1.5;
+    const x=(opening?front.flag.x+198:lane[4].x-15)+(opening?row*34:-row%4*31);
+    const entry=lanePoint(lane,x);
+    const pool=g.chapter===0&&g.campaign.wave===1?
+      ['melee','melee','melee','ranged','ranged','vanguard']:CHAPTERS[g.chapter].enemies;
+    const kind=rank%4<2?'melee':pool[(rank+row+g.campaign.wave)%pool.length];
+    const route=opening?[{x:front.flag.x+72,y:front.flag.y+depth*16},front.flag]:
+      [{x:lane[3].x,y:lane[3].y+depth*22},front.flag];
+    const unit=enemy(g,kind,clamp(x,8,W-8),clamp(entry.y+depth*34,22,H-22),route);
+    unit.front=front;
+    unit.look=-1;
+    return unit;
+  }
   function createTutorial() {
     const g=create('blade',273,0,'iron');
     g.tutorial={step:0,target:{x:573,y:328},escapedFrom:null};
@@ -949,7 +1028,15 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(tutorial.step===4&&g.chests[0].opened) advanceLesson(g);
   }
   function dropAt(g,drop) {
-    if(g.endless) drop.expires=g.t+(drop.kind==='relic'?90:55);
+    if(g.endless||g.campaign) drop.expires=g.t+(drop.kind==='relic'?90:55);
+    if(g.campaign&&drop.kind==='xp') {
+      const pile=g.drops.find(item=>item.kind==='xp'&&item.value<16&&near(drop,item,32));
+      if(pile) {
+        pile.value+=drop.value;
+        pile.expires=drop.expires;
+        return;
+      }
+    }
     g.drops.push(drop);
   }
   function damage(g,e,amount,critical=false,source='hero') {
@@ -1113,8 +1200,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(!assault.remaining) g.assault=null;
   }
   function openEnemySlots(g) {
-    const reserve=g.endless&&!g.bossSpawned?1:0;
-    return Math.max(0,ENEMY_LIMIT-reserve-g.enemies.length);
+    const reserve=g.campaign?2:g.endless&&!g.bossSpawned?1:0;
+    return Math.max(0,(g.campaign?CAMPAIGN_LIMIT:ENEMY_LIMIT)-reserve-g.enemies.length);
   }
   function endlessBoss(g,map) {
     const endless=g.endless;
@@ -1132,6 +1219,60 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     signal(g,map.boss,'Boss encounter '+endless.bossVisits,'danger',3);
     tell(g,map.boss+' has arrived. The fight continues after the boss falls.','gold');
   }
+  function campaignSpawns(g,map) {
+    const battle=g.campaign, profile=DIFFICULTIES[g.difficulty];
+    if(g.t>=map.limit) return;
+    if(g.t>=battle.nextWave&&map.limit-g.t>8) {
+      battle.wave+=1;
+      battle.nextWave=g.t+Math.max(9,14-g.chapter-battle.wave*.3)*profile.spawnInterval;
+      battle.dispatchAt=g.t;
+      for(const front of battle.fronts) {
+        front.pending=campaignWaveSize(g.chapter,g.difficulty,battle.wave);
+        front.rank=0;
+      }
+      signal(g,'Enemy Wave '+battle.wave,'Reinforcements are marching down all three lanes.','danger',2.6);
+    }
+    if(g.t>=battle.dispatchAt) {
+      battle.dispatchAt=g.t+.83;
+      let room=openEnemySlots(g);
+      const fronts=battle.fronts.slice().sort((a,b)=>a.enemies-b.enemies);
+      for(const front of fronts) {
+        const batch=Math.min(4,front.pending,room);
+        for(let i=0;i<batch;i+=1) campaignTroop(g,front,front.rank++);
+        front.pending-=batch;
+        room-=batch;
+      }
+    }
+  }
+  function campaignCensus(g) {
+    const {fronts}=g.campaign;
+    let friendly=0, hostile=0;
+    for(const front of fronts) {
+      front.allies=0;
+      front.enemies=0;
+      front.power=0;
+    }
+    for(const ally of g.squad.units) {
+      if(ally.hp<=0) continue;
+      friendly+=1;
+      const front=fronts[ally.lane];
+      if(!front) continue;
+      front.allies+=1;
+      if(near(ally,front.flag,155)) front.power+=1;
+    }
+    for(const enemy of g.enemies) {
+      if(enemy.hp<=0) continue;
+      hostile+=1;
+      if(!enemy.front) continue;
+      enemy.front.enemies+=1;
+      if(near(enemy,enemy.front.flag,155)) enemy.front.power-=1;
+    }
+    for(const front of fronts) {
+      front.pressure=front.power>=4?'held':front.power<=-4?'under-fire':'contested';
+    }
+    g.campaign.friendly=friendly;
+    g.campaign.hostile=hostile;
+  }
   function spawns(g,dt) {
     const level=CHAPTERS[g.chapter], endless=g.endless;
     const {spawnInterval}=DIFFICULTIES[g.difficulty];
@@ -1147,7 +1288,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.spawnIn-=dt;
     g.packIn-=dt;
     g.runeIn-=dt;
-    if(open&&g.spawnIn<=0) {
+    if(g.campaign) campaignSpawns(g,level);
+    else if(open&&g.spawnIn<=0) {
       const pool=phase<21?['melee']:phase<76?level.enemies.filter(kind=>kind!=='siege'):level.enemies;
       const baseCount=phase<21?1:phase<60?2:phase<136?3:phase<208?4:phase<258?5:6;
       const extra=endless?Math.min(10,Math.floor((endless.wave-1)*.75)):0;
@@ -1167,7 +1309,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const rhythm=endless?Math.max(.64,1-(endless.wave-1)*.025):1;
       g.spawnIn=Math.max(.45,(1.03-phase*.00162)*level.rhythm)*spawnInterval*rhythm;
     }
-    if(open&&g.packIn<=0) {
+    if(!g.campaign&&open&&g.packIn<=0) {
       g.packIn=level.campsEvery*spawnInterval;
       const camp=level.camps.filter(c=>!near(c,g.heroPos,150));
       const from=sample(g,camp.length?camp:level.camps);
@@ -1179,15 +1321,19 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(g.t<20) tell(g,'Vanguards are flanking from the jungle camps.');
     }
     const elites=[43,94,148,205,254];
-    const eliteDue=endless?g.t>=endless.nextElite&&openEnemySlots(g)>0:phase>=elites[g.eliteIndex];
-    if(eliteDue) {
-      spawnAtEdge(g,'elite');
+    const eliteDue=endless?g.t>=endless.nextElite:phase>=elites[g.eliteIndex];
+    if(eliteDue&&(!(endless||g.campaign)||openEnemySlots(g)>0)) {
+      if(g.campaign) {
+        const front=g.campaign.fronts[g.eliteIndex%g.campaign.fronts.length];
+        const gate=front.route[3];
+        enemy(g,'elite',gate.x,gate.y,[front.flag]).front=front;
+      } else spawnAtEdge(g,'elite');
       g.eliteIndex+=1;
       if(endless) endless.nextElite=g.t+Math.max(17,33-(endless.wave-1)*1.3);
       tell(g,ENEMIES.elite.name+' has entered the field.','gold');
       signal(g,'Elite incoming','Defeat the Standard-Bearer to claim a Loot Chest.','elite');
     }
-    assaults(g,dt,level);
+    if(!g.campaign) assaults(g,dt,level);
     if(g.runeIn<=0&&open) {
       g.runeIn=36;
       g.rune={...sample(g,level.runes),kind:sample(g,Object.keys(RUNES)),expires:g.t+24};
@@ -1201,8 +1347,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     if(g.t>=level.limit && !g.bossSpawned) {
       g.bossSpawned=true;
-      const gate=level.lanes[1][g.heroPos.x>W/2?1:3];
-      enemy(g,'boss',gate.x,gate.y);
+      const gate=level.lanes[1][!g.campaign&&g.heroPos.x>W/2?1:3];
+      const boss=enemy(g,'boss',gate.x,gate.y);
+      if(g.campaign) {
+        const {fronts}=g.campaign;
+        boss.front=fronts[1];
+        let room=CAMPAIGN_LIMIT-g.enemies.length;
+        for(const front of fronts) {
+          const escort=Math.min(room,4+g.chapter);
+          for(let i=0;i<escort;i+=1) campaignTroop(g,front,i+4,true);
+          room-=escort;
+        }
+      }
       tell(g,level.boss+' has arrived. Defeat the boss to win.','gold');
       signal(g,level.boss,'Boss fight','danger',3);
     }
@@ -1217,14 +1373,22 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     return best;
   }
   function rejoin(g,index) {
-    const unit=squadMember(g.heroPos,g.squad.units[index].slot,true);
+    const {slot,lane}=g.squad.units[index];
+    const unit=lane===undefined?squadMember(g.heroPos,slot,true):companyMember(g,slot,true);
     g.squad.units[index]=unit;
     fx(g,'rally',unit.x,unit.y,.62,{size:38,color:ALLIES[unit.kind].color});
-    tell(g,unit.slot.name+' has rejoined the squad.','info');
+    if(lane===undefined) tell(g,slot.name+' has rejoined the squad.','info');
   }
   function allyArrow(g,ally,target,damage,color,blast=false) {
     g.shots.push({x:ally.x,y:ally.y,angle:angleTo(ally,target),targetId:target.id,life:1,
       damage,color,allyArrow:true,blast});
+  }
+  function companyOrder(g,ally) {
+    const {route,flag,pressure}=g.campaign.fronts[ally.lane];
+    const {row,rank}=ally.slot;
+    const goal=lanePoint(route,flag.x+(pressure==='held'?39:0)-row*25);
+    goal.y+=rank*28;
+    return goal;
   }
   function updateSquad(g,dt,heroSpeed) {
     const {squad,heroPos:p}=g;
@@ -1246,23 +1410,35 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         if(ally.shield.time<=0) ally.shield=null;
       }
       ally.cd-=dt*(rallied?1.62:1);
-      let target=near(ally,p,218)?closest(g,ally,ranged?218:139):null;
-      if(target&&!near(p,target,250)) target=null;
+      const company=ally.lane!==undefined;
+      const post=company?companyOrder(g,ally):null;
+      let target=company||near(ally,p,218)?closest(g,ally,ranged?216:company?102:139):null;
+      if(target&&!(company?near(post,target,205):near(p,target,250))) target=null;
       const ready=target&&near(ally,target,def.reach+target.r);
-      const order=target&&!regrouping&&(!ranged||!ready)?target:formation(p,ally.slot);
+      const order=target&&(company||!regrouping)&&(!ranged||!ready)?target:post??formation(p,ally.slot);
       const dx=order.x-ally.x,dy=order.y-ally.y,gap=Math.hypot(dx,dy);
       if(target&&Math.abs(target.x-ally.x)>1) ally.look=target.x>ally.x?1:-1;
       else if(Math.abs(dx)>3) ally.look=Math.sign(dx);
       if(gap>8&&(order!==target||!ready)) {
-        const speed=rallied||!near(ally,p,126)?Math.max(def.speed,heroSpeed)*1.52:def.speed;
+        const speed=company?def.speed*.66:rallied||!near(ally,p,126)?Math.max(def.speed,heroSpeed)*1.52:def.speed;
         const marsh=groundAt(g.chapter,ally)==='marsh'?.82:1;
         const step=Math.min(gap-7,speed*marsh*(ally.cold>0?.68:1)*dt);
-        ally.x=clamp(ally.x+dx*step/gap,18,W-18);
-        ally.y=clamp(ally.y+dy*step/gap,18,H-18);
+        let vx=dx/gap, vy=dy/gap;
+        if(company) for(const other of squad.units) {
+          if(other===ally||other.lane!==ally.lane||other.hp<=0) continue;
+          const ox=ally.x-other.x, oy=ally.y-other.y, dist=ox*ox+oy*oy;
+          if(dist>0&&dist<529) {
+            const norm=Math.sqrt(dist), push=(1-norm/23)*.72;
+            vx+=ox/norm*push;
+            vy+=oy/norm*push;
+          }
+        }
+        ally.x=clamp(ally.x+vx*step,18,W-18);
+        ally.y=clamp(ally.y+vy*step,18,H-18);
       }
       if(!ready||ally.cd>0) continue;
       ally.cd=def.delay;
-      const force=def.damage*(1+(g.level-1)*.045+g.chapter*.09);
+      const force=def.damage*(1+(g.level-1)*.045+g.chapter*.09)*(company?(target.kind==='boss'?.38:.82):1);
       if(ranged) {
         allyArrow(g,ally,target,force,def.color);
       } else {
@@ -1275,7 +1451,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function hurtAlly(g,ally,amount) {
     if(ally.hp<=0||ally.ward>0) return;
     let pending=Math.round(amount*ALLIES[ally.kind].defense);
-    ally.ward=.62;
+    ally.ward=ally.lane===undefined?.62:.36;
     const shield=ally.shield;
     if(shield) {
       const blocked=Math.min(pending,shield.points);
@@ -1299,7 +1475,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(ally.hp>0) return;
     ally.returnAt=g.t+REINFORCE_DELAY;
     fx(g,'burst',ally.x,ally.y,.44,{size:30,color:ALLIES[ally.kind].color});
-    tell(g,ally.slot.name+' fell and will return in '+REINFORCE_DELAY+' seconds.');
+    if(ally.lane===undefined) tell(g,ally.slot.name+' fell and will return in '+REINFORCE_DELAY+' seconds.');
+    else g.campaign.fallen+=1;
   }
   function liveClone(clone) {
     return clone.hp>0&&clone.life>0;
@@ -1697,8 +1874,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const pressure=(g.endless?.wave??1)-1;
     const damageScale=enemyDamage*(1+pressure*.066);
     const speedScale=1+Math.min(.38,pressure*.016);
-    for(let i=0;i<living.length;i+=1) {
-      const e=living[i], def=ENEMIES[e.kind];
+    const columns=g.campaign?Array.from({length:Math.ceil(W/64)},()=>[]):null;
+    if(columns) for(const e of living) {
+      const first=Math.max(0,Math.floor((e.x-72)/64));
+      const last=Math.min(columns.length-1,Math.floor((e.x+72)/64));
+      for(let i=first;i<=last;i+=1) columns[i].push(e);
+    }
+    for(const e of living) {
+      const def=ENEMIES[e.kind];
       const attack=Math.round(def.hurt*damageScale);
       if(g.stage!=='playing') break;
       if(e.hp<=0) continue;
@@ -1715,10 +1898,16 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const big=e.kind==='elite'||e.kind==='boss';
       let aim=p, aimDist=d2(e,p);
       const acquire=def.range??(big?200:146);
-      if(!big) for(const ally of g.squad.units) {
-        if(ally.hp<=0) continue;
-        const gap=d2(e,ally);
-        if(gap<acquire*acquire&&gap<aimDist*.86) {aim=ally;aimDist=gap;}
+      if(!big||g.campaign) {
+        let nearest=aimDist*.86;
+        for(const ally of g.squad.units) {
+          if(ally.hp<=0) continue;
+          const gap=d2(e,ally);
+          if(gap<acquire*acquire&&gap<(g.campaign?nearest:aimDist*.86)) {
+            aim=ally;
+            aimDist=nearest=gap;
+          }
+        }
       }
       for(const clone of g.clones) {
         if(!liveClone(clone)) continue;
@@ -1759,9 +1948,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(Math.abs(objective.x-e.x)>1) e.look=objective.x>e.x?1:-1;
       const gap=Math.sqrt(d2(e,objective))||1;
       let vx=(objective.x-e.x)/gap*advance, vy=(objective.y-e.y)/gap*advance;
-      for(let j=0;j<living.length;j+=1) {
-        if(j===i) continue;
-        const other=living[j], dx=e.x-other.x,dy=e.y-other.y;
+      const neighbors=columns?.[Math.floor(e.x/64)]??living;
+      for(const other of neighbors) {
+        if(other===e||other.hp<=0) continue;
+        const dx=e.x-other.x,dy=e.y-other.y;
         const range=e.r+other.r+3, dot=dx*dx+dy*dy;
         if(dot>0&&dot<range*range) {
           const len=Math.sqrt(dot), shove=(1-len/range)*.9;
@@ -1775,7 +1965,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       e.y=clamp(e.y+vy*speed*dt,8,H-8);
       if(aim.kind==='clone'&&near(aim,e,e.r+aim.r+1)) {
         if(aim.meleeCooldown===0&&hurtClone(g,aim,attack)) aim.meleeCooldown=.52;
-      } else if(near(p,e,e.r+12)) hurt(g,attack);
+      } else if(aim.lane!==undefined&&near(aim,e,e.r+aim.r+1)) hurtAlly(g,aim,attack);
+      else if(near(p,e,e.r+12)) hurt(g,attack);
       else if(aim!==p&&near(aim,e,e.r+aim.r+1)) hurtAlly(g,aim,attack);
     }
     g.enemies=living.filter(e=>e.hp>0);
@@ -2077,6 +2268,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(g.stage==='playing') projectiles(g,dt);
     if(g.stage==='playing') updateTraps(g);
     if(g.clones.length) g.clones=g.clones.filter(liveClone);
+    if(g.campaign) campaignCensus(g);
     if(g.stage==='playing') handleDrops(g,dt,stat);
     nextDraft(g);
     if(g.tutorial&&g.stage==='playing') updateTutorial(g);
@@ -2089,10 +2281,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(p.passives.focus) p.focusReady=true;
     }
   }
-  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,create,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,need,clock};
+  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,COMPANY_SIZE,campaignWaveSize,create,createCampaign,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,need,clock};
 })();
-
-  </script>
+</script>
   <script>
 (() => {
   'use strict';
@@ -2435,7 +2626,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       line(c,[{x:-5,y:-.5},{x:-4,y:7}],'#e2f7cd',1.4);
     }
     c.restore();
-    poly(c,[[-4,-20],[0,-16],[4,-20]],'#d7ffe5','#1c4637',1);
+    if(unit.lane===undefined) poly(c,[[-4,-20],[0,-16],[4,-20]],'#d7ffe5','#1c4637',1);
     if(hp<maxHp) {
       c.fillStyle='#182b25';c.fillRect(-11,15,22,4);
       c.fillStyle=color;c.fillRect(-11,15,22*hp/maxHp,3);
@@ -2570,6 +2761,15 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     ring(c,h.x,h.y,h.radius*Math.max(.1,Math.min(.96,progress)),h.color+'b0',1.5);
   }
+  function campaignFlag(c,front) {
+    const {x,y}=front.flag;
+    const color=front.pressure==='held'?'#91d8ab':front.pressure==='under-fire'?'#f0a094':'#e1c68c';
+    oval(c,x,y,18,10,'#1a271ab5');
+    ring(c,x,y,15,color+'70',1.5);
+    line(c,[{x,y:y+3},{x,y:y-31}],'#312b23',4);
+    line(c,[{x,y:y+1},{x,y:y-30}],'#d1b989',1.4);
+    poly(c,[[x,y-30],[x+17,y-28],[x+22,y-20],[x+4,y-22],[x,y-19]],color,'#362b22',1.2);
+  }
   function render(c,g,preview=0) {
     const index=g?.chapter??preview;
     maps[index]??=buildMap(index);
@@ -2592,6 +2792,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         poly(c,[[x,y-18],[x+15,y-12],[x,y-6]],'#ddeda0','#425539',1.2);
       }
     }
+    if(g.campaign) for(const front of g.campaign.fronts) campaignFlag(c,front);
     for(const trap of g.traps) mapTrap(c,trap,t);
     for(const chest of g.chests) mapChest(c,chest,t);
     for(const drop of g.drops) loot(c,drop,t);
@@ -2795,8 +2996,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   globalThis.RiftArt={render};
 })();
-
-  </script>
+</script>
   <script>
 (() => {
   'use strict';
@@ -2921,8 +3121,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
 
   globalThis.RiftAudio={setEnabled,setScene,play};
 })();
-
-  </script>
+</script>
   <script>
 (() => {
   'use strict';
@@ -2943,6 +3142,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     squadRoster.append(card);
     return card;
   });
+  const campaignCards=['Top Lane','Mid Lane','Bottom Lane'].map(name=>{
+    const card=document.createElement('div');
+    card.className='campaign-front';
+    const title=document.createElement('strong');
+    title.textContent=name;
+    const state=document.createElement('span');
+    card.append(title,state);
+    $('campaign-fronts').append(card);
+    return {card,name,state};
+  });
+  const frontStatus={held:'Held','under-fire':'Under pressure',contested:'Contested'};
   const keyVectors={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
   const down=new Set();
   const soundKey='rift-survivors-sound-v1', oldRecordKey='rift-survivors-best-v1';
@@ -3081,6 +3291,33 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     picker.hidden=!!game;
     for(const button of picker.children) button.setAttribute('aria-pressed',button.dataset.mode===playMode);
     label('mode-caption',game?.tutorial?'Tutorial':isEndless()?'Endless Survival':'Campaign');
+  }
+  function campaignHUD() {
+    const battle=game?.campaign;
+    $('campaign-board').hidden=!battle;
+    const showMuster=!game&&!isEndless();
+    $('campaign-brief').hidden=!showMuster;
+    if(showMuster) {
+      const lanes=E.CHAPTERS[chapter].lanes.length;
+      const friendly=lanes*E.COMPANY_SIZE+E.SQUAD_ROSTER.length;
+      const hostile=lanes*E.campaignWaveSize(chapter,difficulty);
+      label('campaign-muster',friendly+' allies · '+hostile+' enemies at deployment');
+    }
+    if(!battle) return;
+    label('campaign-wave',game.bossSpawned?'Commander on the field':'Enemy Wave '+battle.wave);
+    label('campaign-allies','Allies '+battle.friendly);
+    label('campaign-enemies','Enemies '+battle.hostile);
+    for(const [i,front] of battle.fronts.entries()) {
+      const {card,name,state}=campaignCards[i];
+      const status=frontStatus[front.pressure], count=front.allies+' / '+front.enemies;
+      const details=name+', '+status+', '+front.allies+' allies, '+front.enemies+' enemies';
+      card.dataset.pressure=front.pressure;
+      if(card.title!==details) {
+        card.title=details;
+        card.setAttribute('aria-label',details);
+        state.textContent=status+' · '+count;
+      }
+    }
   }
   function endlessHUD() {
     const active=isEndless(), run=game?.endless;
@@ -3288,7 +3525,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     label('build-hint',buildText());
     const map=E.CHAPTERS[arenaIndex()];
-    const objective=isEndless()?'Survive as long as you can and repel returning bosses.':game?.bossSpawned?'Defeat '+map.boss+'.':'Survive until '+E.clock(map.limit)+' and defeat '+map.boss+'.';
+    const objective=game?.campaign&&!game.bossSpawned?'Support the three front lines until '+E.clock(map.limit)+', then defeat '+map.boss+'.':isEndless()?'Survive as long as you can and repel returning bosses.':game?.bossSpawned?'Defeat '+map.boss+'.':'Survive until '+E.clock(map.limit)+' and defeat '+map.boss+'.';
     label('goal',game?.tutorial?'Complete all five training exercises.':objective);
     $('chapter-hint').hidden=!!game?.tutorial;
     $('map-objectives').hidden=!!game?.tutorial;
@@ -3317,9 +3554,11 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     $('squad').hidden=!game||!game.squad.units.length;
     if(!game||!game.squad.units.length) return;
     const {units,rallyCooldown,rallyTime}=game.squad;
-    const alive=units.filter(unit=>unit.hp>0).length;
-    label('squad-count',alive+' / '+units.length);
-    for(const [index,unit] of units.entries()) {
+    const escort=game.campaign?units.slice(0,E.SQUAD_ROSTER.length):units;
+    const alive=escort.filter(unit=>unit.hp>0).length;
+    const canRally=units.some(unit=>unit.hp>0);
+    label('squad-count',alive+' / '+escort.length);
+    for(const [index,unit] of escort.entries()) {
       const card=squadCards[index];
       const state=unit.hp<=0?'down':unit.shield?'shielded':rallyTime>0?'rallied':'ready';
       if(card.dataset.state!==state) card.dataset.state=state;
@@ -3333,9 +3572,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
       label('squad-hp-'+index,text);
     }
-    rallyButton.disabled=!isPlaying()||rallyCooldown>0||!alive;
+    rallyButton.disabled=!isPlaying()||rallyCooldown>0||!canRally;
     rallyButton.style.setProperty('--charge',100*(1-rallyCooldown/E.RALLY_COOLDOWN)+'%');
-    label('rally-status',!alive?'Returning':rallyTime>0?'Boosted':rallyCooldown>0?Math.ceil(rallyCooldown)+'s':'Ready');
+    label('rally-status',!canRally?'Returning':rallyTime>0?'Boosted':rallyCooldown>0?Math.ceil(rallyCooldown)+'s':'Ready');
   }
   function combatHUD(map) {
     const dash=$('dash');
@@ -3392,6 +3631,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     combatHUD(map);
     squadHUD();
+    campaignHUD();
     endlessHUD();
     tutorialUI();
     sidebar();
@@ -3539,7 +3779,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function start() {
     if(!faction) return;
     if(playMode==='endless') begin(E.createEndless(selected,undefined,faction,difficulty));
-    else if(unlocked(chapter)) begin(E.create(selected,undefined,chapter,faction,difficulty));
+    else if(unlocked(chapter)) begin(E.createCampaign(selected,undefined,chapter,faction,difficulty));
   }
   function endEndless() {
     game.stage='lost';
@@ -3613,7 +3853,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function rallySquad() {
     if(!isPlaying()||!E.rally(game)) return;
     tone('rally');
-    announce('Squad rallied. Allies heal and attack faster.');
+    announce(game.campaign?'Army rallied. Allies heal and attack faster.':'Squad rallied. Allies heal and attack faster.');
     squadHUD();
   }
   function loop(now) {
@@ -3763,7 +4003,6 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   draw();
   requestAnimationFrame(loop);
 })();
-
-  </script>
+</script>
 </body>
 </html>
