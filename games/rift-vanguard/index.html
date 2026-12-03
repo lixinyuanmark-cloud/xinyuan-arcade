@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10110e">
-  <meta name="description" content="Choose a hero and command allied troops across four dark-fantasy battlefields.">
+  <meta name="description" content="Choose a hero and command allied troops through six battles, including the Frostgate counterattack and the siege of the Ash Crown.">
   <title>Rift Vanguard</title>
   <style>
 :root {
@@ -73,6 +73,8 @@ h1, h2, h3, p { margin: 0; }
 .start-hint kbd { margin: 0 3px; }
 .battle-banner { position: absolute; top: 16%; left: 50%; transform: translateX(-50%); color: #fff0ca; text-shadow: 0 2px 10px #000,0 2px 4px #000; font-size: clamp(14px,2vw,24px); font-weight: 850; letter-spacing: .09em; pointer-events: none; white-space: nowrap; }
 .battle-banner:not(:empty) { background: linear-gradient(90deg,transparent,#16150bc9 18%,#16150bc9 82%,transparent); padding: 7px 28px; }
+.mission-status { position: absolute; z-index: 1; inset: 8px auto auto 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); padding: 5px 9px; border: 1px solid #9b8055; border-radius: 4px; background: #14180eeb; color: #f4deb0; font-size: clamp(10px, 1.5vw, 13px); font-weight: 700; text-align: center; pointer-events: none; }
+.mission-status:not([hidden]) + .battle-banner { top: 22%; }
 .touch-help { display: none; }
 .hero-hud { display: grid; grid-template-columns: minmax(155px, 1fr) auto minmax(110px, .64fr); align-items: center; gap: clamp(10px, 2.4vw, 35px); min-height: 112px; padding: 13px clamp(12px, 2vw, 23px); border-top: 1px solid #605032; background: radial-gradient(ellipse at 45% 0,#2b291b,transparent 65%), #1a1b15; }
 .hero-vitals { display: flex; gap: 13px; align-items: center; min-width: 0; }
@@ -248,7 +250,7 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .ultimate small { max-width: 100%; overflow: visible; }
 @media (max-width: 865px) {
   .intel .campaign-panel { grid-column: 1 / -1; }
-  .stage-grid { grid-template-columns: repeat(4, 1fr); }
+  .stage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 525px) {
   #hero-select { display: none; }
@@ -665,7 +667,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
     <div class="title-content">
       <p class="cover-kicker">Single-Player Action Campaign</p>
       <h2 id="title-main">Rift Vanguard</h2>
-      <p class="cover-intro">Lead the Brightwood Army through four battles, from Twilight Rift to the Emberdeep Throne.</p>
+      <p class="cover-intro">Lead the Brightwood Army through six battles, from Twilight Rift to the siege of the Ash Crown.</p>
       <div class="cover-actions">
         <button class="gold-button cover-start" id="title-start" type="button">Start Campaign</button>
         <button class="plain cover-help cover-tutorial" id="title-tutorial" type="button">Tutorial</button>
@@ -741,6 +743,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <button class="pause" id="pause" type="button" aria-label="Pause" title="Pause (Esc)"><span aria-hidden="true">Ⅱ</span></button>
         <button class="arena-map-button" id="map-toggle" type="button" title="Battle Map (M)">Map</button>
         <button class="fullscreen" id="fullscreen" type="button" title="Fullscreen (F)" aria-label="Fullscreen" aria-pressed="false" hidden>⛶</button>
+        <div id="mission-status" class="mission-status" hidden></div>
         <div id="banner" class="battle-banner" aria-live="polite"></div>
         <div class="tutorial-cue" id="tutorial-cue" hidden aria-hidden="true">
           <span id="tutorial-cue-title"></span>
@@ -796,7 +799,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
     </section>
     <aside class="intel" aria-label="Battlefield Intel">
       <section class="intel-panel campaign-panel" id="campaign-panel">
-        <div class="campaign-heading"><h2><span aria-hidden="true">◈</span> Campaign Stages</h2><span id="progress" aria-label="Campaign Progress">0 / 4</span></div>
+        <div class="campaign-heading"><h2><span aria-hidden="true">◈</span> Campaign Stages</h2><span id="progress" aria-label="Campaign Progress">0 / 6</span></div>
         <div class="stage-grid" id="stage-grid" aria-label="Select a Stage"></div>
         <div class="difficulty" aria-label="Campaign Difficulty">
           <span>Difficulty</span>
@@ -987,10 +990,40 @@ const CAMPAIGN = [
     objectives: [
       ["Take Ash Rampart", "Defeat the Ash Warlord and take the rampart."],
       ["Defeat the Molten King", "Watch for molten fissures underfoot."],
-      ["Destroy the Emberdeep Throne", "Destroy the throne crystal to complete the campaign."]
+      ["Destroy the Emberdeep Throne", "Destroy the throne crystal to cut off the Molten Host."]
     ],
     mid: "duel", volcanic: true, captureSeconds: 1.95, captainHp: 650, coreHp: 865, infantryHp: 65, soldierDamage: 15,
     guardWave: 9, enemyFilter: "saturate(1.20)", wardColor: "#ffc18b"
+  },
+  {
+    id: "counterattack", layout: "snow", name: "Frostgate Counterattack", image: "camp-snow.jpg", caption: "Three-Pronged Siege",
+    ally: "Brightwood Army", enemy: "Frostridge Army", tower: "Frostgate Tower", captain: "Frostgate Castellan", core: "Winter Beacon",
+    fieldOfficers: [{ name: "Rimeblade", label: "Frostridge Vanguard" }, { name: "Stormhoof", label: "Windcut Guard" }, { name: "Glacier Eye", label: "River Warlock" }],
+    bosses: [{ name: "The Rime Marshal", x: 841, hp: 1780 }],
+    objectives: [
+      ["Retake Frostgate", "Capture Frostgate Tower before the siege arrives."],
+      ["Defend Frostgate", "Repel all three assaults before Frostgate Tower falls."],
+      ["Destroy the Winter Beacon", "Advance up Frostgate Road and destroy the signal crystal."]
+    ],
+    mid: "counterattack", towerIntegrity: 420,
+    terrainNote: "Ice carries momentum. The ridge and river bridges both lead to Frostgate Tower.",
+    assaults: [{ lane: "north", offset: 135, troops: 9 }, { lane: "south", offset: 235, troops: 11 }, { lane: "main", offset: 255, troops: 12 }],
+    captureSeconds: 1.75, captainHp: 575, coreHp: 770, infantryHp: 59, soldierDamage: 14,
+    guardWave: 7, enemyFilter: "hue-rotate(180deg) saturate(0.78) brightness(1.13)", wardColor: "#a6e9ff"
+  },
+  {
+    id: "ashcrown", layout: "ember", name: "Siege of the Ash Crown", image: "camp-ember.jpg", caption: "Two-Ward Siege",
+    ally: "Brightwood Army", enemy: "Ashen Legion", tower: "Cinder Causeway", captain: "Causeway Keeper", core: "Ash Crown Citadel",
+    fieldOfficers: [{ name: "Slagbreaker", label: "Ashen Vanguard" }, { name: "Basalt Hand", label: "Obsidian Warden" }, { name: "Pyrelight", label: "Trench Warden" }],
+    bosses: [{ name: "The Ash Regent", x: 948, hp: 2550 }],
+    objectives: [
+      ["Secure the Causeway", "Capture the tower or flank it by taking both ward camps."],
+      ["Break the Wards", "Take the Obsidian and Cinder Wards, then defeat the Ash Regent."],
+      ["Storm the Ash Crown", "Destroy the citadel crystal after its shield falls."]
+    ],
+    mid: "ward", volcanic: true, captureSeconds: 1.95, captainHp: 630, coreHp: 870, infantryHp: 62, soldierDamage: 14,
+    terrainNote: "Use the high bridge from Obsidian Ward to avoid the lava flows. Both wards must fall to expose the Ash Regent.",
+    guardWave: 8, enemyFilter: "saturate(1.20)", wardColor: "#ffc18b"
   }
 ];
 
@@ -1304,7 +1337,7 @@ function paintTerrain() {
 
 function paintRock(feature) {
   const style = TERRAIN_STYLES.rock;
-  const tint = state.battle.id === "snow" ? "saturate(0.52) brightness(1.42)" : "none";
+  const tint = (state.battle.layout ?? state.battle.id) === "snow" ? "saturate(0.52) brightness(1.42)" : "none";
   ellipse(ctx, feature.x, feature.y + 4, feature.rx + 5, feature.ry, style.fill);
   paintSprite(style.asset, feature.x, feature.y + feature.ry * .65, style.size * feature.rx / 48, { tint });
   if (feature.label) fieldLabel(feature.label, feature.x, feature.y + feature.ry + 14, style.mark, 14);
@@ -1530,7 +1563,9 @@ const MISSIONS = {
   dusk: { advice: "Break through the first line with Thunder Ridge, then capture the tower to suppress the highland guard.", rankTime: 55, rankKills: 18, weather: "embers" },
   snow: { advice: "Leave troops to hold Frostgate after capture. The Whitehoof Vanguard's icy thrust travels in a straight line.", rankTime: 66, rankKills: 22, weather: "snow" },
   thorn: { advice: "Send Reedshade ahead to scout. Dodge clear when the twins' thrusts and poison rings overlap.", rankTime: 62, rankKills: 23, weather: "pollen" },
-  ember: { advice: "Watch for molten fissures and the King's cross strike. Wait for the danger markers to clear before advancing.", rankTime: 72, rankKills: 26, weather: "ash" }
+  ember: { advice: "Watch for molten fissures and the King's cross strike. Wait for the danger markers to clear before advancing.", rankTime: 72, rankKills: 26, weather: "ash" },
+  counterattack: { advice: "After retaking Frostgate, check the map for the next assault. Hold your center force near the tower and intercept each charge.", rankTime: 105, rankKills: 39, weather: "snow" },
+  ashcrown: { advice: "Keys 2 and 3 send the center force to the wards. An allied commander can take a ward while you fight on the other flank.", rankTime: 110, rankKills: 36, weather: "ash" }
 };
 
 const RANKS = { B: 1, A: 2, S: 3 };
@@ -1678,6 +1713,21 @@ const BOSS_ENCOUNTERS = {
       { name: "Molten Crown Cleave", shape: "line", length: 302, width: 103, time: .90, damage: 175 }
     ],
     finisher: { name: "Skyfire Impact", shape: "circle", radius: 116, time: .92, damage: 161 }
+  }],
+  counterattack: [{
+    sprite: "ice-warden", range: 177, moves: [
+      { name: "Whiteout Ring", shape: "ring", radius: 138, inner: 52, time: 1.08, damage: 129, chill: 2 },
+      { name: "Rime Lance", shape: "line", length: 283, width: 67, time: .92, damage: 139, chill: 1.5 }
+    ],
+    finisher: { name: "Icefall", shape: "circle", radius: 94, time: .91, damage: 146 }
+  }],
+  ashcrown: [{
+    sprite: "molten-sovereign", range: 183, moves: [
+      { name: "Cinder Vortex", shape: "ring", radius: 159, inner: 60, time: 1.03, damage: 160 },
+      { name: "Regent's Verdict", shape: "line", length: 295, width: 91, time: .87, damage: 172 },
+      { name: "Ashfall", shape: "circle", radius: 102, time: .91, damage: 144 }
+    ],
+    finisher: { name: "Crown of Embers", shape: "cross", length: 404, width: 67, time: 1.05, damage: 179 }
   }]
 };
 
@@ -2039,6 +2089,8 @@ const FIELD_LAYOUTS = {
     yards: [[81,267,38,14],[352,169,47,29],[302,57,29,21],[349,282,32,18],[554,58,39,21]], widths: [40,28,28]
   }
 };
+FIELD_LAYOUTS.counterattack = FIELD_LAYOUTS.snow;
+FIELD_LAYOUTS.ashcrown = { ...FIELD_LAYOUTS.ember, posts: ["Obsidian Ward", "Cinder Ward"] };
 const toWorld = (points) => points.map(([x, y]) => [toField(x * VIEW_WIDTH / 650), toField(y * VIEW_HEIGHT / 366)]);
 const FRONT_LAYOUTS = Object.fromEntries(Object.entries(FIELD_LAYOUTS).map(([id, map]) => [id, {
   ...map, main: toWorld(map.main), north: toWorld(map.north ?? []), south: toWorld(map.south ?? []), widths: map.widths.map(toField),
@@ -2377,11 +2429,11 @@ function advanceDestination(actor) {
   }
   const ranged = actor.profile.ranged;
   if (state.stage === 0 && outpost) return freeFooting(lanePoint(front, outpost.x + 86, actor.offset * .3));
-  if (state.stage === 1 && state.battle.mid === "hold") {
+  if (state.stage === 1 && (state.battle.mid === "hold" || state.defense)) {
     return freeFooting({ x: state.tower.x + (ranged ? -38 : 27), y: state.tower.y + actor.offset * .44 });
   }
   if (state.stage === 1) {
-    const boss = nearest(actor, state.bosses, Infinity);
+    const boss = nearest(actor, state.bosses.filter(bossCanFight), Infinity);
     if (boss) return freeFooting(boss);
   }
   const objectives = [state.tower.x - 44, Math.min(state.core.x - 116, state.tower.x + 185), state.core.x - 28];
@@ -2455,7 +2507,10 @@ function captureOutpost(front) {
     state.fury = Math.min(100, state.fury + 24);
     log(outpost.label + " captured. Health and Fury restored.");
   }
-  announce(outpost.label + " Captured", 1.7);
+  if (state.battle.mid === "ward" && !unsecuredWards().length) {
+    log("Both wards are down. The Ash Regent has entered the battle.");
+    announce("Wards Down · Defeat the Ash Regent", 2.6);
+  } else announce(outpost.label + " Captured", 1.7);
   ripple(outpost, FRONT_COLORS[front.id], 95, .66);
   tone("start");
 }
@@ -2485,7 +2540,7 @@ function updateFronts(dt) {
   for (const front of state.fronts.slice(1)) {
     const { outpost } = front;
     const strength = state.units.filter((actor) => actor.hp > 0 && actor.front === front.id);
-    if (!outpost.captured && strength.filter((actor) => actor.team === "enemy").length < 9) {
+    if (!outpost.captured && !(state.defense && state.stage === 1) && strength.filter((actor) => actor.team === "enemy").length < 9) {
       spawnFrontSquad(front, "enemy", outpost.x + 124, 7);
     }
     if (!state.rearThreatened && strength.filter((actor) => actor.team === "ally").length < 7) {
@@ -2567,7 +2622,7 @@ function updateRearCamp(dt) {
   if (!threatened && distance(rear, player) < rear.radius && state.elapsed - player.lastHit > 4) {
     player.hp = Math.min(player.max, player.hp + 12 * dt);
   }
-  if (state.elapsed < state.nextRaid || state.stage > 1) return;
+  if (state.elapsed < state.nextRaid || state.stage > 1 || (state.defense && state.stage === 1)) return;
   state.nextRaid = state.elapsed + 18 * state.difficulty.reinforcements;
   const wings = state.fronts.slice(1).filter((front) => !front.outpost.captured
     && !state.units.some((actor) => actor.hp > 0 && actor.raider && actor.front === front.id));
@@ -2608,6 +2663,9 @@ function mapFrontStatus(front) {
       details: state.stage > 0 ? "Allied Fire Support" : "Outer Tower" };
   }
   const post = front.outpost;
+  if (state.battle.mid === "ward" && !post.captured) {
+    return { label: post.label, team: post.contested ? "contest" : "enemy", details: "Powers the Citadel Shield" };
+  }
   return { label: post.label, team: post.captured ? "friendly" : post.contested ? "contest" : "enemy",
     details: front.id === "north" ? "Highland Reinforcements" : "Restores Health and Fury" };
 }
@@ -2704,6 +2762,25 @@ function drawTacticalMap(context, surface, { large = false, compact = false } = 
     const ice = state.iceField;
     ellipse(context, ice.x, ice.y, ice.radius, ice.radius * .78, "#8bdbf63a", "#aaeeff9c", size(1.7));
   }
+  if (state.defense && state.stage === 1 && !state.defense.units.length) {
+    const { front, x } = assaultMuster();
+    const point = lanePoint(front, x);
+    const radius = size(compact ? 24 : 21);
+    ellipse(context, point.x, point.y, radius, radius * .78, "#ffb45b45", "#ffb45b", size(3));
+    context.beginPath();
+    context.moveTo(point.x, point.y - radius * .43);
+    context.lineTo(point.x, point.y + radius * .1);
+    context.strokeStyle = "#ffdab1";
+    context.lineWidth = size(3);
+    context.stroke();
+    ellipse(context, point.x, point.y + radius * .36, size(2.3), size(2.3), "#ffdab1");
+  }
+  if (state.battle.mid === "ward" && !state.custom && state.stage < 2) {
+    for (const front of unsecuredWards()) {
+      const post = front.outpost;
+      ellipse(context, post.x, post.y, size(51), size(40), null, state.battle.wardColor, size(3));
+    }
+  }
 
   const view = state.camera;
   context.save();
@@ -2723,7 +2800,7 @@ function drawTacticalMap(context, surface, { large = false, compact = false } = 
       continue;
     }
     const radius = size(compact ? 7.5 : 6.2);
-    const color = actor.raider ? "#ffbc81" : actor.team === "ally" ? "#97eddb" : "#ff927a";
+    const color = actor.assault ? "#ffc272" : actor.raider ? "#ffbc81" : actor.team === "ally" ? "#97eddb" : "#ff927a";
     ellipse(context, actor.x, actor.y, radius, radius * .79, color, large ? "#17201c" : null, size(1.7));
   }
   for (const drop of state.drops) {
@@ -3104,6 +3181,8 @@ function paintTutorialDummy(actor) {
 
 "use strict";
 
+const SKIRMISH_BATTLEFIELDS = CAMPAIGN.filter((battle) => !battle.layout);
+
 const SKIRMISH_KINDS = { guard: "Melee Commander", ranged: "Ranged Commander", tower: "Tower" };
 const SKIRMISH_COLORS = { ally: "#8cf1ce", enemy: "#ff9d84", hero: "#ffda8b" };
 const SKIRMISH_LIMITS = { officers: 12, towers: 5 };
@@ -3121,7 +3200,7 @@ function skirmishSpawn(battle) {
 }
 
 function skirmishLayout() {
-  const battle = CAMPAIGN[skirmishEditor.battle];
+  const battle = SKIRMISH_BATTLEFIELDS[skirmishEditor.battle];
   if (skirmishEditor.layouts.has(battle.id)) return skirmishEditor.layouts.get(battle.id);
   const terrain = battleTerrain(battle);
   const fronts = makeFronts(battle);
@@ -3318,7 +3397,7 @@ function startSkirmish() {
 }
 
 function initializeSkirmishEditor() {
-  for (const [id, entries] of [["skirmish-battle", CAMPAIGN], ["skirmish-hero", HEROES]]) {
+  for (const [id, entries] of [["skirmish-battle", SKIRMISH_BATTLEFIELDS], ["skirmish-hero", HEROES]]) {
     for (const [index, entry] of entries.entries()) {
       const option = document.createElement("option");
       option.value = String(index);
@@ -3441,7 +3520,7 @@ const ui = Object.fromEntries(
     "fury-text", "level", "knockouts", "chain", "feed", "hero-select", "hero-start", "hero-name", "hero-role",
     "portrait", "ally-name", "enemy-name", "map-title", "map-caption", "map-enemy-name", "progress", "stage-grid",
     "campaign-panel", "terrain-status", "terrain-note", "officer-roster", "ally-strength", "enemy-strength",
-    "title-screen", "title-start", "title-help", "title-progress", "title-return",
+    "title-screen", "title-start", "title-help", "title-progress", "title-return", "mission-status",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
     "title-tutorial", "lesson-count", "lesson-meter", "lesson-title", "lesson-instruction", "lesson-keys",
     "tutorial-cue", "tutorial-cue-title", "tutorial-cue-note", "title-skirmish", "skirmish-screen", "skirmish-start",
@@ -3549,7 +3628,7 @@ function unit(x, y, team, type = "soldier", officer = {}) {
 }
 
 function battleTerrain(battle) {
-  return (TACTICAL_MAPS[battle.id]?.features ?? []).map((feature) => ({
+  return (TACTICAL_MAPS[battle.layout ?? battle.id]?.features ?? []).map((feature) => ({
     ...feature, x: toField(feature.x), y: toField(feature.y), rx: toField(feature.rx), ry: toField(feature.ry),
     scouted: false, triggered: false
   }));
@@ -3577,6 +3656,7 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
     avoidance: terrain.filter((feature) => feature.kind === "rock" || feature.kind === "lava"),
     order: "advance", rally: null, lavaAt: 0, allyHolding: false, iceField: null, elapsed: 0, stage: custom ? 1 : 0, capture: 0, hold: 0, reinforcements: 5, alliedReinforcements: 5,
     fissure: null, nextFissure: 0, knockouts: 0, fury: 0, chain: 0, bestChain: 0, chainTimer: 0, level: 1,
+    defense: !custom && battle.assaults ? { index: 0, nextAt: 0, units: [] } : null, failure: null,
     fx: [], drops: [], bannerTime: 0, dormantNotice: -10, shake: 0,
     camera: cameraTarget({ x: startX, y: startY }, training),
     player: { x: startX, y: startY, hp: hero.max, max: hero.max, facing: 1, angle: -0.33, combo: 0, vx: 0, vy: 0,
@@ -3585,6 +3665,7 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
     core: throne && !custom ? { x: throne.x, y: throne.y, hp: battle.coreHp, max: battle.coreHp, flash: 0, id: "core" } : null,
     units: [], towers: [], captain: null, bosses: [], officers: [], drill: training ? {} : null, custom
   };
+  if (state.defense) Object.assign(state.tower, { hp: battle.towerIntegrity, max: battle.towerIntegrity, flash: 0 });
   if (state.tower) state.towers.push(state.tower);
   if (custom) place(state.player, startX, startY);
   ui.feed.replaceChildren();
@@ -3655,7 +3736,7 @@ function configureHud() {
   ui["ally-name"].textContent = battle.ally;
   ui["enemy-name"].textContent = battle.enemy;
   ui["map-enemy-name"].textContent = battle.enemy;
-  ui["terrain-note"].textContent = TACTICAL_MAPS[battle.id]?.note ?? "";
+  ui["terrain-note"].textContent = battle.terrainNote ?? TACTICAL_MAPS[battle.id]?.note ?? "";
   ui["hero-name"].textContent = hero.name;
   ui["hero-role"].textContent = hero.role;
   ui.portrait.style.setProperty("--portrait-art", "url(" + assetPath(hero.id + "-portrait.png") + ")");
@@ -3693,8 +3774,15 @@ function configureHud() {
   }
 }
 
+function unsecuredWards() {
+  return state.fronts.slice(1).filter((front) => !front.outpost.captured);
+}
+
 function bossCanFight(actor) {
-  return actor.type !== "boss" || (state.stage === 1 || (state.stage === 2 && state.battle.mid === "hold"));
+  if (actor.type !== "boss") return true;
+  if (state.stage !== 1) return state.stage === 2 && state.battle.mid === "hold";
+  if (state.defense) return Boolean(actor.assault);
+  return state.battle.mid !== "ward" || unsecuredWards().length === 0;
 }
 
 function unlockCore(message) {
@@ -3930,8 +4018,9 @@ function hitUnit(target, power, stun, heroKill, color) {
   if (target.id === "tower") {
     target.aim = null;
     target.bolt = null;
-    log(target.name + " was destroyed.");
+    log((target.name ?? state.battle.tower) + " was destroyed.");
     ripple(target, "#ffa378", 86, .65);
+    if (state.defense && target === state.tower) finish(false, state.battle.tower + " fell before the siege was repelled.");
   } else if (target === state.captain) {
     log(target.name + " has fallen. Enter the gold capture circle.");
     announce(state.drill ? "Enter the Gold Capture Circle" : "Enter the Capture Circle · " + state.battle.objectives[0][0]);
@@ -3939,7 +4028,7 @@ function hitUnit(target, power, stun, heroKill, color) {
   } else if (target.type === "boss") {
     state.drops.push({ x: target.x, y: target.y, heal: 209 });
     log(heroKill ? target.name + " has fallen." : "Allies defeated " + target.name + ".");
-    if (state.stage === 1 && state.battle.mid !== "hold" && state.bosses.every((boss) => boss.hp <= 0)) {
+    if (state.stage === 1 && state.battle.mid !== "hold" && !state.defense && state.bosses.every((boss) => boss.hp <= 0)) {
       unlockCore(state.battle.core + " is unshielded.");
     }
   } else if (target.type === "officer" || target.type === "field-officer") {
@@ -4022,7 +4111,8 @@ function advanceSoldiers(dt) {
     const enemyCandidates = ally && state.order === "hold" && actor.squad !== "reserve"
       ? heldTargets
       : ally ? alliesTargets : friendlies;
-    const sight = boss ? (state.battle.mid === "hold" ? 315 : 257) : champion || fieldOfficer || actor.caster ? 169 : 99;
+    const siegeTarget = actor.assault && state.stage === 1 ? state.tower : null;
+    const sight = boss ? (siegeTarget ? 158 : state.battle.mid === "hold" ? 315 : 257) : champion || fieldOfficer || actor.caster ? 169 : 99;
     const defend = ally && (state.order !== "advance" || state.front !== "main" || actor.squad === "reserve")
       ? formationPoint(actor) : null;
     if (defend && distance(actor, defend) > 106) {
@@ -4032,20 +4122,27 @@ function advanceSoldiers(dt) {
     const provoked = actor.tauntUntil > state.elapsed;
     const wing = !ally && !actor.raider && actor.front !== "main" && actor.front && state.stage === 0;
     const nearbyPlayer = distance(p, actor) < (champion || fieldOfficer || actor.caster ? sight : 82);
-    const attackPlayer = !ally && (provoked || (nearbyPlayer && (!wing || playerLane === actor.front)));
-    const localTargets = wing ? enemyCandidates.filter((candidate) => distance(candidate, actor) < sight && laneAt(candidate) === actor.front)
-      : enemyCandidates;
+    const siegeReachable = (candidate) => distance(actor, candidate) < sight &&
+      traversable(actor, candidate, state.navigation.spans, state.blockers);
+    const attackPlayer = !ally && (provoked || (nearbyPlayer && (!wing || playerLane === actor.front) && (!siegeTarget || siegeReachable(p))));
+    const localTargets = siegeTarget ? enemyCandidates.filter(siegeReachable)
+      : wing ? enemyCandidates.filter((candidate) => distance(candidate, actor) < sight && laneAt(candidate) === actor.front) : enemyCandidates;
     const nearbyAlly = nearest(actor, localTargets, sight);
-    const target = attackPlayer && (provoked || champion || fieldOfficer || nearbyAlly !== state.officers[0] || distance(actor, nearbyAlly) > 72) ? p : nearbyAlly;
+    const target = attackPlayer && (provoked || champion || fieldOfficer || nearbyAlly !== state.officers[0] || distance(actor, nearbyAlly) > 72)
+      ? p : nearbyAlly ?? siegeTarget;
     if (target) {
       const gap = distance(actor, target);
-      const reach = boss ? actor.encounter.range : actor.caster ? 151 : champion || fieldOfficer ? 65 : 37;
+      const stormingTower = target === siegeTarget;
+      const reach = stormingTower ? (boss ? 65 : 44) : boss ? actor.encounter.range : actor.caster ? 151 : champion || fieldOfficer ? 65 : 37;
       const meleeAcrossGap = !boss && !actor.caster && gap <= reach &&
         !traversable(actor, target, state.navigation.spans, state.blockers);
       if (gap > reach || meleeAcrossGap || !clearPath(actor, target, 4)) moveUnit(actor, target, actor.profile.speed ?? (champion ? 87 : 61), dt);
       else if (actor.attack <= 0) {
         actor.facing = target.x >= actor.x ? 1 : -1;
-        if (boss) beginBossAttack(actor, target);
+        if (stormingTower) {
+          actor.attack = boss ? 1.9 : 1.5;
+          hitUnit(target, Math.ceil((boss ? 33 : 12) * state.difficulty.offense), 0, false);
+        } else if (boss) beginBossAttack(actor, target);
         else if (actor.caster) beginCasterAttack(actor, target);
         else {
           actor.attack = champion || fieldOfficer ? 1.75 : 1.06 + Math.random() * .51;
@@ -4097,6 +4194,7 @@ function advance(dt) {
   const { battle } = state;
   for (const timer of ["attack", "invulnerable", "dodge", "dash", "signature", "guard", "chill", "flash", "comboTime"]) p[timer] = Math.max(0, p[timer] - dt);
   if (state.core) state.core.flash = Math.max(0, state.core.flash - dt);
+  if (state.defense) state.tower.flash = Math.max(0, state.tower.flash - dt);
   updateSignature(dt);
   state.chainTimer = Math.max(0, state.chainTimer - dt);
   if (!state.chainTimer) state.chain = 0;
@@ -4159,11 +4257,12 @@ function advance(dt) {
     state.hold = clamp(state.hold + dt * (inZone ? 1 : state.allyHolding ? .7 : -.6), 0, battle.holdSeconds);
     if (state.hold >= battle.holdSeconds) unlockCore("Frostgate held. The Frozen Crystal's shield is down.");
   }
+  if (state.stage === 1 && state.defense) updateCounterattack();
   if (battle.volcanic && state.stage >= 1) {
     updateFissure(dt);
     if (state.mode !== "playing") return;
   }
-  if (state.stage < 2 && state.elapsed >= state.reinforcements) {
+  if (state.stage < 2 && !(state.stage === 1 && state.defense) && state.elapsed >= state.reinforcements) {
     state.reinforcements += (state.stage === 0 ? 8 : battle.mid === "hold" ? 4.2 : 9) * state.difficulty.reinforcements;
     const count = state.units.filter((actor) => actor.hp > 0 && actor.team === "enemy" && actor.front === "main").length;
     if (count < 26) spawnGroup("enemy", toField(state.stage === 0 ? 815 : battle.mid === "hold" ? 845 : 1080), state.stage === 0 ? 10 : 9, 141);
@@ -4192,17 +4291,75 @@ function captureMainTower(fromFlanks) {
   convertTower();
   player.hp = Math.min(player.max, player.hp + 165);
   state.fury = Math.min(100, state.fury + 27);
-  spawnGroup("enemy", toField(battle.mid === "hold" ? 838 : 910), battle.guardWave + 3, 159);
+  if (state.defense) state.defense.nextAt = state.elapsed + 5;
+  else spawnGroup("enemy", toField(battle.mid === "hold" ? 838 : 910), battle.guardWave + 3, 159);
   state.nextFissure = state.elapsed + 3.5;
   if (fromFlanks) {
     log("Both flanks have fallen. " + battle.tower + " defenders are retreating.");
-    announce("Flanks Secured · Outer Tower Captured");
   } else {
     log(battle.tower + " now fires for your side. " + battle.objectives[1][1]);
-    announce(battle.objectives[1][0]);
   }
+  if (battle.mid === "ward" && !unsecuredWards().length) announce("Wards Down · Defeat the Ash Regent", 2.6);
+  else announce(fromFlanks ? "Flanks Secured · Outer Tower Captured" : battle.objectives[1][0]);
   ripple(state.tower, colors.ally, 125, 0.8);
   tone("start");
+}
+
+function assaultMuster() {
+  const { battle, defense, fronts, tower } = state;
+  const { lane, offset, troops } = battle.assaults[defense.index];
+  const front = fronts.find((entry) => entry.id === lane);
+  const x = (front.outpost ?? tower).x + offset;
+  return { front, x, troops };
+}
+
+function updateCounterattack() {
+  const { battle, defense } = state;
+  if (defense.units.length) {
+    if (defense.units.some((actor) => actor.hp > 0)) return;
+    defense.units = [];
+    defense.index++;
+    if (defense.index === battle.assaults.length) {
+      unlockCore("Frostgate held through all three assaults. The Winter Beacon is unshielded.");
+      return;
+    }
+    defense.nextAt = state.elapsed + 6;
+    const next = assaultMuster().front.name;
+    const supply = freeFooting({ x: state.tower.x - 37, y: state.tower.y + 16 });
+    state.drops.push({ ...supply, heal: 145 });
+    log("Assault repelled. Supplies are at Frostgate. The next attack is forming on " + next + ".");
+    announce("Next Assault · " + next, 2.6);
+    return;
+  }
+  if (state.elapsed < defense.nextAt) return;
+  const { front, x, troops } = assaultMuster();
+  defense.units = spawnFrontSquad(front, "enemy", x, troops);
+  if (defense.index === battle.assaults.length - 1) defense.units.push(...state.bosses);
+  for (const actor of defense.units) {
+    actor.assault = true;
+    actor.caster = false;
+  }
+  const title = "Assault " + (defense.index + 1) + " / " + battle.assaults.length + " · " + front.name;
+  log(title + ". Intercept the attackers before they reach Frostgate.");
+  announce(title, 2.7);
+  tone("warning");
+}
+
+function counterattackStatus() {
+  const { defense, battle, elapsed } = state;
+  const wave = defense.index + 1 + " / " + battle.assaults.length;
+  const lane = assaultMuster().front.name;
+  if (defense.units.length) {
+    return "Assault " + wave + " · " + lane + " · " + defense.units.filter((actor) => actor.hp > 0).length + " left";
+  }
+  const seconds = Math.max(0, Math.ceil(defense.nextAt - elapsed));
+  return "Assault " + wave + " · " + lane + " in " + seconds + "s";
+}
+
+function wardStatus() {
+  const wards = unsecuredWards();
+  if (!wards.length) return "Wards down · Defeat the Ash Regent";
+  return "Wards secured " + (2 - wards.length) + " / 2 · Take " + wards.map((front) => front.outpost.label).join(" and ");
 }
 
 function updateFissure(dt) {
@@ -4223,9 +4380,10 @@ function updateFissure(dt) {
   }
 }
 
-function finish(victory) {
+function finish(victory, failure = null) {
   if (state.mode !== "playing") return;
   state.mode = "finished";
+  state.failure = failure;
   keys.clear();
   gesture = null;
   ui.arena.classList.remove("live");
@@ -4243,7 +4401,7 @@ function finish(victory) {
     configureHud();
   }
   updateHud();
-  log(victory ? state.battle.core + " has fallen." : state.hero.name + " has fallen. The Brightwood Army is retreating.");
+  log(victory ? state.battle.core + " has fallen." : failure ?? state.hero.name + " has fallen. The Brightwood Army is retreating.");
   if (victory) ripple(state.core, state.hero.color, 228, 0.8);
   tone(victory ? "victory" : "defeat");
   showDialog(victory ? "victory" : "defeat");
@@ -4423,9 +4581,10 @@ function paintBuilding(building) {
     ctx.fillStyle = glow;
     ctx.fillRect(x - 40, y - 130, 80, 80);
     ctx.restore();
-    if (state.custom) healthBar(x, y - 128, building.hp, building.max, 63, color);
+    const showHealth = state.custom || (state.defense && state.stage === 1);
+    if (showHealth) healthBar(x, y - 128, building.hp, building.max, 63, color);
     const label = building.name ?? (occupied ? "Brightwood Army · " + battle.tower : battle.tower);
-    fieldLabel(label, x, y - (state.custom ? 139 : 124), occupied ? colors.ally : "#f9ba96", 14);
+    fieldLabel(label, x, y - (showHealth ? 139 : 124), occupied ? colors.ally : "#f9ba96", 14);
   } else {
     ellipse(ctx, x, y, 74, 27, "#080904a9", state.stage === 2 ? "#ffab6a7a" : "#8e87ee94", 2);
     paintSprite("core", x, y, 113, { fade: state.stage === 3 ? 0.36 : 1, hit: building.flash > 0, tint: battle.enemyFilter });
@@ -4702,12 +4861,23 @@ function updateHud() {
   ui.level.textContent = state.level;
   ui.knockouts.textContent = state.knockouts;
   ui.chain.textContent = "Best Combo " + state.bestChain;
-  if (!state.custom && state.battle.mid === "hold") {
-    const description = objectives[1]?.querySelector("small");
-    if (description) {
-      const text = state.stage === 1 ? (state.allyHolding ? "Allies Holding · " : "Holding · ") + Math.floor(state.hold) + " / " + state.battle.holdSeconds + " s" : state.battle.objectives[1][1];
-      if (description.textContent !== text) description.textContent = text;
-    }
+  let missionStatus = "";
+  const { battle } = state;
+  if (state.stage === 1 && !state.custom && !state.drill) {
+    if (battle.mid === "hold") missionStatus = (state.allyHolding ? "Allies Holding · " : "Holding · ") + Math.floor(state.hold) + " / " + battle.holdSeconds + " s";
+    if (state.defense) missionStatus = counterattackStatus() + " · Tower " + Math.ceil(state.tower.hp / state.tower.max * 100) + "%";
+    if (battle.mid === "ward") missionStatus = wardStatus();
+  }
+  const description = battle.objectives && objectives[1]?.querySelector("small");
+  if (description) {
+    const text = missionStatus || battle.objectives[1][1];
+    if (description.textContent !== text) description.textContent = text;
+  }
+  const overlay = ui["mission-status"];
+  const overlayText = state.mode === "playing" && (state.defense || battle.mid === "ward") ? missionStatus : "";
+  if (overlay.textContent !== overlayText) {
+    overlay.textContent = overlayText;
+    overlay.hidden = !overlayText;
   }
   for (const [index, objective] of objectives.entries()) {
     objective.classList.toggle("done", index < state.stage);
@@ -4816,7 +4986,7 @@ function showDialog(type) {
     const win = type === "victory";
     const canAdvance = win && selectedBattle + 1 < CAMPAIGN.length;
     const title = win ? canAdvance ? "Battle Won" : "Campaign Complete" : "Battle Lost";
-    const message = canAdvance ? "Unlocked " + CAMPAIGN[selectedBattle + 1].name + "." : win ? "All four battlefields have been conquered." : state.hero.name + " fell at " + state.battle.name + ".";
+    const message = canAdvance ? "Next battle: " + CAMPAIGN[selectedBattle + 1].name + "." : win ? "All " + CAMPAIGN.length + " battles are complete." : state.failure ?? state.hero.name + " fell at " + state.battle.name + ".";
     const record = state.result;
     const badge = record ? `<div class="result-medal"><strong>${record.rank}</strong><div><span>${state.difficulty.name} Difficulty · Battle Rank</span>
       <small>${record.fastest ? "New best time · " : ""}Allied commanders surviving: ${record.survivors} / ${state.officers.length}</small></div></div>` : "";
