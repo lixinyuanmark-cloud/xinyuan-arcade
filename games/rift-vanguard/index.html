@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10110e">
-  <meta name="description" content="Join the Agility, Intelligence, or Strength faction and fight alongside its commanders across a six-battle action campaign.">
+  <meta name="description" content="Join one of three factions, deploy troops across 25 regions, and fight beside your commanders to capture the Ash Crown.">
   <title>Rift Vanguard</title>
   <style>
 :root {
@@ -265,6 +265,102 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 #ally-crest { color: var(--faction-color); }
 .order-tray > .faction-order { color: var(--faction-color); border-color: color-mix(in srgb, var(--faction-color) 45%, #2e3c2d); }
 .faction-order small:empty { display: none; }
+.world-screen { width: min(1490px, 100%); margin-inline: auto; padding: clamp(15px, 3vw, 42px); }
+.world-screen[hidden], .app-world #hero-select { display: none; }
+.world-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 21px; }
+.world-heading h2 { margin: 3px 0 6px; color: #fae8c6; font: 800 clamp(32px, 5vw, 64px)/1 Georgia, serif; }
+.world-heading p { color: #c9c5b1; font-size: 14px; line-height: 1.45; }
+.world-heading .world-faction { color: var(--army-color); font-weight: 800; }
+.world-header-actions { display: flex; align-items: center; justify-content: end; gap: 10px; flex-shrink: 0; }
+#world-turn { border: 1px solid #524b37; border-radius: 4px; padding: 8px 10px; color: #f0d397; font: 750 12px/1.2 ui-monospace, monospace; white-space: nowrap; }
+.world-header-actions button { padding: 7px 12px; min-height: 35px; }
+.world-layout { display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(260px, 1fr); gap: clamp(10px, 2vw, 25px); align-items: start; }
+.world-atlas, .world-region-card, .world-dispatch, .world-objectives, .world-settings { border: 1px solid #4f4b36; border-radius: 7px; background: #141b16; }
+.world-atlas { overflow: hidden; }
+.world-summary { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; padding: 0; margin: 0; background: #434432; border-bottom: 1px solid #434432; }
+.world-summary li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 8px 9px; background: #1b221a; }
+.world-summary li > span { grid-column: 1/-1; color: var(--region-color); font-size: 12px; font-weight: 740; }
+.world-summary strong, .world-summary small { font-size: 11px; line-height: 1.2; white-space: nowrap; }
+.world-summary strong { color: #f4e7c9; }
+.world-summary small { color: #b9bdaa; }
+.world-board { position: relative; aspect-ratio: 1.12; overflow: hidden; isolation: isolate; background:
+  radial-gradient(ellipse at 53% 49%, #506b524b, transparent 67%), radial-gradient(ellipse at 64% 87%, #96704b2c, transparent 63%),
+  repeating-radial-gradient(ellipse at 28% 20%, transparent 0 22px, #b7ac7b13 23px 24px, transparent 25px 31px), #142622; }
+.world-board::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg,#0c1716ca, transparent 42%, #0c17168c), var(--atlas-thorn) center / cover; opacity: .14; }
+.world-compass { position: absolute; top: 4%; left: 6%; color: #d9c69f; display: flex; flex-direction: column; gap: 4px; align-items: center; font: 750 clamp(9px,1.4vw,15px)/1 Georgia, serif; }
+.world-compass span { color: #ac9667; font-size: clamp(18px,3.1vw,38px); }
+.world-board-west, .world-board-east { position: absolute; color: #a8ac9294; font: italic 600 clamp(9px,1.25vw,16px)/1 Georgia, serif; }
+.world-board-west { top: 76%; left: 6%; transform: rotate(-21deg); }
+.world-board-east { top: 88%; right: 5%; transform: rotate(-21deg); }
+.world-tile { position: absolute; left: var(--tile-x); top: var(--tile-y); transform: translate(-50%,-50%); width: 15%; height: 18%; appearance: none;
+  clip-path: polygon(50% 0,99% 25%,99% 75%,50% 100%,1% 75%,1% 25%); isolation: isolate; border: 0; padding: 3% 1% 2%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #f8edd7;
+  background: color-mix(in srgb,var(--region-color) 55%,#293c2c); text-shadow: 0 1px 4px #0a120d; cursor: pointer; }
+.world-tile::before { content: ""; position: absolute; inset: 2px; z-index: -1; clip-path: inherit; background:
+  linear-gradient(0deg,#080e0ccc,color-mix(in srgb,var(--region-color) 17%,#15231dcc) 100%),var(--tile-art) center / cover; }
+.world-tile[data-allegiance="allied"] { background: var(--army-color); }
+.world-tile[data-allegiance="allied"]::before { background: linear-gradient(0deg,#0e1711b8,color-mix(in srgb,var(--region-color) 33%,#18291be0)),var(--tile-art) center / cover; }
+.world-tile.attackable { background: #f4d498; }
+.world-tile.attackable::before { inset: 2px; }
+.world-tile.world-source { background: color-mix(in srgb, var(--army-color) 67%, #fff8dc); }
+.world-tile.world-source::before { inset: 4px; }
+.world-tile:hover, .world-tile[aria-pressed="true"], .world-tile:focus-visible { background: #fff1c5; }
+.world-tile[aria-pressed="true"] { z-index: 1; }
+.world-tile[aria-pressed="true"]::before, .world-tile:focus-visible::before { inset: 4px; }
+.world-tile.world-keep .tile-emblem { color: #ffe0a0; }
+.tile-emblem { color: var(--region-color); font-size: clamp(9px, 1.5vw, 19px); line-height: 1; white-space: nowrap; }
+.tile-name { max-width: 100%; font-size: clamp(8px, .9vw, 13px); font-weight: 800; line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
+.tile-troops { display: inline-block; padding: 2px 5px; border-radius: 3px; background: #101912ce; color: #fff1d5; font: 850 clamp(10px, 1.6vw, 23px)/1 ui-monospace, monospace; }
+.world-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 15px; padding: 10px; border-top: 1px solid #444634; color: #c3c4af; font-size: 11px; }
+.world-legend span { display: flex; align-items: center; gap: 5px; }
+.world-legend b { display: inline-block; width: 10px; height: 10px; border: 1px solid #f4d498; }
+.world-legend .world-key-friendly { background: var(--army-color); border-color: var(--army-color); }
+.world-sidebar { display: grid; gap: 12px; }
+.world-objectives, .world-region-card, .world-dispatch, .world-settings { padding: 12px; }
+.world-objectives { display: grid; gap: 6px; }
+.world-objectives strong { color: #f4dda5; font-size: 14px; }
+.world-sidebar small, .world-region-note { color: #c4c7b3; font-size: 12px; line-height: 1.45; }
+.world-region-card { display: grid; gap: 8px; border-color: color-mix(in srgb, var(--region-color) 58%, #343b31); }
+.world-region-owner { color: var(--region-color); font-size: 13px; font-weight: 800; }
+.world-region-card h3 { color: #f6e7cb; font: 800 clamp(23px, 3vw, 33px)/1 Georgia, serif; }
+.world-region-type { color: #c6c4ad; font-size: 12px; }
+.world-garrison { display: flex; align-items: baseline; gap: 7px; color: #cecfb8; margin-top: 3px; }
+.world-garrison strong { color: #fff0ce; font: 850 29px/1 ui-monospace,monospace; }
+.world-garrison span { font-size: 12px; }
+.world-garrison-meter { height: 5px; overflow: hidden; border-radius: 5px; background: #373e31; }
+.world-garrison-meter i { display: block; height: 100%; background: var(--region-color); }
+.world-deployment { display: grid; gap: 5px; padding-top: 4px; }
+.world-deployment strong { color: #e1cfaa; font-size: 12px; }
+.world-sidebar select { width: 100%; min-height: 34px; border-radius: 4px; border: 1px solid #5a5541; padding: 5px 8px; background: #19221a; color: #f0e2c8; font: inherit; }
+.world-sidebar label { color: #c4bd9e; font-size: 12px; }
+.world-sidebar button { min-height: 36px; justify-content: center; }
+.world-sidebar [hidden] { display: none; }
+.world-dispatch h3 { font-size: 14px; color: #f2d9a7; margin-bottom: 6px; }
+.world-dispatch ul { list-style: none; padding: 0; margin: 0; }
+.world-dispatch li { padding: 6px 0; color: #c7cbb6; font-size: 12px; line-height: 1.35; }
+.world-dispatch li + li { border-top: 1px solid #333b2f; }
+.world-settings { display: grid; grid-template-columns: minmax(0, auto) minmax(0,1fr); align-items: center; gap: 6px; }
+.world-settings button { grid-column: 1/-1; }
+.world-operation p { color: #d6caad; font-size: 12px; margin-top: 7px; }
+@media (max-width: 865px) {
+  .world-layout { grid-template-columns: minmax(0, 1fr); }
+  .world-board { aspect-ratio: 1.2; }
+  .world-sidebar { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .world-region-card { grid-area: 1 / 1 / span 2; }
+}
+@media (max-width: 525px) {
+  .world-screen { padding: 10px; }
+  .world-heading { position: relative; align-items: start; margin-bottom: 11px; flex-direction: column; gap: 8px; }
+  .world-header-actions { justify-content: start; }
+  .world-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .world-summary li { grid-template-columns: minmax(0,1fr) auto; padding: 6px 7px; }
+  .world-board-west, .world-board-east { display: none; }
+  .tile-name { display: none; }
+  .tile-emblem { font-size: 12px; }
+  .tile-troops { font-size: 14px; }
+  .world-sidebar { grid-template-columns: 1fr; }
+  .world-region-card { grid-area: 1 / 1; }
+}
 @media (max-width: 615px) {
   .faction-grid { grid-template-columns: 1fr; }
   .faction-card { display: grid; grid-template-columns: 27% minmax(0,1fr); }
@@ -693,7 +789,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
     <div class="title-content">
       <p class="cover-kicker">Single-Player Action Campaign</p>
       <h2 id="title-main">Rift Vanguard</h2>
-      <p class="cover-intro">Join one of three factions and fight beside its commanders in six battles, from Twilight Rift to the Ash Crown.</p>
+      <p class="cover-intro">Join one of three factions. Muster an army, claim neighboring regions, and fight beside your commanders for the Ash Crown.</p>
       <div class="cover-actions">
         <button class="gold-button cover-start" id="title-start" type="button">Start Campaign</button>
         <button class="plain cover-help" id="title-factions" type="button" hidden>Factions</button>
@@ -703,6 +799,44 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <a class="cover-arcade" href="/">Back to Arcade</a>
       </div>
       <p class="cover-progress" id="title-progress"></p>
+    </div>
+  </main>
+  <main id="world-screen" class="world-screen" hidden aria-labelledby="world-heading">
+    <header class="world-heading">
+      <div><p id="world-name" class="world-faction"></p><h2 id="world-heading">Campaign Map</h2><p id="world-goal"></p></div>
+      <div class="world-header-actions"><span id="world-turn"></span><button type="button" id="world-menu" class="plain">Main Menu</button></div>
+    </header>
+    <div class="world-layout">
+      <section class="world-atlas" aria-label="Territory map and faction strength">
+        <ul class="world-summary" id="world-summary" aria-label="Faction control and army size"></ul>
+        <div class="world-board" id="world-board" role="group" aria-label="Select a region. Use arrow keys to move between neighboring regions.">
+          <div class="world-compass" aria-hidden="true">N<span>✦</span></div>
+          <span class="world-board-west" aria-hidden="true">The Western Marches</span>
+          <span class="world-board-east" aria-hidden="true">The Cinder Sea</span>
+        </div>
+        <div class="world-legend"><span><b class="world-key-attack"></b>Available attack</span><span><b class="world-key-friendly"></b>Your territory</span><span>♜ Stronghold</span><span>Numbers show infantry</span></div>
+      </section>
+      <aside class="world-sidebar" aria-label="Regional command">
+        <div class="world-objectives"><strong id="world-strongholds"></strong><small>Rivals reinforce each turn and can occupy neutral regions.</small></div>
+        <section class="world-region-card" id="world-region-card" aria-labelledby="world-region-name">
+          <p class="world-region-owner" id="world-region-owner"></p>
+          <h3 id="world-region-name"></h3><p class="world-region-type" id="world-region-type"></p>
+          <div class="world-garrison"><strong id="world-region-count"></strong><span>Infantry stationed</span></div>
+          <div class="world-garrison-meter" aria-hidden="true"><i id="world-region-meter"></i></div>
+          <p class="world-region-note" id="world-region-note" role="status"></p>
+          <div id="world-deployment" class="world-deployment" hidden>
+            <label for="world-origin">Deploy from</label><select id="world-origin"></select>
+            <strong id="world-deployed"></strong>
+          </div>
+          <button type="button" id="world-attack" class="gold-button" hidden>Attack</button>
+          <button type="button" id="world-muster" class="plain" hidden>Muster Infantry</button>
+          <small id="world-muster-label" class="world-muster-label" hidden>Recruit up to 14 infantry here and spend a turn.</small>
+        </section>
+        <section class="world-dispatch" id="world-dispatch" hidden>
+          <h3>Dispatches</h3><ul id="world-reports"></ul>
+        </section>
+        <div class="world-settings"><label for="world-difficulty">Difficulty</label><select id="world-difficulty"><option value="story">Story</option><option value="standard">Standard</option><option value="veteran">Veteran</option></select><button type="button" id="world-replay" class="plain">Classic Battles</button></div>
+      </aside>
     </div>
   </main>
   <main id="skirmish-screen" class="skirmish-screen" hidden aria-labelledby="skirmish-title">
@@ -837,6 +971,9 @@ button.minimap-wrap:hover { border-color: #b09663; }
           <button type="button" data-difficulty="veteran">Veteran</button>
         </div>
         <p id="difficulty-info" class="difficulty-info"></p>
+      </section>
+      <section class="intel-panel world-operation" id="world-operation" hidden>
+        <h2>Campaign Deployment</h2><p id="world-operation-route"></p><p id="world-operation-forces"></p>
       </section>
       <section class="intel-panel situation">
         <div class="front-map-heading"><h2><span aria-hidden="true">◈</span> Battle Map</h2><span>Flanks <strong id="front-progress">0 / 2</strong></span></div>
@@ -1082,6 +1219,368 @@ const CAMPAIGN = [
     guardWave: 8, enemyFilter: "saturate(1.20)", wardColor: "#ffc18b"
   }
 ];
+
+"use strict";
+
+const FREE_COMPANIES = { name: "Free Companies", emblem: "◇", color: "#d5c099" };
+const WORLD_RESERVE = 8;
+const WORLD_MIN_FORCE = 16;
+const WORLD_MAX_GARRISON = 76;
+const WORLD_TERRAINS = [
+  { name: "Marchland", art: "dusk", emblem: "✧" },
+  { name: "High Pass", art: "snow", emblem: "❄" },
+  { name: "Woodland", art: "thorn", emblem: "✿" },
+  { name: "Volcanic", art: "ember", emblem: "▲" },
+  { name: "Fortified Pass", art: "snow", emblem: "❄" },
+  { name: "Citadel", art: "ember", emblem: "▲" }
+];
+
+// Axial hex coordinates. Only regions sharing an edge can deploy troops against one another.
+const WORLD_REGIONS = [
+  { id: "northwatch", q: 0, r: -3, name: "Northwatch", battle: 1, troops: 41, owner: "agility" },
+  { id: "whitepass", q: 1, r: -3, name: "White Pass", battle: 1, troops: 26 },
+  { id: "glacialreach", q: 2, r: -3, name: "Glacial Reach", battle: 4, troops: 34 },
+  { id: "windward", q: -1, r: -2, name: "Windward Keep", battle: 0, troops: 57, owner: "agility", stronghold: true },
+  { id: "ridgeroad", q: 0, r: -2, name: "Ridge Road", battle: 0, troops: 37, owner: "agility" },
+  { id: "frostridge", q: 1, r: -2, name: "Frostridge Fort", battle: 1, troops: 36 },
+  { id: "runebound", q: 2, r: -2, name: "Runebound Spire", battle: 2, troops: 57, owner: "intelligence", stronghold: true },
+  { id: "crystalwatch", q: 3, r: -2, name: "Crystalwatch", battle: 1, troops: 41, owner: "intelligence" },
+  { id: "wildmarch", q: -2, r: -1, name: "Wild March", battle: 0, troops: 21 },
+  { id: "twilight", q: -1, r: -1, name: "Twilight Rift", battle: 0, troops: 29 },
+  { id: "mossgate", q: 0, r: -1, name: "Mossgate", battle: 2, troops: 31 },
+  { id: "runebridge", q: 1, r: -1, name: "Runebridge", battle: 2, troops: 37, owner: "intelligence" },
+  { id: "vinebind", q: 2, r: -1, name: "Vinebind Crossing", battle: 2, troops: 28 },
+  { id: "brightwood", q: -2, r: 0, name: "Brightwood", battle: 0, troops: 23 },
+  { id: "thornwood", q: -1, r: 0, name: "Thornwood", battle: 2, troops: 36 },
+  { id: "crown", q: 0, r: 0, name: "Ash Crown Citadel", battle: 5, troops: 62, crownhold: true },
+  { id: "obsidian", q: 1, r: 0, name: "Obsidian Heights", battle: 3, troops: 38 },
+  { id: "emberdeep", q: 2, r: 0, name: "Emberdeep Throne", battle: 3, troops: 44 },
+  { id: "lowford", q: -2, r: 1, name: "Lowford", battle: 0, troops: 25 },
+  { id: "cinderfield", q: -1, r: 1, name: "Cinderfield", battle: 3, troops: 34 },
+  { id: "ashrampart", q: 0, r: 1, name: "Ash Rampart", battle: 3, troops: 40 },
+  { id: "lavareach", q: 1, r: 1, name: "Lava Reach", battle: 3, troops: 32 },
+  { id: "slagcrossing", q: -2, r: 2, name: "Slag Crossing", battle: 3, troops: 37, owner: "strength" },
+  { id: "ironwall", q: -1, r: 2, name: "Ironwall Bastion", battle: 3, troops: 57, owner: "strength", stronghold: true },
+  { id: "southwatch", q: 0, r: 2, name: "Southwatch", battle: 0, troops: 41, owner: "strength" }
+];
+
+const WORLD_BY_ID = Object.fromEntries(WORLD_REGIONS.map((region) => [region.id, region]));
+const WORLD_STRONGHOLDS = WORLD_REGIONS.filter((region) => region.stronghold);
+const WORLD_NEIGHBORS = Object.fromEntries(WORLD_REGIONS.map((region) => [region.id, WORLD_REGIONS.filter((other) => {
+  const q = region.q - other.q;
+  const r = region.r - other.r;
+  return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) === 1;
+})]));
+
+function worldOwner(id) {
+  return FACTIONS[id] ?? FREE_COMPANIES;
+}
+
+function createWorld(faction, cleared = 0) {
+  const regions = Object.fromEntries(WORLD_REGIONS.map((region) => [region.id, {
+    owner: region.owner ?? "neutral",
+    troops: region.troops + (region.stronghold && region.owner === faction ? Math.min(12, cleared * 2) : 0)
+  }]));
+  return { turn: 1, regions, reports: cleared ? ["Reinforcements from your earlier battles have reached your stronghold."] : [] };
+}
+
+function validWorld(raw, faction) {
+  if (!raw || !faction || !Number.isSafeInteger(raw.turn) || raw.turn < 1 || !raw.regions) return null;
+  const regions = {};
+  for (const { id } of WORLD_REGIONS) {
+    const entry = raw.regions[id];
+    if (!entry || !Number.isInteger(entry.troops) || entry.troops < 1 || entry.troops > WORLD_MAX_GARRISON
+      || (entry.owner !== "neutral" && !Object.hasOwn(FACTIONS, entry.owner))) return null;
+    regions[id] = { owner: entry.owner, troops: entry.troops };
+  }
+  const home = WORLD_STRONGHOLDS.find((region) => region.owner === faction);
+  if (!home || regions[home.id].owner !== faction) return null;
+  const reports = Array.isArray(raw.reports) ? raw.reports.filter((message) => typeof message === "string") : [];
+  return { turn: raw.turn, regions, reports: reports.slice(0, 5).map((message) => message.slice(0, 180)) };
+}
+
+function worldRivalStrongholds(world, faction) {
+  return WORLD_STRONGHOLDS.filter((region) => region.owner !== faction && world.regions[region.id].owner !== faction);
+}
+
+function worldWon(world, faction) {
+  return world.regions.crown.owner === faction && worldRivalStrongholds(world, faction).length === 0;
+}
+
+function worldAdjacentAllies(world, faction, targetId) {
+  return (WORLD_NEIGHBORS[targetId] ?? []).filter((region) => world.regions[region.id].owner === faction);
+}
+
+function worldAttackOrigins(world, faction, targetId) {
+  const target = world.regions[targetId];
+  if (!target || target.owner === faction || (targetId === "crown" && worldRivalStrongholds(world, faction).length)) return [];
+  return worldAdjacentAllies(world, faction, targetId)
+    .filter((region) => world.regions[region.id].troops >= WORLD_RESERVE + WORLD_MIN_FORCE)
+    .sort((a, b) => world.regions[b.id].troops - world.regions[a.id].troops);
+}
+
+function createWorldOrder(world, faction, originId, targetId) {
+  if (!worldAttackOrigins(world, faction, targetId).some((region) => region.id === originId)) return null;
+  return {
+    turn: world.turn, faction, originId, targetId,
+    attackers: world.regions[originId].troops - WORLD_RESERVE,
+    defender: world.regions[targetId].owner, defenders: world.regions[targetId].troops,
+    battleIndex: WORLD_BY_ID[targetId].battle
+  };
+}
+
+function worldAdvanceTurn(world, faction, report) {
+  world.turn++;
+  const messages = [report];
+  for (const region of WORLD_REGIONS) {
+    const garrison = world.regions[region.id];
+    if (garrison.owner === "neutral") continue;
+    const supply = garrison.owner === faction ? (region.stronghold ? 8 : 5) : (region.stronghold ? 4 : 2);
+    garrison.troops = Math.min(WORLD_MAX_GARRISON, garrison.troops + supply);
+  }
+  if (world.turn % 2 === 0) {
+    for (const stronghold of worldRivalStrongholds(world, faction)) {
+      const rival = stronghold.owner;
+      if (world.regions[stronghold.id].owner !== rival) continue;
+      const neutralTargets = WORLD_REGIONS.filter((region) => !region.crownhold && world.regions[region.id].owner === "neutral");
+      let raid = null;
+      for (const target of neutralTargets) {
+        for (const origin of WORLD_NEIGHBORS[target.id]) {
+          const source = world.regions[origin.id];
+          const force = Math.floor(source.troops * .53);
+          const advantage = force + 4 - world.regions[target.id].troops;
+          if (source.owner === rival && advantage > 0 && (!raid || advantage > raid.advantage)) raid = { source, target, force, advantage };
+        }
+      }
+      if (raid) {
+        raid.source.troops -= raid.force;
+        world.regions[raid.target.id] = { owner: rival, troops: Math.max(12, raid.force - 8) };
+        messages.push(worldOwner(rival).name + " occupied " + raid.target.name + ".");
+      }
+    }
+  }
+  world.reports = [...messages, ...world.reports].slice(0, 5);
+}
+
+function resolveWorldOrder(world, order, victory, alliedSurvivors, enemySurvivors) {
+  if (order.resolved || world.turn !== order.turn) return null;
+  const source = world.regions[order.originId];
+  const destination = world.regions[order.targetId];
+  if (source.owner !== order.faction || source.troops !== order.attackers + WORLD_RESERVE
+    || destination.owner !== order.defender || destination.troops !== order.defenders) return null;
+  order.resolved = true;
+  const remaining = Math.max(0, Math.min(order.attackers, alliedSurvivors));
+  const lost = order.attackers - remaining;
+  const targetName = WORLD_BY_ID[order.targetId].name;
+  let message;
+  if (victory) {
+    source.troops -= order.attackers;
+    destination.owner = order.faction;
+    destination.troops = Math.max(1, remaining);
+    message = targetName + " captured. " + lost + " infantry lost.";
+  } else {
+    source.troops -= lost;
+    destination.troops = Math.max(8, Math.min(order.defenders, enemySurvivors));
+    message = "Retreated from " + targetName + ". " + lost + " infantry lost.";
+  }
+  worldAdvanceTurn(world, order.faction, message);
+  return message;
+}
+
+const worldTiles = new Map();
+let selectedRegionId = null;
+let selectedOriginId = null;
+let worldOrder = null;
+
+function openWorldMap(regionId = null) {
+  if (!save.faction) return;
+  if (!save.world) {
+    save.world = createWorld(save.faction, save.unlocked);
+    saveProgress();
+  }
+  selectedRegionId = regionId ?? WORLD_REGIONS.find((region) => worldAttackOrigins(save.world, save.faction, region.id).length)?.id
+    ?? WORLD_STRONGHOLDS.find((region) => region.owner === save.faction).id;
+  selectedOriginId = null;
+  setView("world");
+  worldTiles.get(selectedRegionId)?.button.focus({ preventScroll: true });
+}
+
+function initializeWorldMap() {
+  const board = ui["world-board"];
+  for (const [terrain, image] of [["dusk", "camp-dusk.jpg"], ["snow", "camp-snow.jpg"], ["thorn", "camp-thorn.jpg"], ["ember", "camp-ember.jpg"]]) {
+    board.style.setProperty("--atlas-" + terrain, "url(" + assetPath(image) + ")");
+  }
+  for (const region of WORLD_REGIONS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "world-tile";
+    button.dataset.region = region.id;
+    if (region.stronghold || region.crownhold) button.classList.add("world-keep");
+    button.style.setProperty("--tile-x", 50 + (region.q + region.r * .5) * 15.2 + "%");
+    button.style.setProperty("--tile-y", 57 + region.r * 13.8 + "%");
+    button.style.setProperty("--tile-art", "var(--atlas-" + WORLD_TERRAINS[region.battle].art + ")");
+    const emblem = document.createElement("span");
+    emblem.className = "tile-emblem";
+    emblem.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    name.className = "tile-name";
+    name.textContent = region.name;
+    const troops = document.createElement("strong");
+    troops.className = "tile-troops";
+    button.append(emblem, name, troops);
+    button.addEventListener("click", () => selectWorldRegion(region.id));
+    board.append(button);
+    worldTiles.set(region.id, { button, emblem, troops });
+  }
+  ui["world-origin"].addEventListener("change", () => {
+    selectedOriginId = ui["world-origin"].value;
+    renderWorldDetails();
+  });
+  ui["world-attack"].addEventListener("click", launchWorldBattle);
+  ui["world-muster"].addEventListener("click", musterWorldTroops);
+  ui["world-menu"].addEventListener("click", () => setView("title"));
+  ui["world-replay"].addEventListener("click", () => {
+    selectedBattle = Math.min(save.unlocked, CAMPAIGN.length - 1);
+    setView("battle");
+  });
+  ui["world-difficulty"].addEventListener("change", () => {
+    const value = ui["world-difficulty"].value;
+    if (!Object.hasOwn(DIFFICULTIES, value)) return;
+    save.difficulty = value;
+    saveProgress();
+  });
+  board.addEventListener("keydown", (event) => {
+    if (!event.code.startsWith("Arrow")) return;
+    event.preventDefault();
+    moveWorldSelection(event.code.slice(5));
+  });
+}
+
+function selectWorldRegion(id) {
+  if (activeView !== "world" || !Object.hasOwn(WORLD_BY_ID, id)) return;
+  if (save.world.regions[selectedRegionId]?.owner === save.faction) selectedOriginId = selectedRegionId;
+  selectedRegionId = id;
+  renderWorldMap();
+}
+
+function moveWorldSelection(direction) {
+  const current = WORLD_BY_ID[selectedRegionId];
+  if (!current) return;
+  const axis = direction === "Left" || direction === "Right" ? "q" : "r";
+  const sign = direction === "Left" || direction === "Up" ? -1 : 1;
+  const step = (candidate) => axis === "r" ? candidate.r - current.r : candidate.q - current.q + (candidate.r - current.r) * .5;
+  const options = WORLD_NEIGHBORS[current.id].filter((candidate) => step(candidate) * sign > 0);
+  options.sort((a, b) => Math.abs(step(b)) - Math.abs(step(a)) || Math.abs(a.q - current.q) - Math.abs(b.q - current.q));
+  if (!options.length) return;
+  selectWorldRegion(options[0].id);
+  worldTiles.get(selectedRegionId).button.focus({ preventScroll: true });
+}
+
+function renderWorldMap() {
+  const { world, faction } = save;
+  const army = worldOwner(faction);
+  const controls = { agility: { regions: 0, troops: 0 }, intelligence: { regions: 0, troops: 0 }, strength: { regions: 0, troops: 0 }, neutral: { regions: 0, troops: 0 } };
+  for (const [id, tile] of worldTiles) {
+    const region = WORLD_BY_ID[id];
+    const garrison = world.regions[id];
+    const owner = worldOwner(garrison.owner);
+    controls[garrison.owner].regions++;
+    controls[garrison.owner].troops += garrison.troops;
+    tile.emblem.textContent = owner.emblem + " " + (region.stronghold || region.crownhold ? "♜" : WORLD_TERRAINS[region.battle].emblem);
+    tile.troops.textContent = garrison.troops;
+    tile.button.dataset.allegiance = garrison.owner === faction ? "allied" : garrison.owner;
+    tile.button.style.setProperty("--region-color", owner.color);
+    tile.button.setAttribute("aria-pressed", String(id === selectedRegionId));
+    const attackable = worldAttackOrigins(world, faction, id).length > 0;
+    const label = region.name + ", " + owner.name + ", " + garrison.troops + " infantry" + (attackable ? ", available attack" : "");
+    tile.button.setAttribute("aria-label", label);
+    tile.button.title = label;
+    tile.button.classList.toggle("attackable", attackable);
+  }
+  ui["world-screen"].style.setProperty("--army-color", army.color);
+  ui["world-name"].textContent = army.emblem + " " + army.name;
+  ui["world-turn"].textContent = "Turn " + world.turn;
+  const rivals = worldRivalStrongholds(world, faction).length;
+  ui["world-goal"].textContent = worldWon(world, faction) ? "Campaign won · The Ash Crown is yours."
+    : rivals ? "Capture the two rival strongholds, then take the Ash Crown." : "Both rival strongholds have fallen. Capture the Ash Crown.";
+  ui["world-strongholds"].textContent = (2 - rivals) + " / 2 rival strongholds";
+  ui["world-difficulty"].value = save.difficulty;
+  ui["world-summary"].innerHTML = Object.entries(controls).map(([id, value]) => {
+    const owner = worldOwner(id);
+    return `<li style="--region-color:${owner.color}"><span>${owner.emblem} ${owner.name}</span><strong>${value.regions} regions</strong><small>${value.troops} infantry</small></li>`;
+  }).join("");
+  const reports = world.reports.map((message) => {
+    const item = document.createElement("li");
+    item.textContent = message;
+    return item;
+  });
+  ui["world-reports"].replaceChildren(...reports);
+  ui["world-dispatch"].hidden = reports.length === 0;
+  renderWorldDetails();
+}
+
+function renderWorldDetails() {
+  const { world, faction } = save;
+  const region = WORLD_BY_ID[selectedRegionId];
+  const garrison = world.regions[region.id];
+  const owner = worldOwner(garrison.owner);
+  const allied = garrison.owner === faction;
+  const crownLocked = region.crownhold && worldRivalStrongholds(world, faction).length > 0;
+  const neighbors = worldAdjacentAllies(world, faction, region.id);
+  const origins = worldAttackOrigins(world, faction, region.id);
+  if (!origins.some((entry) => entry.id === selectedOriginId)) selectedOriginId = origins[0]?.id ?? null;
+  const origin = world.regions[selectedOriginId];
+  for (const [id, tile] of worldTiles) tile.button.classList.toggle("world-source", id === selectedOriginId);
+  ui["world-region-card"].style.setProperty("--region-color", owner.color);
+  ui["world-region-name"].textContent = region.name;
+  ui["world-region-owner"].textContent = owner.emblem + " " + owner.name;
+  ui["world-region-type"].textContent = WORLD_TERRAINS[region.battle].name + " · " + CAMPAIGN[region.battle].caption;
+  ui["world-region-count"].textContent = garrison.troops;
+  ui["world-region-meter"].style.width = 100 * garrison.troops / WORLD_MAX_GARRISON + "%";
+  if (allied) ui["world-region-note"].textContent = garrison.troops >= WORLD_RESERVE + WORLD_MIN_FORCE
+    ? "Select an outlined neighbor to attack from this region." : "Muster at least " + (WORLD_RESERVE + WORLD_MIN_FORCE) + " infantry here to deploy.";
+  else if (crownLocked) ui["world-region-note"].textContent = "The Ash Crown opens after both rival strongholds fall.";
+  else if (!neighbors.length) ui["world-region-note"].textContent = "Reach a neighboring region to attack this garrison.";
+  else if (!origins.length) ui["world-region-note"].textContent = "Muster infantry in a neighboring region to field an army.";
+  else ui["world-region-note"].textContent = "Leave " + WORLD_RESERVE + " infantry on guard and deploy the rest.";
+  ui["world-deployment"].hidden = !origins.length;
+  ui["world-attack"].hidden = !origins.length;
+  ui["world-muster"].hidden = !allied;
+  ui["world-muster"].disabled = garrison.troops >= WORLD_MAX_GARRISON;
+  ui["world-muster-label"].hidden = !allied;
+  const options = origins.map((entry) => {
+    const option = document.createElement("option");
+    option.value = entry.id;
+    option.textContent = entry.name;
+    return option;
+  });
+  ui["world-origin"].replaceChildren(...options);
+  if (origin) {
+    ui["world-origin"].value = selectedOriginId;
+    ui["world-deployed"].textContent = (origin.troops - WORLD_RESERVE) + " attacking · " + garrison.troops + " defending";
+    ui["world-attack"].textContent = "Attack " + region.name;
+  }
+}
+
+function musterWorldTroops() {
+  if (activeView !== "world" || ui.dialog.open) return;
+  const garrison = save.world.regions[selectedRegionId];
+  if (!garrison || garrison.owner !== save.faction || garrison.troops >= WORLD_MAX_GARRISON) return;
+  const prior = garrison.troops;
+  garrison.troops = Math.min(WORLD_MAX_GARRISON, prior + 14);
+  worldAdvanceTurn(save.world, save.faction, WORLD_BY_ID[selectedRegionId].name + " mustered " + (garrison.troops - prior) + " infantry.");
+  saveProgress();
+  renderWorldMap();
+}
+
+function launchWorldBattle() {
+  if (activeView !== "world" || ui.dialog.open) return;
+  worldOrder = createWorldOrder(save.world, save.faction, selectedOriginId, selectedRegionId);
+  if (!worldOrder) return;
+  preferredFront = "main";
+  setView("battle");
+  ui.start.focus();
+}
 
 "use strict";
 
@@ -1665,7 +2164,7 @@ const MISSIONS = {
 
 const RANKS = { B: 1, A: 2, S: 3 };
 
-function validCampaignProgress(data) {
+function validCampaignProgress(data, faction) {
   const records = {};
   for (const [difficulty, levels] of Object.entries(data.records || {})) {
     if (!Object.hasOwn(DIFFICULTIES, difficulty) || !levels || typeof levels !== "object") continue;
@@ -1679,7 +2178,8 @@ function validCampaignProgress(data) {
   }
   return {
     unlocked: Number.isInteger(data.unlocked) ? Math.min(CAMPAIGN.length, Math.max(0, data.unlocked)) : 0,
-    records
+    records,
+    world: validWorld(data.world, faction)
   };
 }
 
@@ -1689,10 +2189,10 @@ function validSettings(raw) {
   const campaigns = {};
   for (const id of Object.keys(FACTIONS)) {
     const progress = data.campaigns?.[id];
-    if (id !== faction && progress && typeof progress === "object") campaigns[id] = validCampaignProgress(progress);
+    if (id !== faction && progress && typeof progress === "object") campaigns[id] = validCampaignProgress(progress, id);
   }
   return {
-    ...validCampaignProgress(data),
+    ...validCampaignProgress(data, faction),
     faction,
     campaigns,
     hero: typeof data.hero === "string" ? data.hero : null,
@@ -1709,15 +2209,14 @@ function startCampaign() {
     showDialog("factions");
     return;
   }
-  selectedBattle = Math.min(save.unlocked, CAMPAIGN.length - 1);
-  setView("battle");
+  openWorldMap();
 }
 
 function joinFaction(id) {
   if (!Object.hasOwn(FACTIONS, id)) return;
   if (save.faction && save.faction !== id) {
-    save.campaigns[save.faction] = { unlocked: save.unlocked, records: save.records };
-    Object.assign(save, save.campaigns[id] ?? { unlocked: 0, records: {} });
+    save.campaigns[save.faction] = { unlocked: save.unlocked, records: save.records, world: save.world };
+    Object.assign(save, save.campaigns[id] ?? { unlocked: 0, records: {}, world: null });
     delete save.campaigns[id];
   }
   save.faction = id;
@@ -1725,14 +2224,14 @@ function joinFaction(id) {
   saveProgress();
   closeDialog();
   startCampaign();
-  ui.start.focus();
 }
 
 function factionPicker() {
   const cards = Object.entries(FACTIONS).map(([id, faction]) => {
     const progress = save.faction === id ? save : save.campaigns[id];
     const label = progress ? "Continue" : "Join " + faction.name;
-    const status = progress ? progress.unlocked + " / " + CAMPAIGN.length + " battles cleared" : "";
+    const status = progress?.world ? "Turn " + progress.world.turn + " · " + Object.values(progress.world.regions).filter((region) => region.owner === id).length + " regions held"
+      : progress?.unlocked ? progress.unlocked + " battles cleared" : "";
     return `<article class="faction-card" style="--faction-color:${faction.color}">
       <div class="faction-art" aria-hidden="true" style="--faction-lead:url('${assetPath(faction.portraits[0] + ".png")}');--faction-wing:url('${assetPath(faction.portraits[1] + ".png")}');--faction-tint:${faction.tint}"><span>${faction.emblem}</span></div>
       <div class="faction-copy"><div class="faction-attribute">${faction.attribute}</div><h3>${faction.name}</h3>
@@ -1741,12 +2240,12 @@ function factionPicker() {
         <button type="button" class="gold-button" data-dialog-action="join-faction" data-faction="${id}" aria-label="${progress ? "Continue " + faction.name : label}">${label}</button>
       </div></article>`;
   });
-  const intro = !save.faction && save.unlocked > 0 ? "Your existing campaign progress will carry into the first faction you join."
-    : "Choose an army to fight alongside across six battles. Each faction saves its campaign separately.";
+  const intro = !save.faction && save.unlocked > 0 ? "Your battle records will carry into your first faction, along with reinforcements for its stronghold."
+    : "Choose an army and lead it from its stronghold. Each faction saves its campaign separately.";
   return `<h2 id="dialog-title">Choose Your Faction</h2><p>${intro}</p><div class="faction-grid">${cards.join("")}</div>`;
 }
 
-function rateBattle() {
+function rateBattle(record = true) {
   const mission = MISSIONS[state.battle.id];
   const survivors = state.officers.filter((officer) => officer.hp > 0).length;
   const quick = state.elapsed <= mission.rankTime * 1.24 * (state.difficultyId === "veteran" ? 1.17 : 1);
@@ -1755,6 +2254,7 @@ function rateBattle() {
   const preserved = survivors >= Math.ceil(state.officers.length * 2 / 3);
   const rank = quick && contribution && preserved && losses <= 1 ? "S"
     : Number(quick) + Number(contribution) + Number(survivors > 0) + Number(losses <= 1.35) >= 3 ? "A" : "B";
+  if (!record) return { rank, fastest: false, survivors };
   const table = save.records[state.difficultyId] ??= {};
   const previous = table[state.battle.id];
   const fastest = !previous || state.elapsed < previous.time;
@@ -1765,26 +2265,30 @@ function rateBattle() {
 
 function setView(view, tutorialHero = null, customSetup = null) {
   activeView = view;
+  if (view !== "battle" || tutorialHero || customSetup) worldOrder = null;
   keys.clear();
   gesture = null;
   ui["title-screen"].hidden = view !== "title";
   ui["game-shell"].hidden = view !== "battle";
   ui["skirmish-screen"].hidden = view !== "skirmish";
+  ui["world-screen"].hidden = view !== "world";
   document.body.classList.toggle("app-title", view === "title");
   document.body.classList.toggle("app-tutorial", Boolean(tutorialHero));
   document.body.classList.toggle("app-skirmish", Boolean(customSetup));
   document.body.classList.toggle("app-editor", view === "skirmish");
+  document.body.classList.toggle("app-world", view === "world");
   ui["title-return"].hidden = view !== "battle";
   ui["title-start"].textContent = save.faction ? "Continue Campaign" : "Start Campaign";
   ui["title-factions"].hidden = !save.faction;
   const army = FACTIONS[save.faction];
-  ui["title-progress"].textContent = army ? army.name + " · " + save.unlocked + " / " + CAMPAIGN.length + " battles cleared"
+  ui["title-progress"].textContent = army && save.world ? army.name + " · Turn " + save.world.turn
+    : army ? army.name + " · " + save.unlocked + " / " + CAMPAIGN.length + " battles cleared"
     : save.unlocked > 0 ? "Stages cleared: " + save.unlocked + " / " + CAMPAIGN.length : "";
   window.scrollTo?.({ top: 0, behavior: "instant" });
   if (view === "battle") {
     reset(tutorialHero || customSetup ? "playing" : "ready", tutorialHero, customSetup);
     resize();
-  }
+  } else if (view === "world") renderWorldMap();
 }
 
 function refreshDifficulties() {
@@ -2164,15 +2668,23 @@ function pollController() {
   } else if (activeView === "title") {
     if (tap(0) && document.activeElement?.closest("#title-screen button")) document.activeElement.click();
     else if (tap(0) || tap(9)) startCampaign();
+  } else if (activeView === "world") {
+    if (tap(12)) moveWorldSelection("Up");
+    if (tap(13)) moveWorldSelection("Down");
+    if (tap(14)) moveWorldSelection("Left");
+    if (tap(15)) moveWorldSelection("Right");
+    if (tap(0) && document.activeElement?.closest("#world-screen button")) document.activeElement.click();
+    if (tap(2)) launchWorldBattle();
+    if (tap(1)) setView("title");
   } else if (activeView === "skirmish") {
     if (tap(0) && document.activeElement?.closest("#skirmish-screen button")) document.activeElement.click();
   } else if (state.mode === "ready") {
     if (tap(0) || tap(9)) begin();
     else if (tap(3)) showDialog("heroes");
-    else if (tap(14) || tap(15)) {
+    else if (!state.operation && (tap(14) || tap(15))) {
       selectedBattle = clamp(selectedBattle + (tap(14) ? -1 : 1), 0, Math.min(save.unlocked, CAMPAIGN.length - 1));
       reset();
-    } else if (tap(12) || tap(13)) {
+    } else if (!state.operation && (tap(12) || tap(13))) {
       const choices = Object.keys(DIFFICULTIES);
       setDifficulty(choices[clamp(choices.indexOf(save.difficulty) + (tap(12) ? -1 : 1), 0, choices.length - 1)]);
     }
@@ -2643,11 +3155,11 @@ function spawnFrontSquad(front, team, x, count) {
   return squad;
 }
 
-function initFronts() {
+function initFronts(wingCounts = null) {
   for (const front of state.fronts.slice(1)) {
     const { outpost } = front;
-    spawnFrontSquad(front, "enemy", outpost.x - 43, state.difficultyId === "veteran" ? 12 : 10);
-    spawnFrontSquad(front, "ally", front.points[1][0] - 77, 9);
+    spawnFrontSquad(front, "enemy", outpost.x - 43, wingCounts?.defenders ?? (state.difficultyId === "veteran" ? 12 : 10));
+    spawnFrontSquad(front, "ally", front.points[1][0] - 77, wingCounts?.attackers ?? 9);
   }
 }
 
@@ -3678,6 +4190,10 @@ const ui = Object.fromEntries(
     "campaign-panel", "terrain-status", "terrain-note", "officer-roster", "ally-strength", "enemy-strength",
     "title-screen", "title-start", "title-factions", "title-help", "title-progress", "title-return", "mission-status",
     "faction-brief", "faction-order", "faction-order-name", "faction-order-cooldown", "map-ally-name", "ally-crest",
+    "world-screen", "world-board", "world-name", "world-turn", "world-goal", "world-strongholds", "world-summary", "world-menu",
+    "world-region-card", "world-region-name", "world-region-owner", "world-region-type", "world-region-count", "world-region-meter", "world-region-note",
+    "world-deployment", "world-origin", "world-deployed", "world-attack", "world-muster", "world-muster-label", "world-dispatch", "world-reports",
+    "world-replay", "world-difficulty", "world-operation", "world-operation-route", "world-operation-forces",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
     "title-tutorial", "lesson-count", "lesson-meter", "lesson-title", "lesson-instruction", "lesson-keys",
     "tutorial-cue", "tutorial-cue-title", "tutorial-cue-note", "title-skirmish", "skirmish-screen", "skirmish-start",
@@ -3746,7 +4262,7 @@ function makeStageButtons() {
     title.textContent = battle.name;
     button.append(title, status, rank);
     button.addEventListener("click", () => {
-      if (state.mode !== "ready" || index > save.unlocked) return;
+      if (state.mode !== "ready" || state.operation || index > save.unlocked) return;
       selectedBattle = index;
       reset();
     });
@@ -3769,7 +4285,7 @@ const motionSetting = matchMedia("(prefers-reduced-motion: reduce)");
 const effectsReduced = () => save.reducedEffects || motionSetting.matches;
 let dialogType = "";
 let dialogBack = "";
-const resultDialogs = new Set(["victory", "defeat", "tutorial-complete", "skirmish-win", "skirmish-loss"]);
+const resultDialogs = new Set(["victory", "defeat", "tutorial-complete", "skirmish-win", "skirmish-loss", "world-win", "world-loss"]);
 let lastFrame = performance.now();
 let hudTime = 0;
 let visualClock = 0;
@@ -3797,8 +4313,10 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   const training = Boolean(tutorialHero);
   const custom = Boolean(customSetup);
   const faction = training || custom ? null : FACTIONS[save.faction];
-  const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : CAMPAIGN[selectedBattle]);
-  const battle = faction ? { ...scenario, ally: faction.name } : scenario;
+  const operation = faction ? worldOrder : null;
+  const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : CAMPAIGN[operation?.battleIndex ?? selectedBattle]);
+  const battle = operation ? { ...scenario, ally: faction.name, name: WORLD_BY_ID[operation.targetId].name, enemy: worldOwner(operation.defender).name }
+    : faction ? { ...scenario, ally: faction.name } : scenario;
   const hero = customSetup?.hero ?? tutorialHero ?? HEROES[selectedHero];
   const difficultyId = training ? "story" : custom ? "standard" : save.difficulty;
   const difficulty = DIFFICULTIES[difficultyId];
@@ -3808,7 +4326,7 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   const fronts = makeFronts(battle);
   const { rear, crossroads, throne } = createLandmarks(battle, faction);
   state = {
-    mode, battle, hero, faction, factionOrderAt: 0, terrain, difficulty, fronts,
+    mode, battle, hero, faction, factionOrderAt: 0, operation, deployedInfantry: [], worldReport: null, terrain, difficulty, fronts,
     front: training || custom ? "main" : preferredFront, frontWaveAt: 10,
     rear, rearThreatened: false, nextRaid: save.difficulty === "story" ? 31 : 19, raidCounter: 0,
     navigation: navigationFor(battle, fronts, terrain), difficultyId,
@@ -3843,7 +4361,13 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
     }
   }
   ui["start-zone"].hidden = mode !== "ready";
-  ui["campaign-panel"].hidden = mode !== "ready";
+  ui["campaign-panel"].hidden = mode !== "ready" || Boolean(operation);
+  ui["world-operation"].hidden = !operation;
+  ui["title-return"].textContent = faction ? "Campaign Map" : "Main Menu";
+  if (operation) {
+    ui["world-operation-route"].textContent = WORLD_BY_ID[operation.originId].name + " → " + WORLD_BY_ID[operation.targetId].name;
+    ui["world-operation-forces"].textContent = operation.attackers + " attackers · " + operation.defenders + " defenders at deployment";
+  }
   ui.arena.classList.toggle("live", mode === "playing");
   ui.pause.disabled = mode !== "playing";
   ui["title-return"].disabled = mode !== "ready";
@@ -3883,10 +4407,22 @@ function populateCampaign(battle) {
   });
   state.units.push(state.captain, ...state.bosses, ...state.officers);
   spawnEnemyOfficers(battle);
-  spawnGroup("enemy", toField(570), 17, 175);
-  spawnGroup("enemy", toField(850), battle.guardWave + 4, 151);
-  spawnGroup("ally", toField(369), 16, 171);
-  initFronts();
+  const op = state.operation;
+  if (!op) {
+    spawnGroup("enemy", toField(570), 17, 175);
+    spawnGroup("enemy", toField(850), battle.guardWave + 4, 151);
+    spawnGroup("ally", toField(369), 16, 171);
+    initFronts();
+    return;
+  }
+  const wings = { attackers: Math.floor(op.attackers / 4), defenders: Math.floor(op.defenders / 5) };
+  const center = op.defenders - 2 * wings.defenders;
+  const outer = Math.ceil(center * .58);
+  spawnGroup("enemy", toField(570), outer, 175);
+  spawnGroup("enemy", toField(850), center - outer, 151);
+  spawnGroup("ally", toField(369), op.attackers - 2 * wings.attackers, 171);
+  initFronts(wings);
+  state.deployedInfantry = state.units.filter((actor) => actor.type === "soldier");
 }
 
 function configureHud() {
@@ -4571,6 +5107,19 @@ function finish(victory, failure = null) {
     showDialog(victory ? "skirmish-win" : "skirmish-loss");
     return;
   }
+  if (state.operation) {
+    const troops = state.deployedInfantry.filter((actor) => actor.hp > 0);
+    const allies = troops.filter((actor) => actor.team === "ally").length;
+    state.worldReport = resolveWorldOrder(save.world, state.operation, victory, allies, troops.length - allies);
+    if (state.worldReport) saveProgress();
+    if (victory) state.result = rateBattle(false);
+    updateHud();
+    if (state.worldReport) log(state.worldReport);
+    if (victory) ripple(state.core, state.hero.color, 228, .8);
+    tone(victory ? "victory" : "defeat");
+    showDialog(victory ? "world-win" : "world-loss");
+    return;
+  }
   if (victory) {
     state.result = rateBattle();
     save.unlocked = Math.max(save.unlocked, selectedBattle + 1);
@@ -5156,6 +5705,16 @@ function showDialog(type) {
         <button type="button" class="plain" data-dialog-action="skirmish-restart">Replay This Setup</button>
         <button type="button" class="plain" data-dialog-action="tutorial-menu">Main Menu</button>
       </div>`;
+  } else if (type === "world-win" || type === "world-loss") {
+    const win = type === "world-win";
+    const campaignWon = win && worldWon(save.world, save.faction);
+    const title = campaignWon ? "Campaign Won" : win ? "Region Captured" : "Army Withdrawn";
+    const summary = state.worldReport ?? "The campaign map has already advanced.";
+    const next = campaignWon ? "Your faction holds both rival strongholds and the Ash Crown." : win
+      ? "The surviving infantry now guard this region. Its neighbors are open to your army." : "The surviving infantry returned to their original garrison.";
+    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${title}</h2><p>${summary}</p><p>${next}</p>
+      <div class="results"><span><strong>${state.knockouts}</strong>KOs</span><span><strong>${formatTime(state.elapsed)}</strong>Battle Time</span>${state.result ? `<span><strong>${state.result.rank}</strong>Battle Rank</span>` : ""}</div>
+      <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="world-return">Campaign Map</button></div>`;
   } else if (type === "help") {
     ui["dialog-content"].innerHTML = help;
   } else if (type === "pause") {
@@ -5163,8 +5722,9 @@ function showDialog(type) {
       <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">Resume</button>
       ${state.drill || state.custom ? "" : '<button type="button" class="plain" data-dialog-action="help">View Controls</button>'}
       <button type="button" class="plain" data-dialog-action="settings">Settings</button>
-      <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-restart" : state.drill ? "tutorial-restart" : "restart"}">${state.drill ? "Restart Training" : "Restart Battle"}</button>
-      <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-edit" : state.drill ? "tutorial-menu" : "home"}">${state.custom ? "Back to Setup" : state.drill ? "Main Menu" : "Back to Campaign"}</button></div>`;
+      ${state.operation ? '<button type="button" class="plain" data-dialog-action="world-withdraw">Withdraw to Map</button>' : `
+        <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-restart" : state.drill ? "tutorial-restart" : "restart"}">${state.drill ? "Restart Training" : "Restart Battle"}</button>
+        <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-edit" : state.drill ? "tutorial-menu" : "home"}">${state.custom ? "Back to Setup" : state.drill ? "Main Menu" : "Back to Campaign"}</button>`}</div>`;
   } else {
     const win = type === "victory";
     const canAdvance = win && selectedBattle + 1 < CAMPAIGN.length;
@@ -5256,7 +5816,10 @@ function canvasPoint(event, world = true) {
 
 ui["title-start"].addEventListener("click", startCampaign);
 ui["title-factions"].addEventListener("click", () => showDialog("factions"));
-ui["title-return"].addEventListener("click", () => setView("title"));
+ui["title-return"].addEventListener("click", () => {
+  if (state.faction) openWorldMap(state.operation?.targetId);
+  else setView("title");
+});
 ui["title-help"].addEventListener("click", () => showDialog("help"));
 ui["title-tutorial"].addEventListener("click", () => showDialog("tutorial-heroes"));
 ui.settings.addEventListener("click", () => showDialog("settings"));
@@ -5287,6 +5850,16 @@ ui["dialog-content"].addEventListener("click", (event) => {
   if (action === "settings") showDialog("settings");
   if (action === "front") commandFront(button.dataset.front);
   if (action === "close") closeDialog();
+  if (action === "world-return" || action === "world-withdraw") {
+    if (!state.operation) return;
+    ui.dialog.close();
+    dialogType = "";
+    dialogBack = "";
+    applySoundVolume();
+    if (action === "world-withdraw") finish(false);
+    else openWorldMap(state.operation.targetId);
+    return;
+  }
   if (action === "join-faction") {
     if (dialogType === "factions") joinFaction(button.dataset.faction);
     return;
@@ -5449,6 +6022,7 @@ canvas.addEventListener("pointercancel", (event) => {
 });
 
 reset();
+initializeWorldMap();
 initializeSkirmishEditor();
 syncSoundButton();
 syncFullscreen();

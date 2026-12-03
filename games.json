@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-vanguard",
+    "title": "Rift Vanguard",
+    "description": "Choose one of three factions and fight across 25 regions. Deploy neighboring garrisons, capture rival strongholds, and lead your army to the Ash Crown.",
+    "emoji": "🎮",
+    "tags": [
+      "Action",
+      "Campaign",
+      "Strategy"
+    ],
+    "updatedAt": "2026-12-03"
+  },
+  {
     "slug": "rift-survivors",
     "title": "Rift Survivors",
     "description": "Lead 41 allies across three fronts. Survive flanking attacks, resupply between offensives, and break the siege. Challenge returning bosses and set records in Endless Mode.",
@@ -8,18 +20,6 @@
       "Action",
       "Survival",
       "Roguelite"
-    ],
-    "updatedAt": "2026-12-03"
-  },
-  {
-    "slug": "rift-vanguard",
-    "title": "Rift Vanguard",
-    "description": "Join the Agility, Intelligence, or Strength faction. Fight alongside your own commanders across six battlefield missions, with separate campaign progress for each army.",
-    "emoji": "🎮",
-    "tags": [
-      "Action",
-      "Campaign",
-      "Strategy"
     ],
     "updatedAt": "2026-12-03"
   }
