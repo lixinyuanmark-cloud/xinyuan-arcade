@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-vanguard",
+    "title": "裂谷无双",
+    "description": "率领友军攻破四关战役，或在自定模式摆放敌我将领与防御塔。内含新手教程。",
+    "emoji": "🎮",
+    "tags": [
+      "动作",
+      "战役",
+      "策略"
+    ],
+    "updatedAt": "2026-12-03"
+  },
+  {
     "slug": "rift-survivors",
     "title": "裂隙战场",
     "description": "三路战场的生存肉鸽。选择英雄和派系，带领友军挑战战役与无尽模式。",
