@@ -638,7 +638,7 @@
       <div class="panel">
         <div class="panel-head">
           <h2 class="panel-title">🌍 Visitors by Region</h2>
-          <span class="panel-meta">Top countries</span>
+          <span class="panel-meta">Unique visitors</span>
         </div>
         <div class="country-list" id="country-list">
           <div class="empty-note">Loading regions...</div>
@@ -915,17 +915,19 @@
         return;
       }
 
-      const total = countries.reduce((acc, c) => acc + c.views, 0) || 1;
-      const maxViews = Math.max(1, ...countries.map((c) => c.views));
+      const total = countries.reduce((acc, c) => acc + (Number(c.visitors) || 0), 0) || 1;
+      const maxVisitors = Math.max(1, ...countries.map((c) => Number(c.visitors) || 0));
 
       container.innerHTML = countries.map((c) => {
-        const pctWidth = Math.max(6, Math.round((c.views / maxViews) * 100));
-        const share = Math.round((c.views / total) * 100);
+        const count = Number(c.visitors) || 0;
+        const pctWidth = Math.max(6, Math.round((count / maxVisitors) * 100));
+        const share = Math.round((count / total) * 100);
+        const unit = count === 1 ? "visitor" : "visitors";
         return `
           <div class="country-row">
             <div class="country-head">
               <span class="country-name"><span>${countryFlag(c.country)}</span><span>${escapeHtml(countryLabel(c.country))}</span></span>
-              <span class="country-count">${fmtNum(c.views)} (${share}%)</span>
+              <span class="country-count">${fmtNum(count)} ${unit} (${share}%)</span>
             </div>
             <div class="bar-track">
               <div class="country-bar-fill" style="width:${pctWidth}%;"></div>

@@ -44,6 +44,9 @@ async function ensureSchema(db) {
     db.prepare(
       "CREATE TABLE IF NOT EXISTS daily_countries (day TEXT NOT NULL, country TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, country))"
     ),
+    db.prepare(
+      "CREATE TABLE IF NOT EXISTS daily_country_visitors (day TEXT NOT NULL, country TEXT NOT NULL, visitor_hash TEXT NOT NULL, PRIMARY KEY (day, country, visitor_hash))"
+    ),
   ]);
   schemaReady = true;
 }
@@ -112,6 +115,11 @@ async function recordVisit(db, request, path) {
           "INSERT INTO daily_countries (day, country, views) VALUES (?, ?, 1) ON CONFLICT(day, country) DO UPDATE SET views = views + 1"
         )
         .bind(day, country),
+      db
+        .prepare(
+          "INSERT OR IGNORE INTO daily_country_visitors (day, country, visitor_hash) VALUES (?, ?, ?)"
+        )
+        .bind(day, country, visitorHash),
     ]);
   } catch (err) {
     console.error("stats hit write error:", err);

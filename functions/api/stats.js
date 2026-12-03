@@ -21,6 +21,9 @@ async function ensureSchema(db) {
     db.prepare(
       "CREATE TABLE IF NOT EXISTS daily_countries (day TEXT NOT NULL, country TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, country))"
     ),
+    db.prepare(
+      "CREATE TABLE IF NOT EXISTS daily_country_visitors (day TEXT NOT NULL, country TEXT NOT NULL, visitor_hash TEXT NOT NULL, PRIMARY KEY (day, country, visitor_hash))"
+    ),
   ]);
   schemaReady = true;
 }
@@ -72,7 +75,7 @@ export async function onRequestGet(context) {
         "SELECT path, SUM(views) AS plays, SUM(CASE WHEN day = ? THEN views ELSE 0 END) AS todayPlays FROM daily_views WHERE path LIKE '/games/%' GROUP BY path ORDER BY plays DESC, path ASC"
       ).bind(today),
       env.STATS_DB.prepare(
-        "SELECT country, SUM(views) AS views FROM daily_countries GROUP BY country ORDER BY views DESC LIMIT 12"
+        "SELECT country, COUNT(*) AS visitors FROM daily_country_visitors GROUP BY country ORDER BY visitors DESC, country ASC LIMIT 12"
       ),
     ]);
 
@@ -118,7 +121,7 @@ export async function onRequestGet(context) {
 
     const countries = (results[7].results || []).map((row) => ({
       country: row.country || "ZZ",
-      views: Number(row.views) || 0,
+      visitors: Number(row.visitors) || 0,
     }));
 
     return jsonResponse({
