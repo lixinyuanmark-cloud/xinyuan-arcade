@@ -204,6 +204,12 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .meter { height:7px; background:#111810; border:1px solid #495244; border-radius:2px; }
 .meter > i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#914335,#d77459); transition:width .13s ease-out; }
 .meter.xp > i { background:linear-gradient(90deg,#40845d,#a2d1a2); }
+.campaign-tempo { --phase-color:#dfcb96; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 13px; padding:5px 12px; border-bottom:1px solid #46543e; background:#1d281f; font-size:.73rem; }
+.campaign-tempo[data-phase="resupply"] { --phase-color:#a9e8e2; }
+.campaign-tempo[data-phase="flank"],.campaign-tempo[data-phase="siege"],.campaign-tempo[data-phase="commander"] { --phase-color:#f5b29b; }
+.campaign-tempo strong { color:var(--phase-color); font-weight:800; }
+#campaign-tactic { color:var(--phase-color); }
+#campaign-transition { margin-left:auto; color:#c8ccb5; font-variant-numeric:tabular-nums; }
 .campaign-brief { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; padding:7px 12px; border-top:1px solid #3c503e; background:#202b23; }
 .campaign-brief strong { color:#e1cf99; font-size:.8rem; }
 .campaign-brief span { color:#cbd6bd; font-size:.78rem; }
@@ -217,6 +223,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .campaign-front { --front:#e1c68c; display:grid; gap:1px; padding:4px 6px; border:1px solid #455847; border-left:3px solid var(--front); border-radius:3px; background:#151f18; line-height:1.25; }
 .campaign-front[data-pressure="held"] { --front:#91d8ab; }
 .campaign-front[data-pressure="under-fire"] { --front:#f0a094; }
+.campaign-front[data-assault="true"] { outline:1px solid #e99e8c; outline-offset:-1px; }
 .practice-board { border-block:1px solid #53694d; }
 .practice-board .campaign-front[data-training-target="true"] { outline:1px solid #e3c78a; outline-offset:-1px; background:#25291e; }
 .campaign-front strong { color:#e6e6d3; font-size:.76rem; }
@@ -466,10 +473,15 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <section class="arena panel" aria-label="Battlefield">
         <div class="arena-strip">
           <strong><span class="radar" aria-hidden="true"></span> <span id="map-name">Graybridge Front</span></strong>
-          <div class="timer"><span id="time">00:00</span><span id="time-limit">/ 02:30</span></div>
+          <div class="timer"><span id="time">00:00</span><span id="time-limit">/ 04:00</span></div>
           <div class="kill-count"><span aria-hidden="true">✦</span> <span id="kills">0</span> Kills</div>
         </div>
         <div id="stage-track" class="stage-track" hidden aria-hidden="true"><i></i></div>
+        <div class="campaign-tempo" id="campaign-tempo" aria-label="Campaign phase" hidden>
+          <strong id="campaign-phase"></strong>
+          <span id="campaign-tactic" hidden></span>
+          <span id="campaign-transition"></span>
+        </div>
         <div id="mode-picker" class="mode-picker" role="group" aria-label="Select a mode">
           <button type="button" data-mode="campaign" aria-pressed="true">Campaign</button>
           <button type="button" data-mode="endless" aria-pressed="false">Endless Mode</button>
@@ -559,7 +571,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         </section>
         <section class="panel mission-panel">
           <h2><span aria-hidden="true">◈</span> Objective</h2>
-          <p id="goal">Survive until 02:30 and defeat the Grayshield Commander.</p>
+          <p id="goal">Survive until 04:00 and defeat the Grayshield Commander.</p>
           <p id="chapter-hint" class="chapter-hint"></p>
           <div id="map-objectives" class="map-objectives"><span id="trap-name">Spike Plate</span><span>Chests <strong id="chest-count">0 / 2</strong></span></div>
           <div id="notices" class="notices" aria-label="Recent battle events" hidden></div>
@@ -581,7 +593,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div><dt>Moving and Dashing</dt><dd>Use WASD, the arrow keys, or drag on the battlefield to move. Skills fire automatically. Press Space or tap Dash to dash and avoid damage.</dd></div>
       <div><dt>Enemy Units</dt><dd>Shield soldiers advance up close and ranged soldiers fire orbs. Siege engines mark their impact zones with red circles. Vanguards flank from the jungle.</dd></div>
       <div><dt>Chests and Traps</dt><dd>Walk up to open a chest. Supply Chests restore HP and grant XP. Armory Chests offer gear or upgrades. You or an enemy can trigger spike plates and frost traps. Steam vents fire on a timer. Trap blasts affect every unit inside the warning circle.</dd></div>
-      <div><dt>Campaign Fronts</dt><dd>Three allied companies advance along the top, middle, and bottom lanes. Watch the front-line panel and move between lanes to help where the enemy is gaining ground. The commander arrives after the last waves.</dd></div>
+      <div><dt>Campaign Fronts</dt><dd>Three allied companies advance along the top, middle, and bottom lanes. After the opening waves, enemies concentrate attacks on one lane at a time and then deploy siege engines. Read the front-line panel and phase countdown to decide where to help.</dd></div>
+      <div><dt>Supply Breaks</dt><dd>Each stage has two short breaks in enemy reinforcements. Walk to the marked Field Cache to recover 32 HP, gain 12 XP, and reset Rally's cooldown.</dd></div>
       <div><dt>Rally and Reinforce</dt><dd>Your five escorts follow you. Press Q or tap Rally to regroup them and restore 22 HP to every standing ally. All allies briefly attack faster, and campaign companies hold their lanes. Fallen troops return after 16 seconds. Their kills drop XP.</dd></div>
       <div><dt>Command Skills</dt><dd>Level up to learn Shield Formation, Field Aid, and Volley. These are favored at level 5. They occupy active skill slots, fire automatically when their conditions are met, and can evolve with matching gear.</dd></div>
       <div><dt>Upgrades and Gear</dt><dd>Collect XP shards and pick one of three upgrades at each level. You can reroll twice per run. Equip up to 6 active skills, 6 gear items, and 3 passives. Active skills cap at level 5, while gear and passives cap at level 3. Passives are offered at level 3.</dd></div>
@@ -599,8 +612,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const DASH_COOLDOWN=3.4, DASH_DURATION=.22, DASH_SPEED=650;
   const RALLY_COOLDOWN=16, RALLY_DURATION=4.8, REINFORCE_DELAY=16;
   const ENEMY_LIMIT=160;
-  const CAMPAIGN_LIMIT=144, COMPANY_SIZE=12;
-  const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120;
+  const CAMPAIGN_LIMIT=144, COMPANY_SIZE=12, RESUPPLY_WINDOW=12;
+  const CAMPAIGN_INTERVALS={advance:17,flank:14.5,siege:12};
+  const LANE_NAMES=['Top Lane','Mid Lane','Bottom Lane'];
+  const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120, ENDLESS_RAMP_TIME=150;
   const SKILL_LIMIT=6, GEAR_LIMIT=6, PASSIVE_LIMIT=3;
   const DIFFICULTIES={
     relaxed:{name:'Relaxed',desc:'More health, fewer enemies, and lighter hits',heroHp:1.18,enemyHp:.86,bossHp:.82,enemyDamage:.76,spawnInterval:1.18,assaultSize:.78},
@@ -625,11 +640,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   };
   const CHESTS={
     supply:{name:'Supply Chest',short:'Supply',color:'#bce3aa',heal:24,xp:6},
+    field:{name:'Field Cache',short:'Field Cache',color:'#a9e8ee',heal:32,xp:12},
     armory:{name:'Armory Chest',short:'Armory',color:'#f4ce84'},
   };
   const CHAPTERS = [
     {
-      name:'Graybridge Front', limit:150, boss:'Grayshield Commander', hp:1320, rhythm:1, campsEvery:17.5,
+      name:'Graybridge Front', limit:240, boss:'Grayshield Commander', hp:1320, rhythm:1, campsEvery:17.5,
       hint:'The shallows slow you down. Retreat across bridges or dry ground and lure pursuers onto spike plates.',
       zones:[{kind:'marsh',x:360,y:413,rx:90,ry:47},{kind:'marsh',x:660,y:182,rx:105,ry:39}],
       traps:[{kind:'spikes',x:306,y:317},{kind:'spikes',x:758,y:296},{kind:'spikes',x:579,y:523}],
@@ -644,7 +660,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       bridges:points([[436,107],[541,325],[670,529]]),
     },
     {
-      name:'Frostriver Pass', limit:210, boss:'Frostweaver General', hp:2520, rhythm:.96, campsEvery:20,
+      name:'Frostriver Pass', limit:330, boss:'Frostweaver General', hp:2520, rhythm:.96, campsEvery:20,
       hint:'Bright blue ice makes you slide. Frost traps slow you down, so save a dash to escape their blast.',
       zones:[{kind:'slick',x:302,y:210,rx:119,ry:51},{kind:'slick',x:692,y:454,rx:112,ry:56}],
       traps:[{kind:'frost',x:426,y:354},{kind:'frost',x:676,y:430},{kind:'frost',x:584,y:147}],
@@ -659,7 +675,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       bridges:points([[574,141],[536,286],[561,495]]),
     },
     {
-      name:'Redforge Hold', limit:300, boss:'Molten Legionnaire', hp:4100, rhythm:.88, campsEvery:15,
+      name:'Redforge Hold', limit:420, boss:'Molten Legionnaire', hp:4100, rhythm:.88, campsEvery:15,
       hint:'Steam vents on the foundry platforms burst three times in a row. Wait for the last burst before opening the Armory Chest.',
       zones:[{kind:'foundry',x:517,y:246,rx:89,ry:57},{kind:'foundry',x:662,y:350,rx:99,ry:56},{kind:'foundry',x:727,y:481,rx:97,ry:52}],
       traps:[{kind:'steam',x:517,y:246,first:8},{kind:'steam',x:662,y:350,first:12},{kind:'steam',x:727,y:481,first:5}],
@@ -859,6 +875,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.signal={title:'Endless Mode',body:'Reinforcements keep coming. A new wave starts every 30 seconds.',tone:'start',until:2.8};
     return g;
   }
+  function campaignSchedule(limit) {
+    const first=Math.floor(limit/3), second=Math.floor(limit*2/3);
+    return [
+      {id:'advance',until:first},
+      {id:'resupply',until:first+RESUPPLY_WINDOW},
+      {id:'flank',until:second},
+      {id:'resupply',until:second+RESUPPLY_WINDOW},
+      {id:'siege',until:limit},
+      {id:'commander',until:Infinity},
+    ];
+  }
   function campaignWaveSize(chapter,difficulty,wave=1) {
     const strength=17+chapter*2+Math.min(6,wave-1);
     return Math.round(strength*DIFFICULTIES[difficulty].assaultSize);
@@ -885,7 +912,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const g=create(hero,seed,chapter,faction,difficulty);
     const map=CHAPTERS[g.chapter], size=campaignWaveSize(g.chapter,g.difficulty);
     const fronts=makeFronts(map);
-    g.campaign={fronts,wave:1,nextWave:13*DIFFICULTIES[g.difficulty].spawnInterval,dispatchAt:0,friendly:COMPANY_SIZE*fronts.length+SQUAD_ROSTER.length,hostile:0,fallen:0};
+    g.campaign={fronts,wave:1,nextWave:13*DIFFICULTIES[g.difficulty].spawnInterval,dispatchAt:0,
+      schedule:campaignSchedule(map.limit),phaseIndex:0,focusLane:null,cacheLane:null,
+      friendly:0,hostile:0,fallen:0};
     for(const [lane,front] of fronts.entries()) {
       for(let i=0;i<COMPANY_SIZE;i+=1) {
         const row=Math.floor(i/4), rank=i%4-1.5, kind=row===2?'archer':'guard';
@@ -967,9 +996,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const lane=front.route, row=Math.floor(rank/4), depth=rank%4-1.5;
     const x=(opening?front.flag.x+198:lane[4].x-15)+(opening?row*34:-row%4*31);
     const entry=lanePoint(lane,x);
-    const pool=g.chapter===0&&g.campaign.wave===1?
-      ['melee','melee','melee','ranged','ranged','vanguard']:CHAPTERS[g.chapter].enemies;
-    const kind=rank%4<2?'melee':pool[(rank+row+g.campaign.wave)%pool.length];
+    const battle=g.campaign, phase=battle.schedule[battle.phaseIndex].id;
+    const pool=CHAPTERS[g.chapter].enemies;
+    const focus=front===battle.fronts[battle.focusLane];
+    let kind;
+    if(phase==='flank'&&focus&&rank%3===1) kind='vanguard';
+    else if((phase==='siege'||phase==='commander')&&rank%9===4) kind='siege';
+    else {
+      kind=rank%4<2?'melee':pool[(rank+row+battle.wave)%pool.length];
+      if(kind==='siege'&&rank%6!==3) kind='ranged';
+      if(kind==='siege'&&g.chapter===0&&(phase==='advance'||phase==='flank')) kind='vanguard';
+    }
     const route=opening?[{x:front.flag.x+72,y:front.flag.y+depth*16},front.flag]:
       [{x:lane[3].x,y:lane[3].y+depth*22},front.flag];
     const unit=enemy(g,kind,clamp(x,8,W-8),clamp(entry.y+depth*34,22,H-22),route);
@@ -1296,24 +1333,54 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     signal(g,map.boss,'Boss encounter '+endless.bossVisits,'danger',3);
     tell(g,map.boss+' has arrived. The fight continues after the boss falls.','gold');
   }
-  function campaignSpawns(g,map) {
-    const battle=g.campaign, profile=DIFFICULTIES[g.difficulty];
-    if(g.t>=map.limit) return;
-    if(g.t>=battle.nextWave&&map.limit-g.t>8) {
+  function deployFieldCache(g,until) {
+    const {fronts}=g.campaign;
+    const previous=g.campaign.cacheLane;
+    const lanes=fronts.map((front,index)=>({front,index})).filter(({index})=>index!==previous);
+    lanes.sort((a,b)=>b.front.power-a.front.power||d2(a.front.flag,g.heroPos)-d2(b.front.flag,g.heroPos));
+    const {front,index}=lanes[0];
+    const point=lanePoint(front.route,front.flag.x-130);
+    g.chests.push({...point,kind:'field',opened:false,expires:until+8});
+    g.campaign.cacheLane=index;
+    signal(g,'Supply Break',LANE_NAMES[index]+' has a Field Cache. Recover HP and ready Rally.','elite',4);
+  }
+  function campaignSpawns(g) {
+    const battle=g.campaign, {fronts,schedule}=battle, profile=DIFFICULTIES[g.difficulty];
+    const previous=battle.phaseIndex;
+    while(g.t>=schedule[battle.phaseIndex].until) battle.phaseIndex+=1;
+    const phase=schedule[battle.phaseIndex];
+    if(previous!==battle.phaseIndex) {
+      battle.focusLane=null;
+      for(const front of fronts) front.pending=0;
+      if(phase.id==='resupply') deployFieldCache(g,phase.until);
+      if(phase.id==='flank'||phase.id==='siege') {
+        battle.nextWave=g.t+(phase.id==='siege'?3.8:1.25);
+        battle.dispatchAt=battle.nextWave;
+        if(phase.id==='siege') signal(g,'Siege Offensive','Watch for siege engines and spread out when they fire.','danger',3.6);
+      }
+    }
+    const interval=CAMPAIGN_INTERVALS[phase.id];
+    if(!interval) return;
+    if(g.t>=battle.nextWave&&g.t+8<phase.until) {
       battle.wave+=1;
-      battle.nextWave=g.t+Math.max(9,14-g.chapter-battle.wave*.3)*profile.spawnInterval;
+      battle.nextWave=g.t+(interval-g.chapter*.7)*profile.spawnInterval;
       battle.dispatchAt=g.t;
-      for(const front of battle.fronts) {
-        front.pending=campaignWaveSize(g.chapter,g.difficulty,battle.wave);
+      const focus=phase.id==='flank'?(battle.wave+g.chapter)%fronts.length:null;
+      battle.focusLane=focus;
+      for(const [index,front] of fronts.entries()) {
+        const shift=focus===null?0:index===focus?7:-3;
+        front.pending=campaignWaveSize(g.chapter,g.difficulty,battle.wave)+shift;
         front.rank=0;
       }
-      signal(g,'Enemy Wave '+battle.wave,'Reinforcements are marching down all three lanes.','danger',2.6);
+      const body=focus===null?'Reinforcements are marching down all three lanes.':
+        LANE_NAMES[focus]+' is taking the heaviest attack.';
+      signal(g,'Enemy Wave '+battle.wave,body,'danger',2.8);
     }
     if(g.t>=battle.dispatchAt) {
       battle.dispatchAt=g.t+.83;
       let room=openEnemySlots(g);
-      const fronts=battle.fronts.slice().sort((a,b)=>a.enemies-b.enemies);
-      for(const front of fronts) {
+      const order=fronts.slice().sort((a,b)=>a.enemies-b.enemies);
+      for(const front of order) {
         const batch=Math.min(4,front.pending,room);
         for(let i=0;i<batch;i+=1) campaignTroop(g,front,front.rank++);
         front.pending-=batch;
@@ -1353,7 +1420,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function spawns(g,dt) {
     const level=CHAPTERS[g.chapter], endless=g.endless;
     const {spawnInterval}=DIFFICULTIES[g.difficulty];
-    const phase=g.t*300/level.limit;
+    const phase=g.t*300/(endless?ENDLESS_RAMP_TIME:level.limit);
     const open=!!endless||g.t<level.limit;
     if(endless) {
       const wave=1+Math.floor(g.t/ENDLESS_WAVE_TIME);
@@ -1365,7 +1432,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.spawnIn-=dt;
     g.packIn-=dt;
     g.runeIn-=dt;
-    if(g.campaign) campaignSpawns(g,level);
+    if(g.campaign) campaignSpawns(g);
     else if(open&&g.spawnIn<=0) {
       const pool=phase<21?['melee']:phase<76?level.enemies.filter(kind=>kind!=='siege'):level.enemies;
       const baseCount=phase<21?1:phase<60?2:phase<136?3:phase<208?4:phase<258?5:6;
@@ -1399,7 +1466,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     const elites=[43,94,148,205,254];
     const eliteDue=endless?g.t>=endless.nextElite:phase>=elites[g.eliteIndex];
-    if(eliteDue&&(!(endless||g.campaign)||openEnemySlots(g)>0)) {
+    const respite=g.campaign?.schedule[g.campaign.phaseIndex].id==='resupply';
+    if(eliteDue&&!respite&&open&&(!(endless||g.campaign)||openEnemySlots(g)>0)) {
       if(g.campaign) {
         const front=g.campaign.fronts[g.eliteIndex%g.campaign.fronts.length];
         const gate=front.route[3];
@@ -1408,7 +1476,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       g.eliteIndex+=1;
       if(endless) endless.nextElite=g.t+Math.max(17,33-(endless.wave-1)*1.3);
       tell(g,ENEMIES.elite.name+' has entered the field.','gold');
-      signal(g,'Elite incoming','Defeat the Standard-Bearer to claim a Loot Chest.','elite');
+      if(!g.campaign||!(g.signal?.until>g.t)) signal(g,'Elite incoming','Defeat the Standard-Bearer to claim a Loot Chest.','elite');
     }
     if(!g.campaign) assaults(g,dt,level);
     if(g.runeIn<=0&&open) {
@@ -1910,7 +1978,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       g.rune=null;
     }
     for(const chest of g.chests) {
-      if(chest.opened||!near(p,chest,23)) continue;
+      if(chest.opened||(chest.expires&&g.t>=chest.expires)||!near(p,chest,23)) continue;
       chest.opened=true;
       g.flags.chest+=1;
       const def=CHESTS[chest.kind];
@@ -1922,7 +1990,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         restore(g,def.heal,true);
         g.xp+=def.xp;
         fx(g,'text',p.x,p.y-48,.62,{text:'+'+def.xp+' XP',color:def.color});
-        tell(g,'Supply Chest opened. Restored health and gained '+def.xp+' XP.','gold');
+        if(chest.kind==='field') {
+          g.squad.rallyCooldown=0;
+          tell(g,'Field Cache secured. Recovered health and XP. Rally is ready.','gold');
+        } else tell(g,'Supply Chest opened. Restored health and gained '+def.xp+' XP.','gold');
       }
     }
   }
@@ -2360,7 +2431,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(p.passives.focus) p.focusReady=true;
     }
   }
-  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,COMPANY_SIZE,campaignWaveSize,create,createCampaign,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,need,clock};
+  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,COMPANY_SIZE,LANE_NAMES,campaignWaveSize,create,createCampaign,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,need,clock};
 })();
 </script>
   <script>
@@ -2840,11 +2911,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     ring(c,h.x,h.y,h.radius*Math.max(.1,Math.min(.96,progress)),h.color+'b0',1.5);
   }
-  function campaignFlag(c,front) {
+  function campaignFlag(c,front,targeted) {
     const {x,y}=front.flag;
     const color=front.pressure==='held'?'#91d8ab':front.pressure==='under-fire'?'#f0a094':'#e1c68c';
     oval(c,x,y,18,10,'#1a271ab5');
     ring(c,x,y,15,color+'70',1.5);
+    if(targeted) {
+      c.save();
+      c.setLineDash([5,4]);
+      ring(c,x,y,25,'#f6a68e',2);
+      c.restore();
+    }
     line(c,[{x,y:y+3},{x,y:y-31}],'#312b23',4);
     line(c,[{x,y:y+1},{x,y:y-30}],'#d1b989',1.4);
     poly(c,[[x,y-30],[x+17,y-28],[x+22,y-20],[x+4,y-22],[x,y-19]],color,'#362b22',1.2);
@@ -2871,9 +2948,11 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         poly(c,[[x,y-18],[x+15,y-12],[x,y-6]],'#ddeda0','#425539',1.2);
       }
     }
-    if(g.campaign) for(const front of g.campaign.fronts) campaignFlag(c,front);
+    if(g.campaign) for(const [index,front] of g.campaign.fronts.entries()) {
+      campaignFlag(c,front,g.campaign.focusLane===index);
+    }
     for(const trap of g.traps) mapTrap(c,trap,t);
-    for(const chest of g.chests) mapChest(c,chest,t);
+    for(const chest of g.chests) if(!chest.expires||t<chest.expires) mapChest(c,chest,t);
     for(const drop of g.drops) loot(c,drop,t);
     if(g.rune) {
       const r=g.rune, color=RUNES[r.kind].color, y=r.y+Math.sin(t*4)*4;
@@ -3221,7 +3300,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     squadRoster.append(card);
     return card;
   });
-  const campaignCards=['Top Lane','Mid Lane','Bottom Lane'].map(name=>{
+  const campaignCards=E.LANE_NAMES.map(name=>{
     const card=document.createElement('div');
     card.className='campaign-front';
     const title=document.createElement('strong');
@@ -3231,6 +3310,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     $('campaign-fronts').append(card);
     return {card,name,state};
   });
+  const campaignPhaseNames={advance:'Vanguard Advance',resupply:'Supply Break',flank:'Flanking Offensive',siege:'Siege Offensive',commander:'Commander Battle'};
   const frontStatus={held:'Held','under-fire':'Under pressure',contested:'Contested'};
   const keyVectors={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
   const down=new Set();
@@ -3357,7 +3437,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       button.dataset.locked=locked;
       button.setAttribute('aria-pressed',i===chapter);
       const record=records[difficulty][i];
-      const status=locked?'Locked':record?.win?(record.rank?record.rank+' rank':'Cleared'):E.clock(E.CHAPTERS[i].limit);
+      const duration=E.clock(E.CHAPTERS[i].limit);
+      const state=locked?'Locked':record?.win?(record.rank?record.rank+' rank':'Cleared'):'';
+      const status=state?state+' · '+duration:duration;
       button.querySelector('small').textContent=status;
       button.setAttribute('aria-label','Stage '+(i+1)+': '+E.CHAPTERS[i].name+' '+status);
     }
@@ -3396,12 +3478,30 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const details=name+', '+status+', '+front.allies+' allies, '+front.enemies+' enemies';
       card.dataset.pressure=front.pressure;
       card.dataset.trainingTarget=drill&&i===game.tutorial.focusLane;
+      card.dataset.assault=battle.focusLane===i;
       if(card.title!==details) {
         card.title=details;
         card.setAttribute('aria-label',details);
         state.textContent=status+' · '+count;
       }
     }
+  }
+  function campaignTempo() {
+    const battle=game?.campaign, phase=battle?.schedule?.[battle.phaseIndex];
+    const strip=$('campaign-tempo');
+    strip.hidden=!phase;
+    if(!phase) return;
+    strip.dataset.phase=phase.id;
+    label('campaign-phase',campaignPhaseNames[phase.id]);
+    let detail=battle.focusLane!==null?E.LANE_NAMES[battle.focusLane]+' under assault':'';
+    if(phase.id==='resupply') {
+      const cache=game.chests.findLast(chest=>chest.kind==='field');
+      detail=cache?.opened?'Field Cache collected':'Field Cache at '+E.LANE_NAMES[battle.cacheLane];
+    }
+    label('campaign-tactic',detail);
+    $('campaign-tactic').hidden=!detail;
+    const next=battle.schedule[battle.phaseIndex+1];
+    label('campaign-transition',next?campaignPhaseNames[next.id]+' in '+E.clock(Math.max(0,Math.ceil(phase.until-game.t))):'Defeat the enemy commander');
   }
   function endlessHUD() {
     const active=isEndless(), run=game?.endless;
@@ -3615,7 +3715,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     $('map-objectives').hidden=!!game?.tutorial;
     label('chapter-hint',map.hint);
     label('trap-name',E.TRAPS[map.traps[0].kind].name);
-    label('chest-count',(game?.chests.filter(chest=>chest.opened).length??0)+' / '+map.chests.length);
+    label('chest-count',(game?.chests.filter(chest=>chest.opened&&chest.kind!=='field').length??0)+' / '+map.chests.length);
     $('notices').hidden=!game;
     if(game&&lastNotice!==game.events[0]) {
       lastNotice=game.events[0];
@@ -3700,9 +3800,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function hud() {
     const map=E.CHAPTERS[arenaIndex()];
     label('map-name',game?.tutorial?'Training Grounds':map.name);
-    $('time-limit').hidden=!!game?.tutorial||isEndless();
+    $('time-limit').hidden=!!game?.tutorial||isEndless()||Boolean(game?.bossSpawned);
     label('time-limit','/ '+E.clock(map.limit));
-    label('time',E.clock(game?.tutorial||game?.endless?game.t:Math.min(game?.t??0,map.limit)));
+    label('time',E.clock(game?.t??0));
     label('kills',game?.kills??0);
     if(game) {
       const p=game.heroPos, level=game.level, need=E.need(level);
@@ -3717,6 +3817,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     combatHUD(map);
     squadHUD();
     campaignHUD();
+    campaignTempo();
     endlessHUD();
     tutorialUI();
     sidebar();
