@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10110e">
-  <meta name="description" content="Join one of three factions, deploy troops across 25 regions, and fight beside your commanders to capture the Ash Crown.">
+  <meta name="description" content="Join one of three factions, deploy towers and commanders across 28 regions, and fight for the Ash Crown.">
   <title>Rift Vanguard</title>
   <style>
 :root {
@@ -342,6 +342,18 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-settings { display: grid; grid-template-columns: minmax(0, auto) minmax(0,1fr); align-items: center; gap: 6px; }
 .world-settings button { grid-column: 1/-1; }
 .world-operation p { color: #d6caad; font-size: 12px; margin-top: 7px; }
+.deployment-controls h3 { color: #e5c997; font-size: 12px; margin: 12px 0 6px; }
+.deployment-controls p, .deployment-controls small { color: #c1c5ad; font-size: 11px; line-height: 1.35; }
+.deployment-controls p { margin-top: 6px; }
+.deployment-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+.deployment-grid button { display: flex; flex-direction: column; gap: 3px; align-items: start; text-align: left; min-width: 0; min-height: 42px; padding: 6px;
+  border: 1px solid #4d5340; border-radius: 4px; background: #1d271e; color: #e6e8d1; }
+.deployment-grid button strong { font-size: 11px; overflow-wrap: anywhere; }
+.deployment-grid button:hover, .deployment-grid button[aria-pressed="true"] { border-color: #e4c288; background: #333020; }
+.deployment-controls details { margin-top: 12px; font-size: 12px; color: #e0b092; }
+.deployment-controls summary { cursor: pointer; }
+.deployment-controls ul { display: grid; gap: 5px; list-style: none; padding: 6px 0 0; margin: 0; }
+.deployment-controls li { display: flex; flex-wrap: wrap; gap: 4px; }
 @media (max-width: 865px) {
   .world-layout { grid-template-columns: minmax(0, 1fr); }
   .world-board { aspect-ratio: 1.2; }
@@ -827,6 +839,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
           <div id="world-deployment" class="world-deployment" hidden>
             <label for="world-origin">Deploy from</label><select id="world-origin"></select>
             <strong id="world-deployed"></strong>
+            <small id="world-support-preview"></small>
           </div>
           <button type="button" id="world-attack" class="gold-button" hidden>Attack</button>
           <button type="button" id="world-muster" class="plain" hidden>Muster Infantry</button>
@@ -914,6 +927,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <div class="start-zone" id="start-zone">
           <button class="start-button" id="start" type="button"><span aria-hidden="true">⚔</span> Enter Battle</button>
           <button class="hero-start" id="hero-start" type="button">Change Hero</button>
+          <button class="hero-start" id="deployment-open" type="button" hidden>Formation</button>
           <div class="start-hint">Press <kbd>Enter</kbd> to Start</div>
         </div>
         <button type="button" id="map-inset-open" class="compact-overview" aria-label="Open the full battlefield map"><canvas id="compact-map" aria-hidden="true"></canvas></button>
@@ -974,6 +988,13 @@ button.minimap-wrap:hover { border-color: #b09663; }
       </section>
       <section class="intel-panel world-operation" id="world-operation" hidden>
         <h2>Campaign Deployment</h2><p id="world-operation-route"></p><p id="world-operation-forces"></p>
+      </section>
+      <section class="intel-panel deployment-controls" id="deployment-controls" hidden>
+        <h2>Set Your Formation</h2>
+        <p>Choose a tower or commander, then pick a position here or click its marker on the field. The enemy has already deployed.</p>
+        <h3>Your Forces</h3><div class="deployment-grid" id="deployment-pieces"></div>
+        <h3>Available Positions</h3><div class="deployment-grid" id="deployment-slots"></div>
+        <details><summary>Defending Commanders</summary><ul id="deployment-opponents"></ul></details>
       </section>
       <section class="intel-panel situation">
         <div class="front-map-heading"><h2><span aria-hidden="true">◈</span> Battle Map</h2><span>Flanks <strong id="front-progress">0 / 2</strong></span></div>
@@ -1220,6 +1241,43 @@ const CAMPAIGN = [
   }
 ];
 
+const OPERATION_BATTLES = [...CAMPAIGN,
+  {
+    ...CAMPAIGN[1], id: "stormglass", layout: "snow", name: "Stormglass Causeway", caption: "Bridge Defense",
+    tower: "Stormglass Beacon", captain: "Bridge Castellan", core: "Stormglass Relay", holdSeconds: 14,
+    captainHp: 565, coreHp: 750, bosses: [{ name: "The Glass Warden", x: 894, hp: 1450 }],
+    objectives: [
+      ["Take the Beacon", "Defeat the Bridge Castellan to capture Stormglass Beacon."],
+      ["Hold the Crossing", "Hold the blue circle for 14 seconds. Two allied commanders can hold it for you."],
+      ["Break the Relay", "Cross the ice and destroy the Stormglass Relay."]
+    ],
+    terrainNote: "Ice carries momentum. The high bridge and river path both lead to the beacon."
+  },
+  {
+    ...CAMPAIGN[2], id: "gloamwood", layout: "thorn", name: "Gloamwood Pass", caption: "Battery Siege",
+    tower: "Gloamwood Gate", captain: "Briar Captain", core: "Briarheart", mid: "breach", coreHp: 755,
+    bosses: [{ name: "Briar Marshal", x: 919, hp: 1730 }],
+    objectives: [
+      ["Take the Woodland Gate", "Defeat the captain and secure the central crossing."],
+      ["Silence the Batteries", "Destroy every enemy field tower, then defeat the Briar Marshal."],
+      ["Shatter Briarheart", "Destroy the crystal once the marshal's shield is down."]
+    ],
+    terrainNote: "Brambles conceal defenders. Use the high path and mire bridges to flank the batteries."
+  },
+  {
+    ...CAMPAIGN[4], id: "cinderwatch", layout: "ember", name: "Cinderwatch Redoubt", image: "camp-ember.jpg", caption: "Volcanic Counterattack",
+    tower: "Cinderwatch Tower", captain: "Foundry Keeper", core: "Cinder Core", enemyFilter: "saturate(1.20)", wardColor: "#ffc18b",
+    volcanic: true, towerIntegrity: 490, captainHp: 630, coreHp: 835, bosses: [{ name: "The Furnace Warden", x: 850, hp: 1860 }],
+    assaults: [{ lane: "south", offset: 235, troops: 9 }, { lane: "north", offset: 135, troops: 11 }, { lane: "main", offset: 255, troops: 12 }],
+    objectives: [
+      ["Seize Cinderwatch", "Capture the tower and prepare for the counterattack."],
+      ["Defend the Redoubt", "Repel assaults from all three lanes while dodging molten fissures."],
+      ["Destroy the Foundry Core", "Advance past the redoubt to destroy the exposed Cinder Core."]
+    ],
+    terrainNote: "Lava flows and molten fissures force your defenders to keep moving."
+  }
+];
+
 "use strict";
 
 const FREE_COMPANIES = { name: "Free Companies", emblem: "◇", color: "#d5c099" };
@@ -1232,14 +1290,19 @@ const WORLD_TERRAINS = [
   { name: "Woodland", art: "thorn", emblem: "✿" },
   { name: "Volcanic", art: "ember", emblem: "▲" },
   { name: "Fortified Pass", art: "snow", emblem: "❄" },
-  { name: "Citadel", art: "ember", emblem: "▲" }
+  { name: "Citadel", art: "ember", emblem: "▲" },
+  { name: "Frozen Causeway", art: "snow", emblem: "❄" },
+  { name: "Woodland Batteries", art: "thorn", emblem: "✿" },
+  { name: "Volcanic Redoubt", art: "ember", emblem: "▲" }
 ];
 
 // Axial hex coordinates. Only regions sharing an edge can deploy troops against one another.
 const WORLD_REGIONS = [
+  { id: "gloamwood", q: -1, r: -3, name: "Gloamwood Pass", battle: 7, troops: 38, added: true },
   { id: "northwatch", q: 0, r: -3, name: "Northwatch", battle: 1, troops: 41, owner: "agility" },
   { id: "whitepass", q: 1, r: -3, name: "White Pass", battle: 1, troops: 26 },
   { id: "glacialreach", q: 2, r: -3, name: "Glacial Reach", battle: 4, troops: 34 },
+  { id: "stormglass", q: 3, r: -3, name: "Stormglass Causeway", battle: 6, troops: 40, added: true },
   { id: "windward", q: -1, r: -2, name: "Windward Keep", battle: 0, troops: 57, owner: "agility", stronghold: true },
   { id: "ridgeroad", q: 0, r: -2, name: "Ridge Road", battle: 0, troops: 37, owner: "agility" },
   { id: "frostridge", q: 1, r: -2, name: "Frostridge Fort", battle: 1, troops: 36 },
@@ -1261,7 +1324,8 @@ const WORLD_REGIONS = [
   { id: "lavareach", q: 1, r: 1, name: "Lava Reach", battle: 3, troops: 32 },
   { id: "slagcrossing", q: -2, r: 2, name: "Slag Crossing", battle: 3, troops: 37, owner: "strength" },
   { id: "ironwall", q: -1, r: 2, name: "Ironwall Bastion", battle: 3, troops: 57, owner: "strength", stronghold: true },
-  { id: "southwatch", q: 0, r: 2, name: "Southwatch", battle: 0, troops: 41, owner: "strength" }
+  { id: "southwatch", q: 0, r: 2, name: "Southwatch", battle: 0, troops: 41, owner: "strength" },
+  { id: "cinderwatch", q: 1, r: 2, name: "Cinderwatch Redoubt", battle: 8, troops: 45, added: true }
 ];
 
 const WORLD_BY_ID = Object.fromEntries(WORLD_REGIONS.map((region) => [region.id, region]));
@@ -1287,8 +1351,8 @@ function createWorld(faction, cleared = 0) {
 function validWorld(raw, faction) {
   if (!raw || !faction || !Number.isSafeInteger(raw.turn) || raw.turn < 1 || !raw.regions) return null;
   const regions = {};
-  for (const { id } of WORLD_REGIONS) {
-    const entry = raw.regions[id];
+  for (const { id, added, troops } of WORLD_REGIONS) {
+    const entry = raw.regions[id] ?? (added ? { owner: "neutral", troops } : null);
     if (!entry || !Number.isInteger(entry.troops) || entry.troops < 1 || entry.troops > WORLD_MAX_GARRISON
       || (entry.owner !== "neutral" && !Object.hasOwn(FACTIONS, entry.owner))) return null;
     regions[id] = { owner: entry.owner, troops: entry.troops };
@@ -1534,7 +1598,7 @@ function renderWorldDetails() {
   ui["world-region-card"].style.setProperty("--region-color", owner.color);
   ui["world-region-name"].textContent = region.name;
   ui["world-region-owner"].textContent = owner.emblem + " " + owner.name;
-  ui["world-region-type"].textContent = WORLD_TERRAINS[region.battle].name + " · " + CAMPAIGN[region.battle].caption;
+  ui["world-region-type"].textContent = WORLD_TERRAINS[region.battle].name + " · " + OPERATION_BATTLES[region.battle].caption;
   ui["world-region-count"].textContent = garrison.troops;
   ui["world-region-meter"].style.width = 100 * garrison.troops / WORLD_MAX_GARRISON + "%";
   if (allied) ui["world-region-note"].textContent = garrison.troops >= WORLD_RESERVE + WORLD_MIN_FORCE
@@ -1558,6 +1622,7 @@ function renderWorldDetails() {
   if (origin) {
     ui["world-origin"].value = selectedOriginId;
     ui["world-deployed"].textContent = (origin.troops - WORLD_RESERVE) + " attacking · " + garrison.troops + " defending";
+    ui["world-support-preview"].textContent = "Attackers: " + supportSummary(origin.troops - WORLD_RESERVE) + " · Defenders: " + supportSummary(garrison.troops);
     ui["world-attack"].textContent = "Attack " + region.name;
   }
 }
@@ -1580,6 +1645,191 @@ function launchWorldBattle() {
   preferredFront = "main";
   setView("battle");
   ui.start.focus();
+}
+
+"use strict";
+
+const FORMATION_SLOTS = ["main-forward", "north-forward", "south-forward", "main-rear", "north-rear", "south-rear"];
+const OFFICER_SLOTS = ["main-forward", "main-rear", "north-forward", "south-forward", "north-rear", "south-rear"];
+
+const COMMANDER_STYLES = {
+  agility: [
+    { role: "Swordrunner", trait: "Rapid strikes", speed: 132, tempo: .72, hp: 390 },
+    { role: "Pathfinder", trait: "Long-range scouting", ranged: true, speed: 139, range: 171, tempo: .84 },
+    { role: "Wind Dancer", trait: "Fast pursuit", speed: 152, tempo: .8, hp: 335 },
+    { role: "Gale Archer", trait: "Rapid arrows", ranged: true, speed: 130, tempo: .67, damage: 30 },
+    { role: "Bridge Duelist", trait: "Quick staggering blows", speed: 125, tempo: .79, stagger: .38, hp: 370 },
+    { role: "Marsh Stalker", trait: "Mobile ranged attacks", ranged: true, speed: 148, tempo: .75, range: 150 }
+  ],
+  intelligence: [
+    { role: "Rune Warden", trait: "Mends wounded troops", mend: 52, armor: .87, hp: 450 },
+    { role: "Arcane Scout", trait: "Slow bolts and scouting", ranged: true, arcane: .9, damage: 31 },
+    { role: "Glyph Keeper", trait: "Repairs the frontline", mend: 43, hp: 395, damage: 33 },
+    { role: "Hex Weaver", trait: "Slowing hex bolts", ranged: true, arcane: 1.25, range: 144 },
+    { role: "Field Medic", trait: "Mends allies from range", ranged: true, mend: 68, range: 139, hp: 292 },
+    { role: "Frostbinder", trait: "Deep chilling bolts", ranged: true, arcane: 1.55, range: 142, tempo: 1.1 }
+  ],
+  strength: [
+    { role: "Tower Shield", trait: "Armored and protects the hero", armor: .76, cover: true, speed: 91, hp: 540 },
+    { role: "Arbalist", trait: "Heavy staggering bolts", ranged: true, stagger: .30, range: 155, tempo: 1.12, damage: 41 },
+    { role: "Iron Vanguard", trait: "Staggers the frontline", stagger: .52, armor: .85, hp: 430, speed: 94 },
+    { role: "Longbow Captain", trait: "Long-range heavy arrows", ranged: true, range: 171, damage: 37, tempo: 1.12 },
+    { role: "Bulwark Guard", trait: "Armored and protects the hero", armor: .72, cover: true, hp: 470, speed: 84 },
+    { role: "Hammer Captain", trait: "Crushing melee attacks", stagger: .58, damage: 48, tempo: 1.15, hp: 430, speed: 91 }
+  ]
+};
+
+const COMPANY_OFFICERS = ["Flint Captain", "Wayfarer", "Blackthorn", "Lantern Archer", "Gatebreaker", "Trail Watcher"];
+
+function supportForTroops(troops) {
+  return { towers: troops >= 60 ? 3 : troops >= 35 ? 2 : 1, officers: Math.min(6, Math.max(2, Math.ceil(troops / 12))) };
+}
+
+function supportSummary(troops) {
+  const { towers, officers } = supportForTroops(troops);
+  return towers + (towers === 1 ? " tower" : " towers") + ", " + officers + " commanders";
+}
+
+function operationCommander(factionId, index, team) {
+  const faction = FACTIONS[factionId];
+  const base = OFFICERS[index];
+  const style = COMMANDER_STYLES[factionId]?.[index];
+  const ranged = style ? Boolean(style.ranged) : Boolean(base.ranged);
+  const profile = {
+    ...base, ...style, ranged, commander: true,
+    name: faction?.officers[index] ?? COMPANY_OFFICERS[index],
+    tint: faction?.tint ?? state.battle.enemyFilter,
+    hp: Math.round((style?.hp ?? base.hp) * (team === "enemy" ? .8 : 1)),
+    range: style?.range ?? (ranged === Boolean(base.ranged) ? base.range : ranged ? 138 : 65)
+  };
+  profile.sprite = factionId === "intelligence" && profile.ranged ? "ember-caster" : profile.ranged ? "woodscout" : "shieldguard";
+  return profile;
+}
+
+function battlefieldSlots(team, kind) {
+  const friendly = team === "ally";
+  const spread = kind === "tower" ? (friendly ? [121, 273] : [113, 259]) : (friendly ? [150, 240] : [81, 222]);
+  return Object.fromEntries(FORMATION_SLOTS.map((key, index) => {
+    const [lane, depth] = key.split("-");
+    const front = state.fronts.find((entry) => entry.id === lane);
+    const anchor = front.outpost ?? state.tower;
+    const x = anchor.x + (friendly ? -1 : 1) * spread[Math.floor(index / 3)];
+    const point = freeFooting(lanePoint(front, x, kind === "tower" ? -8 : 16));
+    return [key, { ...point, key, lane, title: front.name + " · " + (depth === "forward" ? "Forward" : "Rear") }];
+  }));
+}
+
+function populateWorldSupport(order) {
+  order.formation ??= {};
+  state.deployment = { pieces: [], selected: "tower-0", slots: {} };
+  for (const [team, troops, factionId] of [["ally", order.attackers, order.faction], ["enemy", order.defenders, order.defender]]) {
+    const budget = supportForTroops(troops);
+    const towerSlots = battlefieldSlots(team, "tower");
+    const officerSlots = battlefieldSlots(team, "officer");
+    if (team === "ally") state.deployment.slots = { tower: towerSlots, officer: officerSlots };
+    for (let index = 0; index < budget.towers; index++) {
+      const key = "tower-" + index;
+      const placement = team === "ally" ? towerSlots[order.formation[key]] : null;
+      const slot = placement ?? towerSlots[FORMATION_SLOTS[index]];
+      const max = team === "ally" ? 415 : 340;
+      const actor = { x: slot.x, y: slot.y, front: slot.lane, name: (team === "ally" ? "Field Tower " : "Battery ") + (index + 1),
+        team, type: "tower", id: "tower", support: true, hp: max, max, stun: 0, flash: 0, cooldown: .5, aim: null, bolt: null };
+      state.towers.push(actor);
+      if (team === "ally") state.deployment.pieces.push({ key, kind: "tower", slot: slot.key, actor });
+    }
+    for (let index = 0; index < budget.officers; index++) {
+      const key = "officer-" + index;
+      const placement = team === "ally" ? officerSlots[order.formation[key]] : null;
+      const slot = placement ?? officerSlots[OFFICER_SLOTS[index]];
+      const profile = operationCommander(factionId, index, team);
+      const actor = unit(slot.x, slot.y, team, team === "ally" ? "officer" : "field-officer", profile);
+      actor.front = slot.lane;
+      if (team === "ally") {
+        actor.squad = slot.lane === "main" ? null : "reserve";
+        actor.offset = OFFICERS[index].dy;
+        state.officers.push(actor);
+        state.deployment.pieces.push({ key, kind: "officer", slot: slot.key, actor });
+      }
+      state.units.push(actor);
+    }
+  }
+}
+
+function relocateDeployment(piece, slotKey) {
+  const slots = state.deployment.slots[piece.kind];
+  const slot = slots[slotKey];
+  if (!slot || piece.slot === slotKey) return;
+  const occupying = state.deployment.pieces.find((other) => other.kind === piece.kind && other.slot === slotKey);
+  for (const [entry, point] of [[occupying, slots[piece.slot]], [piece, slot]]) {
+    if (!entry) continue;
+    entry.slot = point.key;
+    state.operation.formation[entry.key] = point.key;
+    Object.assign(entry.actor, { x: point.x, y: point.y, front: point.lane, home: { x: point.x, y: point.y } });
+    if (entry.kind === "officer") entry.actor.squad = point.lane === "main" ? null : "reserve";
+  }
+  renderOfficers();
+  updateHud();
+  draw();
+}
+
+function renderDeployment() {
+  const panel = ui["deployment-controls"];
+  panel.hidden = !state.operation || state.mode !== "ready";
+  if (panel.hidden) return;
+  const { pieces, selected, slots } = state.deployment;
+  const piece = pieces.find((entry) => entry.key === selected);
+  ui["deployment-pieces"].innerHTML = pieces.map((entry) => `<button type="button" data-deploy-piece="${entry.key}" aria-pressed="${entry === piece}">
+    <strong>${entry.actor.name}</strong><small>${entry.kind === "tower" ? "Artillery support" : entry.actor.profile.role + " · " + entry.actor.profile.trait}</small></button>`).join("");
+  ui["deployment-slots"].innerHTML = Object.values(slots[piece.kind]).map((slot) => {
+    const occupant = pieces.find((entry) => entry.kind === piece.kind && entry.slot === slot.key);
+    return `<button type="button" data-deploy-slot="${slot.key}" aria-pressed="${slot.key === piece.slot}"><strong>${slot.title}</strong>
+      <small>${occupant ? occupant.actor.name : "Open position"}</small></button>`;
+  }).join("");
+  const enemies = state.units.filter((actor) => actor.team === "enemy" && actor.profile.commander);
+  ui["deployment-opponents"].innerHTML = enemies.map((actor) => `<li><strong>${actor.name}</strong><small>${actor.profile.role}${actor.profile.trait ? " · " + actor.profile.trait : ""}</small></li>`).join("");
+}
+
+function onDeploymentClick(event) {
+  const button = event.target.closest("[data-deploy-piece], [data-deploy-slot]");
+  if (!button || !state.operation || state.mode !== "ready") return;
+  const { deployPiece, deploySlot } = button.dataset;
+  if (deployPiece) state.deployment.selected = deployPiece;
+  else relocateDeployment(state.deployment.pieces.find((entry) => entry.key === state.deployment.selected), deploySlot);
+  renderDeployment();
+  const selector = deployPiece ? '[data-deploy-piece="' + deployPiece + '"]' : '[data-deploy-slot="' + deploySlot + '"]';
+  ui["deployment-controls"].querySelector(selector)?.focus({ preventScroll: true });
+  drawMap();
+}
+
+function deployAtPoint(point) {
+  const { pieces, selected, slots } = state.deployment;
+  const piece = pieces.find((entry) => entry.key === selected);
+  const slot = Object.values(slots[piece.kind]).find((candidate) => distance(point, candidate) <= 36);
+  if (!slot) return;
+  relocateDeployment(piece, slot.key);
+  renderDeployment();
+}
+
+function paintDeploymentGround() {
+  if (!state.deployment || state.mode !== "ready") return;
+  const { pieces, selected, slots } = state.deployment;
+  const piece = pieces.find((entry) => entry.key === selected);
+  for (const point of Object.values(slots[piece.kind])) {
+    const color = point.key === piece.slot ? "#ffe6a8" : "#9ee8c0";
+    ellipse(ctx, point.x, point.y, 25, 17, color + "26", color, 2.2);
+    fieldLabel(point.title, point.x, point.y + 29, color, 13);
+  }
+}
+
+function paintDeploymentSlots(context, compact, large) {
+  if (!state.deployment || state.mode !== "ready" || compact) return;
+  const { pieces, selected, slots } = state.deployment;
+  const piece = pieces.find((entry) => entry.key === selected);
+  for (const point of Object.values(slots[piece.kind])) {
+    const occupied = point.key === piece.slot;
+    ellipse(context, point.x, point.y, toField(18), toField(14), "#345c4a70", occupied ? "#fff0bc" : "#83d8b4", toField(2));
+    if (large && occupied) ellipse(context, point.x, point.y, toField(30), toField(24), null, "#fff0bc", toField(2));
+  }
 }
 
 "use strict";
@@ -1769,17 +2019,30 @@ function formationPoint(actor) {
 }
 
 function commanderCombat(actor, enemies, dt) {
-  const { ranged, damage: baseDamage, speed } = actor.profile;
+  const { ranged, damage: baseDamage, speed, tempo = 1, stagger, arcane, mend } = actor.profile;
+  const allied = actor.team === "ally";
   const extra = ranged && (terrainAt(actor, "ridge") || (actor.x > toField(410) && laneAt(actor) === "north")) ? 75 : 0;
-  const destination = formationPoint(actor);
+  const destination = allied ? formationPoint(actor) : state.stage === 0 ? actor.home : enemyDestination(actor);
   const range = actor.profile.range + extra;
-  const assigned = actor.squad === "reserve";
-  const holding = !assigned && state.order === "hold";
-  const steered = !assigned && (state.order !== "advance" || state.front !== "main");
+  const assigned = allied && actor.squad === "reserve";
+  const holding = allied && !assigned && state.order === "hold";
+  const steered = allied && !assigned && (state.order !== "advance" || state.front !== "main");
 
   if (steered && distance(actor, destination) > (ranged ? 79 : 70)) {
     moveUnit(actor, destination, speed, dt);
     return;
+  }
+  if (mend && actor.attack <= 0 && !(actor.mendAt > state.elapsed)) {
+    const injured = state.units.filter((friend) => friend.team === actor.team && friend.hp > 0 && friend.max - friend.hp >= 25
+      && distance(actor, friend) < 145 && clearPath(actor, friend));
+    const patient = injured.find((friend) => friend.type === "officer" || friend.type === "field-officer") ?? nearest(actor, injured, 146);
+    if (patient) {
+      patient.hp = Math.min(patient.max, patient.hp + mend);
+      actor.mendAt = state.elapsed + 4.3;
+      actor.attack = .48;
+      ripple(patient, FACTIONS.intelligence.color, 43, .5);
+      return;
+    }
   }
   let target;
   let distanceToTarget = ranged ? range : 110;
@@ -1795,19 +2058,26 @@ function commanderCombat(actor, enemies, dt) {
   }
   if (target && distanceToTarget <= range) {
     if (actor.attack > 0) return;
-    actor.attack = ranged ? .91 : .96;
+    actor.attack = (ranged ? .91 : .96) * tempo;
     actor.facing = target.x >= actor.x ? 1 : -1;
     if (ranged) {
       state.fx.push({ kind: "arrow", x: actor.x, y: actor.y - 54,
-        targetX: target.x, targetY: target.y - 24, color: actor.profile.arcane ? FACTIONS.intelligence.color : extra ? "#d4f9a1" : "#91ffd7", life: .24, duration: .24 });
-      if (actor.profile.arcane) target.slow = Math.max(target.slow, .7);
+        targetX: target.x, targetY: target.y - 24, color: arcane ? FACTIONS.intelligence.color : allied ? (extra ? "#d4f9a1" : "#91ffd7") : colors.enemy, life: .24, duration: .24 });
     } else {
       slash({ x: actor.x, y: actor.y, angle: directionTo(actor, target) },
-        { reach: 59, arc: .87, color: colors.ally }, .31);
+        { reach: 59, arc: .87, color: allied ? colors.ally : colors.enemy }, .31);
     }
     const damage = target.type === "boss" ? (extra ? 16 : 12)
       : target.type === "captain" ? extra ? 18 : 13 : baseDamage + (extra ? 9 : 0);
-    hitUnit(target, damage, ranged ? .08 : .25, false);
+    const slow = arcane === true ? .7 : arcane;
+    if (target === state.player) {
+      const before = target.hp;
+      hitPlayer(damage, actor);
+      if (slow && target.hp < before) target.chill = Math.max(target.chill, slow);
+    } else {
+      if (slow && !target.id) target.slow = Math.max(target.slow, slow);
+      hitUnit(target, damage, stagger ?? (ranged ? .08 : .25), false);
+    }
     return;
   }
   if (!ranged && target && !holding) {
@@ -1818,8 +2088,9 @@ function commanderCombat(actor, enemies, dt) {
 }
 
 function shieldSupport() {
-  const guard = state.custom
-    ? state.officers.find((actor) => actor.profile.sprite === "shieldguard" && actor.hp > 0 && distance(actor, state.player) < 91)
+  const guard = state.operation || state.custom
+    ? state.officers.find((actor) => (state.operation ? actor.profile.cover : actor.profile.sprite === "shieldguard")
+      && actor.hp > 0 && distance(actor, state.player) < 91 && clearPath(actor, state.player))
     : state.officers[0];
   return guard?.hp > 0 && distance(guard, state.player) < 91 && clearPath(guard, state.player);
 }
@@ -1829,7 +2100,7 @@ function updateTerrain() {
   const scout = state.officers[1];
   for (const feature of state.terrain) {
     if (feature.kind !== "brush" || feature.triggered) continue;
-    if (!feature.scouted && scout.hp > 0 && distance(scout, feature) < 158 && clearPath(scout, feature)) {
+    if (!feature.scouted && scout?.hp > 0 && distance(scout, feature) < 158 && clearPath(scout, feature)) {
       feature.scouted = true;
       log(scout.name + " spotted the ambush and weakened it.");
       ripple(feature, "#c6a4ed", feature.rx + 18, .56);
@@ -2050,8 +2321,7 @@ function useSignature() {
   const skill = hero.signature;
   player.signature = skill.cooldown;
   player.attack = Math.max(player.attack, .29);
-  const opponents = state.custom ? skirmishTargets("enemy")
-    : state.units.filter((unit) => unit.team === "enemy" && unit.hp > 0 && bossCanFight(unit));
+  const opponents = state.custom ? skirmishTargets("enemy") : campaignTargets("enemy");
 
   if (hero.id === "maul") {
     player.guard = skill.duration;
@@ -2088,7 +2358,7 @@ function useSignature() {
     let hits = 0;
     for (const unit of opponents) {
       if (distance(center, unit) > center.radius || !clearPath(center, unit, 1)) continue;
-      unit.slow = Math.max(unit.slow, skill.duration);
+      if (!unit.id) unit.slow = Math.max(unit.slow, skill.duration);
       hitUnit(unit, skill.power, unit.type === "soldier" ? 1.15 : .12, true, hero.color);
       hits++;
     }
@@ -2159,7 +2429,10 @@ const MISSIONS = {
   thorn: { advice: "Send your ranged scout ahead. Dodge clear when the twins' thrusts and poison rings overlap.", rankTime: 62, rankKills: 23, weather: "pollen" },
   ember: { advice: "Watch for molten fissures and the King's cross strike. Wait for the danger markers to clear before advancing.", rankTime: 72, rankKills: 26, weather: "ash" },
   counterattack: { advice: "After retaking Frostgate, check the map for the next assault. Hold your center force near the tower and intercept each charge.", rankTime: 105, rankKills: 39, weather: "snow" },
-  ashcrown: { advice: "Keys 2 and 3 send the center force to the wards. An allied commander can take a ward while you fight on the other flank.", rankTime: 110, rankKills: 36, weather: "ash" }
+  ashcrown: { advice: "Keys 2 and 3 send the center force to the wards. An allied commander can take a ward while you fight on the other flank.", rankTime: 110, rankKills: 36, weather: "ash" },
+  stormglass: { advice: "Keep two commanders near the beacon so they can hold it while you intercept approaching troops.", rankTime: 84, rankKills: 30, weather: "snow" },
+  gloamwood: { advice: "Find the red square tower markers on the map. Send commanders around the brambles to attack from multiple lanes.", rankTime: 102, rankKills: 32, weather: "pollen" },
+  cinderwatch: { advice: "Spread your defenses across the approaches, then move between lanes as each assault appears on the map.", rankTime: 125, rankKills: 40, weather: "ash" }
 };
 
 const RANKS = { B: 1, A: 2, S: 3 };
@@ -2389,6 +2662,19 @@ const BOSS_ENCOUNTERS = {
     finisher: { name: "Crown of Embers", shape: "cross", length: 404, width: 67, time: 1.05, damage: 179 }
   }]
 };
+
+BOSS_ENCOUNTERS.stormglass = [{ sprite: "ice-warden", range: 184, moves: [
+  { name: "Glass Shatter", shape: "cross", length: 321, width: 58, time: 1.05, damage: 135, chill: 1.3 },
+  { name: "Bridgebreaker", shape: "line", length: 284, width: 72, time: .95, damage: 130 }
+] }];
+BOSS_ENCOUNTERS.gloamwood = [{ sprite: "briar-guardian", range: 178, moves: [
+  { name: "Bramble Burst", shape: "circle", radius: 94, time: .92, damage: 138 },
+  { name: "Thornfire Ring", shape: "ring", radius: 137, inner: 48, time: .96, damage: 144, chill: 1.1 }
+] }];
+BOSS_ENCOUNTERS.cinderwatch = [{ sprite: "molten-sovereign", range: 178, moves: [
+  { name: "Foundry Hammer", shape: "line", length: 263, width: 84, time: .92, damage: 155 },
+  { name: "Furnace Blast", shape: "circle", radius: 99, time: .95, damage: 147 }
+], finisher: { name: "Cinder Cross", shape: "cross", length: 355, width: 61, time: 1.05, damage: 165 } }];
 
 function beginBossAttack(actor, target) {
   const profile = actor.encounter;
@@ -2759,6 +3045,9 @@ const FIELD_LAYOUTS = {
 };
 FIELD_LAYOUTS.counterattack = FIELD_LAYOUTS.snow;
 FIELD_LAYOUTS.ashcrown = { ...FIELD_LAYOUTS.ember, posts: ["Obsidian Ward", "Cinder Ward"] };
+FIELD_LAYOUTS.stormglass = { ...FIELD_LAYOUTS.snow, name: ["Stormglass Causeway", "Icecap Bridge", "River Cut"], posts: ["High Bridge", "River Ice Post"] };
+FIELD_LAYOUTS.gloamwood = { ...FIELD_LAYOUTS.thorn, name: ["Gloam Road", "Briar Heights", "Mire Crossing"], posts: ["Briar Lookout", "Mire Camp"] };
+FIELD_LAYOUTS.cinderwatch = { ...FIELD_LAYOUTS.ember, name: ["Foundry Road", "Basalt Ridge", "Furnace Trench"], posts: ["Basalt Post", "Trench Gate"] };
 const toWorld = (points) => points.map(([x, y]) => [toField(x * VIEW_WIDTH / 650), toField(y * VIEW_HEIGHT / 366)]);
 const FRONT_LAYOUTS = Object.fromEntries(Object.entries(FIELD_LAYOUTS).map(([id, map]) => [id, {
   ...map, main: toWorld(map.main), north: toWorld(map.north ?? []), south: toWorld(map.south ?? []), widths: map.widths.map(toField),
@@ -3101,6 +3390,10 @@ function advanceDestination(actor) {
     return freeFooting({ x: state.tower.x + (ranged ? -38 : 27), y: state.tower.y + actor.offset * .44 });
   }
   if (state.stage === 1) {
+    if (state.battle.mid === "breach") {
+      const battery = nearest(actor, defendingBatteries(), Infinity);
+      if (battery) return freeFooting(battery);
+    }
     const boss = nearest(actor, state.bosses.filter(bossCanFight), Infinity);
     if (boss) return freeFooting(boss);
   }
@@ -3487,6 +3780,12 @@ function drawTacticalMap(context, surface, { large = false, compact = false } = 
   if (!state.drill && !state.custom) {
     pins.push([state.rear, state.rearThreatened ? "Contested" : state.rear.label, rearInk],
       [state.core, state.battle.core, MAP_INK.enemy]);
+    if (state.operation) {
+      for (const tower of state.towers.filter((entry) => entry.support && entry.hp > 0)) {
+        pins.push([tower, tower.name, MAP_INK[tower.team === "ally" ? "friendly" : "enemy"]]);
+      }
+      paintDeploymentSlots(context, compact, large);
+    }
   }
   for (const [point, label, color] of pins) {
     context.fillStyle = "#1a2020";
@@ -4194,6 +4493,7 @@ const ui = Object.fromEntries(
     "world-region-card", "world-region-name", "world-region-owner", "world-region-type", "world-region-count", "world-region-meter", "world-region-note",
     "world-deployment", "world-origin", "world-deployed", "world-attack", "world-muster", "world-muster-label", "world-dispatch", "world-reports",
     "world-replay", "world-difficulty", "world-operation", "world-operation-route", "world-operation-forces",
+    "world-support-preview", "deployment-open", "deployment-controls", "deployment-pieces", "deployment-slots", "deployment-opponents",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
     "title-tutorial", "lesson-count", "lesson-meter", "lesson-title", "lesson-instruction", "lesson-keys",
     "tutorial-cue", "tutorial-cue-title", "tutorial-cue-note", "title-skirmish", "skirmish-screen", "skirmish-start",
@@ -4291,7 +4591,8 @@ let hudTime = 0;
 let visualClock = 0;
 
 function unit(x, y, team, type = "soldier", officer = {}) {
-  const base = officer.hp ?? (team === "ally" ? state.faction?.infantryHp ?? 76 : state.battle.infantryHp);
+  const infantryHp = state.defenderFaction ? Math.round((state.battle.infantryHp + state.defenderFaction.infantryHp) * .5) : state.battle.infantryHp;
+  const base = officer.hp ?? (team === "ally" ? state.faction?.infantryHp ?? 76 : infantryHp);
   const max = Math.round(base * (team === "enemy" ? state.difficulty.enemyHp : 1));
   return {
     x, y, team, type, hp: max, max, home: { x, y }, name: officer.name, profile: officer, facing: team === "ally" ? 1 : -1,
@@ -4314,7 +4615,7 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   const custom = Boolean(customSetup);
   const faction = training || custom ? null : FACTIONS[save.faction];
   const operation = faction ? worldOrder : null;
-  const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : CAMPAIGN[operation?.battleIndex ?? selectedBattle]);
+  const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : operation ? OPERATION_BATTLES[operation.battleIndex] : CAMPAIGN[selectedBattle]);
   const battle = operation ? { ...scenario, ally: faction.name, name: WORLD_BY_ID[operation.targetId].name, enemy: worldOwner(operation.defender).name }
     : faction ? { ...scenario, ally: faction.name } : scenario;
   const hero = customSetup?.hero ?? tutorialHero ?? HEROES[selectedHero];
@@ -4326,7 +4627,8 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   const fronts = makeFronts(battle);
   const { rear, crossroads, throne } = createLandmarks(battle, faction);
   state = {
-    mode, battle, hero, faction, factionOrderAt: 0, operation, deployedInfantry: [], worldReport: null, terrain, difficulty, fronts,
+    mode, battle, hero, faction, factionOrderAt: 0, operation, defenderFaction: FACTIONS[operation?.defender],
+    deployedInfantry: [], worldReport: null, terrain, difficulty, fronts,
     front: training || custom ? "main" : preferredFront, frontWaveAt: 10,
     rear, rearThreatened: false, nextRaid: save.difficulty === "story" ? 31 : 19, raidCounter: 0,
     navigation: navigationFor(battle, fronts, terrain), difficultyId,
@@ -4363,15 +4665,18 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   ui["start-zone"].hidden = mode !== "ready";
   ui["campaign-panel"].hidden = mode !== "ready" || Boolean(operation);
   ui["world-operation"].hidden = !operation;
+  ui["deployment-open"].hidden = !operation || mode !== "ready";
   ui["title-return"].textContent = faction ? "Campaign Map" : "Main Menu";
   if (operation) {
     ui["world-operation-route"].textContent = WORLD_BY_ID[operation.originId].name + " → " + WORLD_BY_ID[operation.targetId].name;
-    ui["world-operation-forces"].textContent = operation.attackers + " attackers · " + operation.defenders + " defenders at deployment";
+    ui["world-operation-forces"].textContent = operation.attackers + " attackers (" + supportSummary(operation.attackers) + ") · "
+      + operation.defenders + " defenders (" + supportSummary(operation.defenders) + ")";
   }
   ui.arena.classList.toggle("live", mode === "playing");
   ui.pause.disabled = mode !== "playing";
   ui["title-return"].disabled = mode !== "ready";
   renderOfficers();
+  renderDeployment();
   configureHud();
   updateHud();
   if (activeView === "battle") draw();
@@ -4388,7 +4693,10 @@ function populateCampaign(battle) {
     actor.front = "main";
     return actor;
   });
-  state.officers = OFFICERS.map((base, index) => {
+  state.units.push(state.captain, ...state.bosses);
+  const op = state.operation;
+  if (op) populateWorldSupport(op);
+  else state.officers = OFFICERS.map((base, index) => {
     const faction = state.faction;
     const profile = faction ? { ...base, name: faction.officers[index], hp: base.hp * faction.officerHealth, tint: faction.tint } : base;
     if (faction === FACTIONS.intelligence && profile.ranged) {
@@ -4405,10 +4713,9 @@ function populateCampaign(battle) {
     }
     return officer;
   });
-  state.units.push(state.captain, ...state.bosses, ...state.officers);
-  spawnEnemyOfficers(battle);
-  const op = state.operation;
   if (!op) {
+    state.units.push(...state.officers);
+    spawnEnemyOfficers(battle);
     spawnGroup("enemy", toField(570), 17, 175);
     spawnGroup("enemy", toField(850), battle.guardWave + 4, 151);
     spawnGroup("ally", toField(369), 16, 171);
@@ -4492,7 +4799,18 @@ function bossCanFight(actor) {
   if (actor.type !== "boss") return true;
   if (state.stage !== 1) return state.stage === 2 && state.battle.mid === "hold";
   if (state.defense) return Boolean(actor.assault);
+  if (state.battle.mid === "breach") return !defendingBatteries().length;
   return state.battle.mid !== "ward" || unsecuredWards().length === 0;
+}
+
+function defendingBatteries() {
+  return state.towers.filter((tower) => tower.support && tower.team === "enemy" && tower.hp > 0);
+}
+
+function campaignTargets(team) {
+  const units = state.units.filter((actor) => actor.team === team && actor.hp > 0 && bossCanFight(actor));
+  if (state.operation) units.push(...state.towers.filter((tower) => tower.support && tower.team === team && tower.hp > 0));
+  return units;
 }
 
 function unlockCore(message) {
@@ -4639,8 +4957,7 @@ function use(action, target) {
     strike.color = action === "attack" ? hero.color : hero.heavyColor;
     if (hero.id === "shade") strike.charge += 1;
   }
-  const targets = state.custom ? skirmishTargets("enemy")
-    : state.units.filter((target) => target.team === "enemy" && target.hp > 0 && bossCanFight(target));
+  const targets = state.custom ? skirmishTargets("enemy") : campaignTargets("enemy");
   if (state.core?.hp > 0) targets.push(state.core);
   let hits = 0;
   let won = false;
@@ -4670,7 +4987,7 @@ function use(action, target) {
       const boss = target.type === "boss";
       const damage = Math.round((strike.power + (state.level - 1) * 8) * (boss ? 0.81 : 1));
       const stagger = boss ? (action === "rage" ? 0.72 : 0.10) : strike.stun;
-      if (hero.slow && action !== "attack") target.slow = action === "rage" ? 4.2 : 2.15;
+      if (hero.slow && action !== "attack" && !target.id) target.slow = action === "rage" ? 4.2 : 2.15;
       hitUnit(target, damage, stagger, true, strike.color);
       if (target.hp > 0 && target.type === "soldier") move(target, directionTo(p, target), action === "attack" ? 9 : 28);
       hits++;
@@ -4697,7 +5014,7 @@ function registerHits(hits, charge) {
 
 function hitUnit(target, power, stun, heroKill, color) {
   if (target.hp <= 0 || power <= 0) return;
-  power *= factionOrderFactor(target, "armor");
+  power *= (target.profile?.armor ?? 1) * factionOrderFactor(target, "armor");
   target.hp = Math.max(0, target.hp - power);
   target.flash = 0.16;
   target.stun = Math.max(target.stun, stun);
@@ -4732,6 +5049,9 @@ function hitUnit(target, power, stun, heroKill, color) {
     log((target.name ?? state.battle.tower) + " was destroyed.");
     ripple(target, "#ffa378", 86, .65);
     if (state.defense && target === state.tower) finish(false, state.battle.tower + " fell before the siege was repelled.");
+    if (target.support && target.team === "enemy" && state.battle.mid === "breach" && !defendingBatteries().length) {
+      announce("Batteries Silenced · The Briar Marshal Approaches", 2.3);
+    }
   } else if (target === state.captain) {
     log(target.name + " has fallen. Enter the gold capture circle.");
     announce(state.drill ? "Enter the Gold Capture Circle" : "Enter the Capture Circle · " + state.battle.objectives[0][0]);
@@ -4790,7 +5110,7 @@ function moveUnit(actor, target, speed, dt) {
   const waypoint = routeToward(actor, target);
   const angle = directionTo(actor, waypoint);
   actor.facing = Math.cos(angle) < 0 ? -1 : 1;
-  const factionSpeed = actor.team === "ally" ? state.faction?.speed ?? 1 : 1;
+  const factionSpeed = (actor.team === "ally" ? state.faction?.speed : state.defenderFaction?.speed) ?? 1;
   move(actor, angle, Math.min(distance(actor, waypoint), speed * factionSpeed * factionOrderFactor(actor, "speed") * (actor.slow > 0 ? 0.52 : 1) * dt));
   actor.walking = true;
 }
@@ -4798,8 +5118,9 @@ function moveUnit(actor, target, speed, dt) {
 function advanceSoldiers(dt) {
   const active = state.units.filter((actor) => actor.hp > 0);
   const p = state.player;
-  const friendlies = state.custom ? skirmishTargets("ally") : active.filter((actor) => actor.team === "ally");
-  const hostiles = state.custom ? skirmishTargets("enemy") : active.filter((actor) => actor.team === "enemy");
+  const friendlies = state.custom ? skirmishTargets("ally") : campaignTargets("ally");
+  const hostiles = state.custom ? skirmishTargets("enemy") : campaignTargets("enemy");
+  const defenderTargets = state.operation ? [p, ...friendlies] : friendlies;
   const alliesTargets = hostiles.filter(bossCanFight);
   const heldTargets = state.rally ? alliesTargets.filter((enemy) => distance(enemy, state.rally) < 124) : alliesTargets;
   const playerLane = laneAt(p);
@@ -4810,6 +5131,10 @@ function advanceSoldiers(dt) {
     if (actor.stun > 0) continue;
     if (actor.type === "officer") {
       commanderCombat(actor, alliesTargets, dt);
+      continue;
+    }
+    if (actor.profile.commander) {
+      commanderCombat(actor, defenderTargets, dt);
       continue;
     }
     const boss = actor.type === "boss";
@@ -4955,8 +5280,11 @@ function advance(dt) {
   }
   updateFronts(dt);
   updateRearCamp(dt);
-  updateTower(dt);
-  if (state.mode !== "playing") return;
+  for (const tower of state.towers) {
+    if (tower.support) tower.flash = Math.max(0, tower.flash - dt);
+    updateTower(dt, tower);
+    if (state.mode !== "playing") return;
+  }
   if (state.stage === 0) {
     if (state.captain.hp <= 0 && distance(p, state.tower) < 77) state.capture = Math.min(battle.captureSeconds, state.capture + dt);
     else state.capture = Math.max(0, state.capture - dt * 0.47);
@@ -4968,7 +5296,7 @@ function advance(dt) {
     state.allyHolding = !inZone && state.order === "hold"
       && state.officers.filter((officer) => officer.hp > 0 && distance(officer, state.tower) < 115).length >= 2;
     state.hold = clamp(state.hold + dt * (inZone ? 1 : state.allyHolding ? .7 : -.6), 0, battle.holdSeconds);
-    if (state.hold >= battle.holdSeconds) unlockCore("Frostgate held. The Frozen Crystal's shield is down.");
+    if (state.hold >= battle.holdSeconds) unlockCore(battle.tower + " held. " + battle.core + " is unshielded.");
   }
   if (state.stage === 1 && state.defense) updateCounterattack();
   if (battle.volcanic && state.stage >= 1) {
@@ -5033,14 +5361,14 @@ function updateCounterattack() {
     defense.units = [];
     defense.index++;
     if (defense.index === battle.assaults.length) {
-      unlockCore("Frostgate held through all three assaults. The Winter Beacon is unshielded.");
+      unlockCore(battle.tower + " held through all three assaults. " + battle.core + " is unshielded.");
       return;
     }
     defense.nextAt = state.elapsed + 6;
     const next = assaultMuster().front.name;
     const supply = freeFooting({ x: state.tower.x - 37, y: state.tower.y + 16 });
     state.drops.push({ ...supply, heal: 145 });
-    log("Assault repelled. Supplies are at Frostgate. The next attack is forming on " + next + ".");
+    log("Assault repelled. Supplies are at " + battle.tower + ". The next attack is forming on " + next + ".");
     announce("Next Assault · " + next, 2.6);
     return;
   }
@@ -5053,7 +5381,7 @@ function updateCounterattack() {
     actor.caster = false;
   }
   const title = "Assault " + (defense.index + 1) + " / " + battle.assaults.length + " · " + front.name;
-  log(title + ". Intercept the attackers before they reach Frostgate.");
+  log(title + ". Intercept the attackers before they reach " + battle.tower + ".");
   announce(title, 2.7);
   tone("warning");
 }
@@ -5307,7 +5635,7 @@ function paintBuilding(building) {
     ctx.fillStyle = glow;
     ctx.fillRect(x - 40, y - 130, 80, 80);
     ctx.restore();
-    const showHealth = state.custom || (state.defense && state.stage === 1);
+    const showHealth = state.custom || building.support || (state.defense && state.stage === 1);
     if (showHealth) healthBar(x, y - 128, building.hp, building.max, 63, color);
     const label = building.name ?? (occupied ? battle.ally + " · " + battle.tower : battle.tower);
     fieldLabel(label, x, y - (showHealth ? 139 : 124), occupied ? colors.ally : "#f9ba96", 14);
@@ -5510,6 +5838,7 @@ function draw() {
   ctx.translate(-state.camera.x, -state.camera.y);
   paintTerrain();
   paintGround();
+  paintDeploymentGround();
   if (!state.custom) paintOutposts();
   if (state.drill) paintTutorialGuidance();
   else if (!state.custom) paintRearCamp();
@@ -5596,6 +5925,10 @@ function updateHud() {
     if (battle.mid === "hold") missionStatus = (state.allyHolding ? "Allies Holding · " : "Holding · ") + Math.floor(state.hold) + " / " + battle.holdSeconds + " s";
     if (state.defense) missionStatus = counterattackStatus() + " · Tower " + Math.ceil(state.tower.hp / state.tower.max * 100) + "%";
     if (battle.mid === "ward") missionStatus = wardStatus();
+    if (battle.mid === "breach") {
+      const batteries = defendingBatteries().length;
+      missionStatus = batteries ? "Enemy batteries remaining: " + batteries : "Batteries silenced · Defeat the Briar Marshal";
+    }
   }
   const description = battle.objectives && objectives[1]?.querySelector("small");
   if (description) {
@@ -5603,7 +5936,7 @@ function updateHud() {
     if (description.textContent !== text) description.textContent = text;
   }
   const overlay = ui["mission-status"];
-  const overlayText = state.mode === "playing" && (state.defense || battle.mid === "ward") ? missionStatus : "";
+  const overlayText = state.mode === "playing" && (state.defense || battle.mid === "ward" || battle.mid === "breach") ? missionStatus : "";
   if (overlay.textContent !== overlayText) {
     overlay.textContent = overlayText;
     overlay.hidden = !overlayText;
@@ -5829,6 +6162,8 @@ document.addEventListener("fullscreenchange", syncFullscreen);
 for (const button of difficultyButtons) button.addEventListener("click", () => setDifficulty(button.dataset.difficulty));
 
 ui.start.addEventListener("click", begin);
+ui["deployment-controls"].addEventListener("click", onDeploymentClick);
+ui["deployment-open"].addEventListener("click", () => ui["deployment-controls"].scrollIntoView?.({ block: "start", behavior: "smooth" }));
 ui["faction-order"].addEventListener("click", issueFactionOrder);
 ui.pause.addEventListener("click", pause);
 for (const button of [ui["hero-select"], ui["hero-start"]]) {
@@ -6010,6 +6345,10 @@ canvas.addEventListener("pointermove", (event) => {
   gesture.drag = gesture.drag || moved;
 });
 canvas.addEventListener("pointerup", (event) => {
+  if (state.operation && state.mode === "ready") {
+    deployAtPoint(canvasPoint(event));
+    return;
+  }
   if (gesture?.id !== event.pointerId) return;
   if (!gesture.drag) use("attack", canvasPoint(event));
   gesture = null;
