@@ -63,7 +63,7 @@ paths:
                   description: Up to 5 short tags such as Arcade, Puzzle, Action.
                 html:
                   type: string
-                  description: Complete standalone single-file HTML5 document (inline CSS and JS, no external dependencies, under 512 KB).
+                  description: Complete standalone single-file HTML5 document (no size limit; soft warning only above 10 MB).
       responses:
         "200":
           description: Published successfully

@@ -1,4 +1,4 @@
-const MAX_HTML_BYTES = 512 * 1024; // 512 KB per game
+const WARN_HTML_BYTES = 10 * 1024 * 1024; // 10 MB soft reminder only, never block
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -99,12 +99,13 @@ export async function onRequestPost(context) {
   if (htmlBytes < 50) {
     return jsonResponse({ error: "HTML content is too short or empty." }, 400);
   }
-  if (htmlBytes > MAX_HTML_BYTES) {
-    return jsonResponse({ error: `HTML exceeds max size of ${MAX_HTML_BYTES / 1024} KB.` }, 413);
-  }
   if (!/<(html|!doctype|body|canvas|script)/i.test(html)) {
     return jsonResponse({ error: "HTML content does not look like a valid HTML document." }, 400);
   }
+  const sizeWarning =
+    htmlBytes > WARN_HTML_BYTES
+      ? `提醒：该游戏文件大小为 ${(htmlBytes / (1024 * 1024)).toFixed(2)} MB（超过 10 MB），已按原样发布，加载可能略慢。`
+      : null;
 
   const owner = encodeURIComponent(env.GITHUB_OWNER);
   const repo = encodeURIComponent(env.GITHUB_REPO);
@@ -213,6 +214,8 @@ export async function onRequestPost(context) {
       action: isUpdate ? "updated" : "created",
       slug,
       title,
+      sizeBytes: htmlBytes,
+      ...(sizeWarning ? { warning: sizeWarning } : {}),
       playUrl: `${origin}/games/${encodeURIComponent(slug)}/`,
       arcadeUrl: `${origin}/`,
       commitSha: newCommitSha.slice(0, 7),

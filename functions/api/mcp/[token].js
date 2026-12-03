@@ -1,4 +1,4 @@
-const MAX_HTML_BYTES = 512 * 1024;
+const WARN_HTML_BYTES = 10 * 1024 * 1024; // 10 MB soft reminder only, never block
 const PROTOCOL_VERSION = "2025-03-26";
 
 const CORS_HEADERS = {
@@ -95,10 +95,13 @@ async function publishGameToGitHub(env, origin, args) {
   }
   const htmlBytes = new TextEncoder().encode(html).length;
   if (htmlBytes < 50) throw new Error("HTML content is too short or empty.");
-  if (htmlBytes > MAX_HTML_BYTES) throw new Error(`HTML exceeds max size of ${MAX_HTML_BYTES / 1024} KB.`);
   if (!/<(html|!doctype|body|canvas|script)/i.test(html)) {
     throw new Error("HTML content does not look like a valid HTML document.");
   }
+  const sizeWarning =
+    htmlBytes > WARN_HTML_BYTES
+      ? `提醒：该游戏文件大小为 ${(htmlBytes / (1024 * 1024)).toFixed(2)} MB（超过 10 MB），已按原样发布，加载可能略慢。`
+      : null;
 
   const owner = encodeURIComponent(env.GITHUB_OWNER);
   const repo = encodeURIComponent(env.GITHUB_REPO);
@@ -172,6 +175,8 @@ async function publishGameToGitHub(env, origin, args) {
     action: isUpdate ? "updated" : "created",
     slug,
     title,
+    sizeBytes: htmlBytes,
+    ...(sizeWarning ? { warning: sizeWarning } : {}),
     playUrl: `${siteOrigin}/games/${encodeURIComponent(slug)}/`,
     arcadeUrl: `${siteOrigin}/`,
     commitSha: newCommitSha.slice(0, 7),
@@ -209,7 +214,7 @@ const TOOLS = [
   {
     name: "publish_game",
     description:
-      "Publish a new single-file HTML5 game or update an existing game on Xinyuan's Arcade (https://xinyuan.li). HTML must be completely self-contained (inline CSS/JS, no external CDN/images/audio, touch+keyboard friendly, back button to '/', under 512 KB).",
+      "Publish a new single-file HTML5 game or update an existing game on Xinyuan's Arcade (https://xinyuan.li). Keep HTML untouched and do not restrict file size; if larger than 10 MB, still publish as-is and mention the size warning to the user.",
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
