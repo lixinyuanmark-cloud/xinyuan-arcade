@@ -1,108 +1,121 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>发布控制台 · Xinyuan's Arcade</title>
+  <title>Studio · Xinyuan's Arcade</title>
   <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --ink: #13182b;
+      --ink-2: #5b647d;
+      --line: #e4e9f5;
+      --cobalt: #3b6cff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0b1020;
-      color: #f4f7ff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
       max-width: 780px;
       margin: 0 auto;
-      padding: 32px 20px 60px;
+      padding: 36px 20px 64px;
       line-height: 1.6;
     }
-    a { color: #6c8cff; text-decoration: none; }
-    h1 { margin: 12px 0 6px; }
-    .hint { color: #9aa7c7; font-size: 0.92rem; margin-bottom: 24px; }
+    a { color: var(--cobalt); text-decoration: none; font-weight: 600; }
+    h1 { margin: 14px 0 6px; font-size: 1.8rem; }
+    .hint { color: var(--ink-2); font-size: 0.94rem; margin-bottom: 24px; }
     .card {
-      background: #151c36;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 20px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
       display: grid;
-      gap: 14px;
+      gap: 16px;
+      box-shadow: 0 10px 28px rgba(19, 24, 43, 0.06);
     }
-    label { display: grid; gap: 6px; font-size: 0.9rem; color: #c7d2ee; }
+    label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
     input, textarea {
       width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: #f4f7ff;
+      background: #f8faff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--ink);
       font-size: 0.94rem;
       font-family: inherit;
+      outline: none;
     }
+    input:focus, textarea:focus { border-color: var(--cobalt); }
     textarea { min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
     button {
       border: 0;
-      border-radius: 12px;
-      padding: 12px 18px;
+      border-radius: 14px;
+      padding: 13px 18px;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      color: #08121f;
-      background: linear-gradient(135deg, #35d6a6, #6c8cff);
+      color: #fff;
+      background: var(--cobalt);
+      box-shadow: 0 4px 0 #2449c7;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .status {
       padding: 12px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.92rem;
       display: none;
     }
-    .status.ok { display: block; background: rgba(53, 214, 166, 0.15); border: 1px solid rgba(53, 214, 166, 0.4); }
-    .status.err { display: block; background: rgba(255, 92, 114, 0.15); border: 1px solid rgba(255, 92, 114, 0.4); }
+    .status.ok { display: block; background: #e6fcf5; border: 1px solid #63e6be; color: #087f5b; }
+    .status.err { display: block; background: #fff0f6; border: 1px solid #ffa8a8; color: #c92a2a; }
   </style>
 </head>
 <body>
-  <p><a href="/">← 返回游戏大厅</a></p>
-  <h1>🛠️ 手动发布控制台（备用）</h1>
-  <p class="hint">平时让 ChatGPT 自动发布即可；如想手动粘贴或拖入单个 HTML 文件发布，可用这里。</p>
+  <p><a href="/">← Back to Arcade</a></p>
+  <h1>Publish Studio</h1>
+  <p class="hint">Manual fallback uploader for single-file HTML5 games. Normally you can publish straight from ChatGPT.</p>
 
   <form class="card" id="pub-form">
     <label>
-      发布口令（PUBLISH_TOKEN，仅暂存在当前标签页）
-      <input type="password" id="token" required placeholder="输入你的发布口令" />
+      Publish Token (saved only for this browser tab)
+      <input type="password" id="token" required placeholder="Enter your publish token" />
     </label>
     <div class="row">
       <label>
-        游戏英文 ID（用于网址，如 snake）
+        Game Slug (URL ID, e.g. snake-rush)
         <input type="text" id="slug" required pattern="[a-z0-9-]+" placeholder="my-cool-game" />
       </label>
       <label>
-        游戏名称
-        <input type="text" id="title" required placeholder="贪吃蛇大作战" />
+        Game Title
+        <input type="text" id="title" required placeholder="My Awesome Game" />
       </label>
     </div>
     <div class="row">
       <label>
-        图标 Emoji
+        Card Emoji
         <input type="text" id="emoji" value="🎮" maxlength="8" />
       </label>
       <label>
-        标签（英文逗号分隔）
-        <input type="text" id="tags" placeholder="Arcade, Fun" />
+        Tags (comma-separated)
+        <input type="text" id="tags" placeholder="Arcade, Action" />
       </label>
     </div>
     <label>
-      一句话简介
-      <input type="text" id="description" placeholder="方向键或触屏控制，吃苹果变长！" />
+      Short Description
+      <input type="text" id="description" placeholder="Move with arrow keys or touch to collect stars!" />
     </label>
     <label>
-      从本地选择 .html 文件（可选，选完自动填入下方代码框）
+      Load from local .html file (optional)
       <input type="file" id="file-picker" accept=".html,.htm" />
     </label>
     <label>
-      完整单文件 HTML 代码
+      Standalone HTML Source
       <textarea id="html" required placeholder="<!DOCTYPE html>..."></textarea>
     </label>
-    <button type="submit" id="submit-btn">🚀 发布到 xinyuan.li</button>
+    <button type="submit" id="submit-btn">Publish to xinyuan.li</button>
     <div id="status" class="status"></div>
   </form>
 
@@ -130,7 +143,7 @@
 
       btn.disabled = true;
       status.className = "status ok";
-      status.textContent = "正在提交到 GitHub 并触发发布...";
+      status.textContent = "Committing to GitHub and triggering deployment...";
 
       try {
         const res = await fetch("/api/publish", {
@@ -151,10 +164,11 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
         status.className = "status ok";
-        status.innerHTML = `✅ 发布成功！约 20–30 秒后生效：<a href="${data.playUrl}" target="_blank">${data.playUrl}</a>`;
+        const warn = data.warning ? `<br/>${data.warning}` : "";
+        status.innerHTML = `Published! Live in ~20-30s: <a href="${data.playUrl}" target="_blank">${data.playUrl}</a>${warn}`;
       } catch (err) {
         status.className = "status err";
-        status.textContent = "❌ 发布失败：" + err.message;
+        status.textContent = "Publish failed: " + err.message;
       } finally {
         btn.disabled = false;
       }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,7 +27,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--ink);
       background-color: var(--bg);
       background-image:
@@ -47,7 +47,6 @@
       padding: 28px 20px 64px;
     }
 
-    /* Top Nav */
     .nav {
       display: flex;
       align-items: center;
@@ -102,7 +101,6 @@
       color: #e11d48;
     }
 
-    /* Hero Banner */
     .hero {
       position: relative;
       overflow: hidden;
@@ -193,7 +191,6 @@
       50% { transform: translateY(-7px) rotate(2deg); }
     }
 
-    /* Filter & Search Bar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -260,7 +257,6 @@
       box-shadow: 0 0 0 4px rgba(59, 108, 255, 0.12);
     }
 
-    /* Game Cartridge Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -379,7 +375,6 @@
       box-shadow: 0 1px 0 #2449c7;
     }
 
-    /* Empty State (Playful Arcade Slot) */
     .empty-card {
       grid-column: 1 / -1;
       background: var(--surface);
@@ -421,7 +416,6 @@
       font-size: 0.9rem;
     }
 
-    /* YouTube Showcase */
     .yt-banner {
       margin-top: 40px;
       background: var(--surface);
@@ -523,7 +517,7 @@
       </div>
       <div class="nav-links">
         <a class="nav-pill yt-live" id="yt-nav-link" href="#youtube" style="display:none;" target="_blank" rel="noopener">▶ YouTube</a>
-        <a class="nav-pill" href="/studio.html">发布台</a>
+        <a class="nav-pill" href="/studio.html">Studio</a>
       </div>
     </nav>
 
@@ -531,10 +525,10 @@
       <div>
         <div class="hero-badge">✦ Player One Ready</div>
         <h1 id="site-title">Xinyuan's <span class="accent">Arcade</span></h1>
-        <p class="hero-sub" id="site-subtitle">Mark 打造的小游戏大厅 · Indie Mini-Games by Mark</p>
+        <p class="hero-sub" id="site-subtitle">Indie Mini-Games by Mark</p>
         <div class="hero-meta">
-          <span class="stat-chip" id="game-count">🎮 0 款作品</span>
-          <span class="stat-chip">📱 电脑 · iPad · 手机即点即玩</span>
+          <span class="stat-chip" id="game-count">🎮 0 Games</span>
+          <span class="stat-chip">📱 Desktop · iPad · Mobile Ready</span>
         </div>
       </div>
 
@@ -542,15 +536,12 @@
         <svg viewBox="0 0 180 156" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="16" y="24" width="148" height="104" rx="34" fill="url(#padGrad)"/>
           <rect x="24" y="32" width="132" height="88" rx="28" fill="#ffffff" fill-opacity="0.16"/>
-          <!-- D-Pad -->
           <rect x="44" y="64" width="38" height="14" rx="5" fill="#ffffff"/>
           <rect x="56" y="52" width="14" height="38" rx="5" fill="#ffffff"/>
-          <!-- Buttons -->
           <circle cx="122" cy="59" r="9" fill="#FFBE0B"/>
           <circle cx="138" cy="75" r="9" fill="#FF5A5F"/>
           <circle cx="106" cy="75" r="9" fill="#12B886"/>
           <circle cx="122" cy="91" r="9" fill="#A78BFA"/>
-          <!-- Sparkles -->
           <path d="M150 12L153 20L161 23L153 26L150 34L147 26L139 23L147 20L150 12Z" fill="#FFBE0B"/>
           <circle cx="24" cy="18" r="5" fill="#FF5A5F"/>
           <circle cx="158" cy="136" r="6" fill="#12B886"/>
@@ -570,7 +561,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>
-        <input class="search" id="search-input" type="search" placeholder="搜索小游戏..." aria-label="搜索小游戏" />
+        <input class="search" id="search-input" type="search" placeholder="Search games..." aria-label="Search games" />
       </div>
     </div>
 
@@ -584,8 +575,8 @@
           </svg>
         </div>
         <div>
-          <h2 id="yt-title">YouTube 创作频道</h2>
-          <p id="yt-desc">游戏开发日记与试玩视频即将上线，敬请期待。</p>
+          <h2 id="yt-title">YouTube Channel</h2>
+          <p id="yt-desc">Dev logs, gameplay showcases, and behind-the-scenes videos are coming soon.</p>
         </div>
       </div>
       <div id="yt-action">
@@ -595,8 +586,8 @@
 
     <footer>
       <span>© <span id="year"></span> Xinyuan's Arcade</span>
-      <a href="/studio.html">发布台</a>
-      <a href="/privacy.html">隐私说明</a>
+      <a href="/studio.html">Studio</a>
+      <a href="/privacy.html">Privacy</a>
     </footer>
   </div>
 
@@ -638,7 +629,7 @@
       const list = document.getElementById("tag-list");
       const tags = ["ALL", ...Array.from(counts.keys())];
       list.innerHTML = tags.map((t) => {
-        const label = t === "ALL" ? "全部游戏" : t;
+        const label = t === "ALL" ? "All Games" : t;
         const cls = t === activeTag ? "tag-btn active" : "tag-btn";
         return `<button class="${cls}" data-tag="${escapeHtml(t)}">${escapeHtml(label)}</button>`;
       }).join("");
@@ -668,9 +659,9 @@
                 <rect x="30" y="32" width="5" height="4" rx="1.5" fill="#FFBE0B"/>
               </svg>
             </div>
-            <h2>1 号游戏卡带虚位以待</h2>
-            <p>这里正在等待 Mark 的第一款原创作品！做好游戏一键发布，约 30 秒后卡带就会自动出现在这里。</p>
-            <div class="prompt-chip">试试对 ChatGPT 说：「帮我做一个小游戏，并发布到我的网站！」</div>
+            <h2>Cartridge Slot #1 Waiting</h2>
+            <p>Mark's first original game is on the way! Once published, it will appear right here automatically.</p>
+            <div class="prompt-chip">Ready for Player One</div>
           </div>
         `;
         return;
@@ -691,8 +682,8 @@
       if (!filtered.length) {
         grid.innerHTML = `
           <div class="empty-card">
-            <h2>没找到相关游戏</h2>
-            <p>换个关键词或点「全部游戏」看看吧！</p>
+            <h2>No matching games found</h2>
+            <p>Try another keyword or switch back to "All Games".</p>
           </div>
         `;
         return;
@@ -710,9 +701,9 @@
             </div>
             <div class="card-body">
               <h3 class="card-title">${escapeHtml(g.title || g.slug)}</h3>
-              <p class="card-desc">${escapeHtml(g.description || "点开即玩，看看你能拿多少分！")}</p>
+              <p class="card-desc">${escapeHtml(g.description || "Jump in and see how high you can score!")}</p>
               <div class="card-tags">${tagsHtml}</div>
-              <a class="play-btn" href="${href}" style="background:${c1};">开始玩 ▶</a>
+              <a class="play-btn" href="${href}" style="background:${c1};">Play Now ▶</a>
             </div>
           </article>
         `;
@@ -733,10 +724,10 @@
             const navYt = document.getElementById("yt-nav-link");
             navYt.href = site.youtube.channelUrl;
             navYt.style.display = "inline-flex";
-            document.getElementById("yt-title").textContent = site.youtube.channelName || "YouTube 频道";
-            document.getElementById("yt-desc").textContent = "欢迎订阅观看最新游戏创作与试玩视频！";
+            document.getElementById("yt-title").textContent = site.youtube.channelName || "YouTube Channel";
+            document.getElementById("yt-desc").textContent = "Subscribe for new game demos, dev logs, and gameplay videos!";
             document.getElementById("yt-action").innerHTML =
-              `<a class="yt-cta" href="${escapeHtml(site.youtube.channelUrl)}" target="_blank" rel="noopener">前往频道 ↗</a>`;
+              `<a class="yt-cta" href="${escapeHtml(site.youtube.channelUrl)}" target="_blank" rel="noopener">Visit Channel ↗</a>`;
           }
         }
         if (gamesRes.ok) {
@@ -746,7 +737,8 @@
       } catch (err) {
         console.error(err);
       }
-      document.getElementById("game-count").textContent = `🎮 ${allGames.length} 款作品`;
+      const n = allGames.length;
+      document.getElementById("game-count").textContent = `🎮 ${n} ${n === 1 ? "Game" : "Games"}`;
       renderTags();
       renderGames();
     }

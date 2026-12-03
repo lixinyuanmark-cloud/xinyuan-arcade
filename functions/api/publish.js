@@ -104,7 +104,7 @@ export async function onRequestPost(context) {
   }
   const sizeWarning =
     htmlBytes > WARN_HTML_BYTES
-      ? `提醒：该游戏文件大小为 ${(htmlBytes / (1024 * 1024)).toFixed(2)} MB（超过 10 MB），已按原样发布，加载可能略慢。`
+      ? `Note: this game file is ${(htmlBytes / (1024 * 1024)).toFixed(2)} MB (over 10 MB). It was published as-is, though loading may take a moment.`
       : null;
 
   const owner = encodeURIComponent(env.GITHUB_OWNER);
