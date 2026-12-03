@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stats · Xinyuan's Arcade</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --ink: #13182b;
+      --ink-2: #5b647d;
+      --line: #e4e9f5;
+      --coral: #ff5a5f;
+      --cobalt: #3b6cff;
+      --mint: #12b886;
+      --sun: #ffbe0b;
+      --violet: #7c5cff;
+      --shadow-sm: 0 2px 8px rgba(19, 24, 43, 0.05);
+      --shadow-md: 0 12px 32px rgba(19, 24, 43, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(59, 108, 255, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(255, 90, 95, 0.10), transparent 34%),
+        radial-gradient(circle at 82% 84%, rgba(18, 184, 134, 0.09), transparent 38%),
+        radial-gradient(#d7dfee 1.1px, transparent 1.1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .nav-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(18, 184, 134, 0.18);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-pill:hover {
+      transform: translateY(-1px);
+      color: var(--ink);
+      border-color: #cbd5eb;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 32px 34px 30px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--coral), var(--sun), var(--mint), var(--cobalt), var(--violet));
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #eef3ff;
+      color: var(--cobalt);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.6rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(120deg, var(--cobalt), var(--violet) 55%, var(--coral));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      color: var(--ink-2);
+      font-size: 0.98rem;
+    }
+    .hero-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .range-group {
+      display: inline-flex;
+      background: #f1f4fb;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .range-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .range-btn:hover {
+      color: var(--ink);
+    }
+    .range-btn.active {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(19, 24, 43, 0.16);
+    }
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+    .refresh-btn:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+    }
+    .refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: var(--kpi-color, var(--cobalt));
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      font-size: clamp(1.75rem, 3vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .panel-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-meta {
+      font-size: 0.82rem;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      box-shadow: 0 12px 26px rgba(19, 24, 43, 0.25);
+      opacity: 0;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .game-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f8faff;
+      border: 1px solid var(--line);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .game-row:hover {
+      border-color: #cbd8ff;
+      transform: translateY(-1px);
+    }
+    .game-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .game-info {
+      min-width: 0;
+    }
+    .game-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .game-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .today-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e6fcf5;
+      color: #099268;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e7edf9;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cobalt), var(--violet));
+      transition: width 0.35s ease;
+    }
+    .game-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .play-count {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .play-count strong {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .play-count span {
+      font-size: 0.74rem;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .mini-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--cobalt);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 3px 0 #2449c7;
+      transition: filter 0.15s ease;
+    }
+    .mini-play-btn:hover {
+      filter: brightness(1.07);
+    }
+
+    .country-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .country-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .country-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .country-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .country-count {
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-2);
+      font-size: 0.84rem;
+    }
+    .country-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--mint), #38d9a9);
+    }
+
+    .empty-note {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--ink-2);
+      font-size: 0.92rem;
+      background: #f8faff;
+      border: 1.5px dashed #d4ddf2;
+      border-radius: 16px;
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #848fa8;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    footer a {
+      color: #6b7692;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover { color: var(--cobalt); }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      .hero {
+        padding: 24px 20px;
+      }
+      .panel {
+        padding: 18px 18px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .game-row {
+        grid-template-columns: auto 1fr;
+      }
+      .game-right {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="nav-left" href="/">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>xinyuan.li</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-pill" href="/">← Back to Arcade</a>
+        <a class="nav-pill" href="/studio.html">Studio</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="hero-badge">📊 Live Analytics</div>
+        <h1>Arcade <span class="accent">Stats</span></h1>
+        <p class="hero-sub">Real-time visit counts &amp; game play leaderboard · Privacy-friendly, zero cookies</p>
+      </div>
+      <div class="hero-controls">
+        <div class="range-group" role="tablist" aria-label="Time range">
+          <button class="range-btn" data-days="7" role="tab" aria-selected="false">7D</button>
+          <button class="range-btn active" data-days="14" role="tab" aria-selected="true">14D</button>
+          <button class="range-btn" data-days="30" role="tab" aria-selected="false">30D</button>
+        </div>
+        <button class="refresh-btn" id="refresh-btn" type="button">↻ Refresh</button>
+      </div>
+    </header>
+
+    <div class="error-banner" id="error-banner" role="alert"></div>
+
+    <section class="kpi-grid" aria-label="Key metrics">
+      <article class="kpi-card" style="--kpi-color: var(--cobalt);">
+        <div class="kpi-label"><span>Total Visits</span><span>👀</span></div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-sub" id="kpi-total-sub">Loading...</div>
+      </article>
+      <article class="kpi-card" style="--kpi-color: var(--coral);">
+        <div class="kpi-label"><span>Today's Visits</span><span>🔥</span></div>
+        <div class="kpi-value" id="kpi-today">—</div>
+        <div class="kpi-sub" id="kpi-today-sub">UTC+8 · Loading...</div>
+      </article>
+      <article class="kpi-card" style="--kpi-color: var(--mint);">
+        <div class="kpi-label"><span>Unique Visitors</span><span>🧑‍🚀</span></div>
+        <div class="kpi-value" id="kpi-visitors">—</div>
+        <div class="kpi-sub" id="kpi-visitors-sub">Daily anonymized count</div>
+      </article>
+      <article class="kpi-card" style="--kpi-color: var(--violet);">
+        <div class="kpi-label"><span>Game Plays</span><span>🕹️</span></div>
+        <div class="kpi-value" id="kpi-plays">—</div>
+        <div class="kpi-sub" id="kpi-plays-sub">Across all games</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">📈 Daily Traffic</h2>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--cobalt);"></span>Visits</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--mint); border-radius: 50%;"></span>Unique Visitors</span>
+          <span class="panel-meta" id="updated-at"></span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chart-wrap">
+        <svg class="chart-svg" id="traffic-chart" viewBox="0 0 960 270" role="img" aria-label="Daily visits chart"></svg>
+        <div class="chart-tooltip" id="chart-tooltip"></div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🏆 Game Leaderboard</h2>
+          <span class="panel-meta" id="games-meta">All-time plays</span>
+        </div>
+        <div class="game-list" id="game-list">
+          <div class="empty-note">Loading game stats...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🌍 Visitors by Region</h2>
+          <span class="panel-meta">Top countries</span>
+        </div>
+        <div class="country-list" id="country-list">
+          <div class="empty-note">Loading regions...</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© <span id="year"></span> Xinyuan's Arcade</span>
+      <a href="/">Arcade</a>
+      <a href="/studio.html">Studio</a>
+      <a href="/privacy.html">Privacy</a>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const numFmt = new Intl.NumberFormat("en-US");
+    let regionNames = null;
+    try {
+      regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+    } catch (_) {
+      regionNames = null;
+    }
+
+    let currentDays = 14;
+    let catalogGames = [];
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function fmtNum(n) {
+      return numFmt.format(Number(n) || 0);
+    }
+
+    function countryFlag(code) {
+      if (!code || !/^[A-Z]{2}$/.test(code) || code === "ZZ") return "🌐";
+      return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+    }
+
+    function countryLabel(code) {
+      if (!code || code === "ZZ") return "Unknown";
+      if (regionNames) {
+        try {
+          return regionNames.of(code) || code;
+        } catch (_) {
+          return code;
+        }
+      }
+      return code;
+    }
+
+    function formatUpdatedTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const shanghai = new Date(d.getTime() + 8 * 3600 * 1000);
+      const hh = String(shanghai.getUTCHours()).padStart(2, "0");
+      const mm = String(shanghai.getUTCMinutes()).padStart(2, "0");
+      const ss = String(shanghai.getUTCSeconds()).padStart(2, "0");
+      return `Updated ${hh}:${mm}:${ss} UTC+8`;
+    }
+
+    function renderSummary(summary, catalogCount) {
+      document.getElementById("kpi-total").textContent = fmtNum(summary.totalViews);
+      document.getElementById("kpi-total-sub").textContent =
+        `${fmtNum(summary.homeViews)} lobby · ${fmtNum(summary.gamePlays)} game plays`;
+
+      document.getElementById("kpi-today").textContent = fmtNum(summary.todayViews);
+      document.getElementById("kpi-today-sub").textContent =
+        `UTC+8 · ${fmtNum(summary.todayGamePlays)} game plays today`;
+
+      document.getElementById("kpi-visitors").textContent = fmtNum(summary.todayVisitors);
+      document.getElementById("kpi-visitors-sub").textContent =
+        `Today · ${fmtNum(summary.totalVisitors)} daily uniques total`;
+
+      document.getElementById("kpi-plays").textContent = fmtNum(summary.gamePlays);
+      const totalGames = Math.max(catalogCount, 0);
+      document.getElementById("kpi-plays-sub").textContent =
+        totalGames > 0 ? `Across ${totalGames} published ${totalGames === 1 ? "game" : "games"}` : "Ready for game plays";
+    }
+
+    function renderChart(daily) {
+      const svg = document.getElementById("traffic-chart");
+      const tooltip = document.getElementById("chart-tooltip");
+      const wrap = document.getElementById("chart-wrap");
+
+      const W = 960;
+      const H = 270;
+      const pad = { top: 20, right: 20, bottom: 40, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxVal = Math.max(4, ...daily.map((d) => Math.max(d.views, d.visitors)));
+      const tickStep = Math.ceil(maxVal / 4);
+      const yMax = tickStep * 4;
+
+      const n = daily.length;
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.min(34, Math.max(8, slotW * 0.58));
+
+      const yScale = (val) => pad.top + plotH - (val / yMax) * plotH;
+      const xCenter = (idx) => pad.left + slotW * idx + slotW / 2;
+
+      const parts = [
+        `<defs>
+          <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3B6CFF"/>
+            <stop offset="100%" stop-color="#7C5CFF"/>
+          </linearGradient>
+        </defs>`
+      ];
+
+      for (let i = 0; i <= 4; i += 1) {
+        const val = tickStep * i;
+        const y = yScale(val);
+        parts.push(
+          `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e7edf9" stroke-width="1" ${i > 0 ? 'stroke-dasharray="4 4"' : ""}/>`,
+          `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="600" fill="#848fa8">${val}</text>`
+        );
+      }
+
+      const labelStride = n <= 14 ? 1 : Math.ceil(n / 10);
+      const visitorPoints = [];
+
+      daily.forEach((d, idx) => {
+        const cx = xCenter(idx);
+        const yBar = yScale(d.views);
+        const hBar = Math.max(d.views > 0 ? 4 : 0, pad.top + plotH - yBar);
+        const xBar = cx - barW / 2;
+
+        if (hBar > 0) {
+          parts.push(
+            `<rect x="${xBar.toFixed(1)}" y="${yBar.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBar.toFixed(1)}" rx="6" fill="url(#barGrad)" opacity="0.9"/>`
+          );
+        } else {
+          parts.push(
+            `<rect x="${xBar.toFixed(1)}" y="${(pad.top + plotH - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="2" rx="1" fill="#dce3f4"/>`
+          );
+        }
+
+        const yVis = yScale(d.visitors);
+        visitorPoints.push(`${cx.toFixed(1)},${yVis.toFixed(1)}`);
+
+        if (idx % labelStride === 0 || idx === n - 1) {
+          parts.push(
+            `<text x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#6b7692">${escapeHtml(d.day.slice(5))}</text>`
+          );
+        }
+      });
+
+      if (visitorPoints.length > 1) {
+        parts.push(
+          `<polyline fill="none" stroke="#12b886" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${visitorPoints.join(" ")}"/>`
+        );
+      }
+
+      daily.forEach((d, idx) => {
+        const cx = xCenter(idx);
+        const yVis = yScale(d.visitors);
+        if (d.visitors > 0) {
+          parts.push(
+            `<circle cx="${cx.toFixed(1)}" cy="${yVis.toFixed(1)}" r="4.2" fill="#ffffff" stroke="#12b886" stroke-width="2.5"/>`
+          );
+        }
+        parts.push(
+          `<rect class="hit-slot" data-idx="${idx}" x="${(pad.left + slotW * idx).toFixed(1)}" y="${pad.top}" width="${slotW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer;"/>`
+        );
+      });
+
+      svg.innerHTML = parts.join("");
+
+      svg.querySelectorAll(".hit-slot").forEach((slot) => {
+        slot.addEventListener("mouseenter", () => {
+          const idx = Number(slot.dataset.idx);
+          const item = daily[idx];
+          if (!item) return;
+          const rect = svg.getBoundingClientRect();
+          const wrapRect = wrap.getBoundingClientRect();
+          const px = (xCenter(idx) / W) * rect.width + (rect.left - wrapRect.left);
+          const py = (yScale(Math.max(item.views, item.visitors)) / H) * rect.height + (rect.top - wrapRect.top) - 10;
+
+          tooltip.innerHTML =
+            `<strong>${escapeHtml(item.day)}</strong><br>` +
+            `Visits: <strong>${fmtNum(item.views)}</strong> (${fmtNum(item.gamePlays)} game plays)<br>` +
+            `Unique Visitors: <strong>${fmtNum(item.visitors)}</strong>`;
+          tooltip.style.left = `${Math.max(90, Math.min(wrapRect.width - 90, px))}px`;
+          tooltip.style.top = `${Math.max(46, py)}px`;
+          tooltip.classList.add("visible");
+        });
+        slot.addEventListener("mouseleave", () => {
+          tooltip.classList.remove("visible");
+        });
+      });
+    }
+
+    function renderGames(statGames, catalog) {
+      const container = document.getElementById("game-list");
+      const map = new Map();
+
+      for (const g of catalog) {
+        map.set(g.slug, {
+          slug: g.slug,
+          title: g.title || g.slug,
+          emoji: g.emoji || "🎮",
+          plays: 0,
+          todayPlays: 0,
+          exists: true,
+        });
+      }
+
+      for (const s of statGames) {
+        const existing = map.get(s.slug);
+        if (existing) {
+          existing.plays = s.plays;
+          existing.todayPlays = s.todayPlays;
+        } else {
+          map.set(s.slug, {
+            slug: s.slug,
+            title: s.slug,
+            emoji: "🎮",
+            plays: s.plays,
+            todayPlays: s.todayPlays,
+            exists: false,
+          });
+        }
+      }
+
+      const merged = Array.from(map.values()).sort((a, b) => b.plays - a.plays || a.title.localeCompare(b.title));
+      document.getElementById("games-meta").textContent =
+        `${merged.length} ${merged.length === 1 ? "game" : "games"} tracked`;
+
+      if (!merged.length) {
+        container.innerHTML = `<div class="empty-note">No games tracked yet. Visits to any game page will appear here automatically.</div>`;
+        return;
+      }
+
+      const maxPlays = Math.max(1, ...merged.map((g) => g.plays));
+      container.innerHTML = merged.map((g) => {
+        const pct = g.plays > 0 ? Math.max(6, Math.round((g.plays / maxPlays) * 100)) : 0;
+        const href = `/games/${encodeURIComponent(g.slug)}/`;
+        return `
+          <div class="game-row">
+            <div class="game-icon" aria-hidden="true">${escapeHtml(g.emoji)}</div>
+            <div class="game-info">
+              <div class="game-top">
+                <span class="game-name">${escapeHtml(g.title)}</span>
+                ${g.todayPlays > 0 ? `<span class="today-pill">+${fmtNum(g.todayPlays)} today</span>` : ""}
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+            <div class="game-right">
+              <div class="play-count">
+                <strong>${fmtNum(g.plays)}</strong>
+                <span>${g.plays === 1 ? "play" : "plays"}</span>
+              </div>
+              ${g.exists ? `<a class="mini-play-btn" href="${href}">Play ▶</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCountries(countries) {
+      const container = document.getElementById("country-list");
+      if (!countries || !countries.length) {
+        container.innerHTML = `<div class="empty-note">Region breakdown will appear after the first visits.</div>`;
+        return;
+      }
+
+      const total = countries.reduce((acc, c) => acc + c.views, 0) || 1;
+      const maxViews = Math.max(1, ...countries.map((c) => c.views));
+
+      container.innerHTML = countries.map((c) => {
+        const pctWidth = Math.max(6, Math.round((c.views / maxViews) * 100));
+        const share = Math.round((c.views / total) * 100);
+        return `
+          <div class="country-row">
+            <div class="country-head">
+              <span class="country-name"><span>${countryFlag(c.country)}</span><span>${escapeHtml(countryLabel(c.country))}</span></span>
+              <span class="country-count">${fmtNum(c.views)} (${share}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="country-bar-fill" style="width:${pctWidth}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadStats() {
+      const errEl = document.getElementById("error-banner");
+      const refreshBtn = document.getElementById("refresh-btn");
+      errEl.style.display = "none";
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "↻ Loading...";
+
+      try {
+        const [statsRes, gamesRes] = await Promise.all([
+          fetch(`/api/stats?days=${currentDays}`, { cache: "no-store" }),
+          catalogGames.length ? Promise.resolve(null) : fetch("/games.json", { cache: "no-store" })
+        ]);
+
+        if (gamesRes && gamesRes.ok) {
+          const data = await gamesRes.json();
+          catalogGames = Array.isArray(data) ? data : [];
+        }
+
+        const payload = await statsRes.json();
+        if (!statsRes.ok || !payload.ok) {
+          throw new Error(payload.error || `HTTP ${statsRes.status}`);
+        }
+
+        renderSummary(payload.summary, catalogGames.length);
+        renderChart(payload.daily || []);
+        renderGames(payload.games || [], catalogGames);
+        renderCountries(payload.countries || []);
+        document.getElementById("updated-at").textContent = formatUpdatedTime(payload.updatedAt);
+      } catch (err) {
+        errEl.textContent = `Could not load analytics right now: ${err.message}`;
+        errEl.style.display = "block";
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "↻ Refresh";
+      }
+    }
+
+    document.querySelectorAll(".range-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentDays = Number(btn.dataset.days) || 14;
+        document.querySelectorAll(".range-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        loadStats();
+      });
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", loadStats);
+
+    loadStats();
+  </script>
+</body>
+</html>
