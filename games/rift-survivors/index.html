@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121713">
-  <meta name="description" content="裂隙战场是一款融入三路战场、英雄出装和神符的自动攻击生存肉鸽。">
-  <title>裂隙战场 · RIFT SURVIVORS</title>
+  <meta name="description" content="An auto-attack survival roguelite with three-lane battles, hero builds, and river runes.">
+  <title>Rift Survivors</title>
   <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAlUlEQVR4nO2U0Q2AIAxEWcg4AqM5nsu4gy4gtsf1KCY0uR9j817gtJQ1M81W93tE/itwnUd3aAEGTguwcEogAh5yBUhSBVJPQNYBFNx6Bgu8LXvgIQKtZQ+cFvha9r4jE7AKJhXwwiUCCNzqECyAwq0viBaw4Nb/gxLwwK10C0TAwzrAiIUKpJ5A6hVIO6DOvAJrMuYBrs+27eBviO0AAAAASUVORK5CYII=" type="image/png">
   <style>
 :root {
@@ -19,8 +19,8 @@
   --quiet: #888f79;
   --gold: #ebc27e;
   --green: #8cbb9c;
-  --display: "Songti SC","Noto Serif CJK SC","SimSun",serif;
-  --ui: "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --display: Georgia,"Times New Roman",serif;
+  --ui: system-ui,sans-serif;
   --mono: "SFMono-Regular",Consolas,monospace;
 }
 * { box-sizing: border-box; }
@@ -54,7 +54,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .arena { overflow:hidden; }
 .arena-strip { min-height:42px; padding:0 13px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; background:#242b20; border-bottom:1px solid #3e4937; font-size:.86rem; color:#d4d6b8; }
 .arena-strip strong { display:flex; align-items:center; gap:7px; font-weight:680; }
-.radar { width:13px; height:13px; border:1px solid #b7c09b; background:linear-gradient(90deg,transparent 43%,#b7c09b 43% 54%,transparent 54%),linear-gradient(0deg,transparent 40%,#b7c09b 40% 51%,transparent 51%); }
+.radar { flex:none; width:13px; height:13px; border:1px solid #b7c09b; background:linear-gradient(90deg,transparent 43%,#b7c09b 43% 54%,transparent 54%),linear-gradient(0deg,transparent 40%,#b7c09b 40% 51%,transparent 51%); }
 .timer { display:flex; gap:6px; align-items:baseline; font:650 .83rem var(--mono); color:#acb099; }
 #time { color:#f2d496; font-size:1.06rem; letter-spacing:.045em; }
 .kill-count { text-align:right; color:#d4d0b5; }
@@ -64,7 +64,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .chapter { min-width:0; display:flex; align-items:center; gap:7px; text-align:left; padding:5px 8px; border:1px solid #505743; border-radius:4px; background:#232e23; }
 .chapter > i { flex:none; width:7px; height:7px; background:var(--chapter); transform:rotate(45deg); }
 .chapter > span { min-width:0; }
-.chapter strong { display:block; font-size:.86rem; white-space:nowrap; }
+.chapter strong { display:block; font-size:.86rem; line-height:1.2; }
 .chapter small { display:block; font:.7rem/1.3 var(--mono); color:#bec1a7; }
 .chapter[aria-pressed="true"] { background:#313b2b; border-color:var(--chapter); }
 .chapter:hover { background:#3b4432; }
@@ -121,7 +121,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .faction-option > strong { font:850 1.19rem/1.15 var(--display); letter-spacing:.025em; }
 .faction-style { color:var(--faction); font-size:.77rem; margin-top:-5px; }
 .faction-kit { display:grid; gap:3px; width:100%; padding:5px 3px; border-block:1px solid #f2ecd02e; color:#f2e6c9; background:#10191246; font-size:.78rem; }
-.faction-kit > span { display:flex; justify-content:center; align-items:baseline; gap:5px; }
+.faction-kit > span { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:2px 5px; line-height:1.25; }
 .faction-kit small { color:var(--faction); font-size:.66rem; flex:none; }
 .faction-sigil { width:58px; height:62px; display:grid; place-items:center; position:relative; isolation:isolate; }
 .faction-sigil::before { content:""; position:absolute; width:44px; height:44px; border:1px solid color-mix(in srgb,var(--faction) 72%,transparent); transform:rotate(45deg); border-radius:5px; box-shadow:inset 0 0 15px #101a16a0; }
@@ -145,7 +145,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .hero-card[aria-pressed="true"]::after { background:linear-gradient(0deg,#201912 0%,#171810dc 22%,transparent 66%); }
 .hero-card-text { padding:0 9px 9px; width:100%; display:flex; flex-direction:column; }
 .hero-card-text strong { font:850 1.24rem/1.25 var(--display); letter-spacing:.025em; overflow-wrap:anywhere; }
-.hero-card-text small { margin-top:2px; color:var(--accent); font-size:.75rem; }
+.hero-card-text small { margin-top:2px; line-height:1.25; color:var(--accent); font-size:.75rem; }
 .primary { border:1px solid #efd49b; background:linear-gradient(#f1d293,#dbae68); border-radius:5px; color:#2a2011; min-height:44px; padding:4px 19px; font-weight:820; font-size:.93rem; box-shadow:0 3px #5f4727; }
 .primary:hover { background:linear-gradient(#ffe6b0,#ebc178); }
 .primary:active { transform:translateY(2px); box-shadow:0 1px #5f4727; }
@@ -210,7 +210,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .squad-roster { display:grid; grid-template-columns:repeat(var(--squad-size,5),minmax(0,1fr)); gap:5px; }
 .squad-member { --unit-color:#a1dcaf; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:4px; padding:4px 6px; background:#161f19; border:1px solid #46594a; border-radius:4px; color:#d5e4cf; font-size:.78rem; }
 .squad-member.archer { --unit-color:#9edbe4; }
-.squad-member span { white-space:nowrap; }
+.squad-member span { line-height:1.15; }
 .squad-member small { color:var(--unit-color); font:.67rem var(--mono); white-space:nowrap; }
 .squad-member i { grid-column:1/-1; height:3px; border-radius:2px; background:linear-gradient(90deg,var(--unit-color) 0 var(--hp,100%),#3f4a3d var(--hp,100%) 100%); }
 .squad-member[data-state="down"] { border-color:#665246; color:#b5aa9a; }
@@ -330,6 +330,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   .run-difficulty { font-size:.72rem; }
   .chapter { gap:4px; padding:4px 5px; }
   .chapter strong { font-size:.76rem; }
+  .hero-stats div { flex-direction:column; }
   .chapter small { font-size:.64rem; }
   .timer { font-size:.74rem; }
   #time { font-size:.96rem; }
@@ -369,6 +370,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   .run-bars { padding:5px 7px; column-gap:8px; }
   .squad-strip { gap:5px; padding:5px 7px; }
   .squad-title { font-size:.72rem; }
+  .squad-member { align-content:start; }
   .squad-title span { font-size:.65rem; }
   .squad-roster { gap:3px; }
   .squad-member { grid-template-columns:minmax(0,1fr); gap:2px; padding:3px 4px; font-size:.7rem; }
@@ -413,145 +415,153 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   *,*::before,*::after { transition-duration:.01ms !important; }
 }
 
+@media (max-width:400px) {
+  .field-controls { flex-wrap:wrap; justify-content:flex-end; gap:4px 6px; }
+  .squad-strip { grid-template-columns:1fr auto; }
+  .squad-roster { grid-column:1 / -1; grid-row:2; }
+  .squad-title { grid-column:1; grid-row:1; display:flex; align-items:center; gap:6px; }
+  .rally-control { grid-column:2; grid-row:1; flex-direction:row; gap:6px; }
+}
+
   </style>
 </head>
 <body>
   <header class="site-head" id="site-head">
     <div class="header-inner">
-      <div class="wordmark"><i class="crest" aria-hidden="true"></i><div><strong>裂隙战场</strong><small lang="en">RIFT SURVIVORS</small></div></div>
+      <div class="wordmark"><i class="crest" aria-hidden="true"></i><div><strong>Rift Survivors</strong></div></div>
       <div class="header-actions">
-        <button id="sound" class="subtle" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="sound-text">声音关闭</span></button>
-        <button id="learn" class="subtle" type="button">新手教程</button>
-        <button id="help" class="subtle" type="button"><span class="help-icon" aria-hidden="true">?</span>玩法指南</button>
+        <button id="sound" class="subtle" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="sound-text">Sound off</span></button>
+        <button id="learn" class="subtle" type="button">Tutorial</button>
+        <button id="help" class="subtle" type="button"><span class="help-icon" aria-hidden="true">?</span>How to Play</button>
       </div>
     </div>
   </header>
   <main class="shell" id="game-ui">
     <div class="arena-head">
-      <div><div class="kicker"><i></i><span id="mode-caption">关卡挑战</span></div><h1>裂隙战场</h1></div>
+      <div><div class="kicker"><i></i><span id="mode-caption">Campaign</span></div><h1>Rift Survivors</h1></div>
       <div class="field-controls">
         <span id="run-difficulty" class="run-difficulty" hidden></span>
-        <div id="record" class="record" hidden><span id="record-label">本关最佳</span> <strong id="record-text"></strong></div>
-        <button id="pause" class="subtle" type="button" hidden>暂停</button>
+        <div id="record" class="record" hidden><span id="record-label">Stage best</span> <strong id="record-text"></strong></div>
+        <button id="pause" class="subtle" type="button" hidden>Pause</button>
       </div>
     </div>
     <div class="layout">
-      <section class="arena panel" aria-label="战场">
+      <section class="arena panel" aria-label="Battlefield">
         <div class="arena-strip">
-          <strong><span class="radar" aria-hidden="true"></span> <span id="map-name">灰桥前线</span></strong>
+          <strong><span class="radar" aria-hidden="true"></span> <span id="map-name">Graybridge Front</span></strong>
           <div class="timer"><span id="time">00:00</span><span id="time-limit">/ 02:30</span></div>
-          <div class="kill-count"><span aria-hidden="true">✦</span> <span id="kills">0</span> 击倒</div>
+          <div class="kill-count"><span aria-hidden="true">✦</span> <span id="kills">0</span> Kills</div>
         </div>
         <div id="stage-track" class="stage-track" hidden aria-hidden="true"><i></i></div>
-        <div id="mode-picker" class="mode-picker" role="group" aria-label="选择模式">
-          <button type="button" data-mode="campaign" aria-pressed="true">战役</button>
-          <button type="button" data-mode="endless" aria-pressed="false">无尽模式</button>
+        <div id="mode-picker" class="mode-picker" role="group" aria-label="Select a mode">
+          <button type="button" data-mode="campaign" aria-pressed="true">Campaign</button>
+          <button type="button" data-mode="endless" aria-pressed="false">Endless Mode</button>
         </div>
-        <div id="chapters" class="chapters" aria-label="选择关卡"></div>
-        <div id="difficulties" class="difficulties" role="group" aria-label="选择难度"></div>
-        <div class="endless-summary" id="endless-summary" aria-label="无尽进度与纪录" hidden>
-          <div><small id="endless-detail">连续增援</small><strong id="endless-wave">无时间上限</strong></div>
-          <div><small>最长生存</small><strong id="endless-best-time">—</strong></div>
-          <div><small>最高击杀</small><strong id="endless-best-kills">—</strong></div>
+        <div id="chapters" class="chapters" aria-label="Select a stage"></div>
+        <div id="difficulties" class="difficulties" role="group" aria-label="Select difficulty"></div>
+        <div class="endless-summary" id="endless-summary" aria-label="Endless progress and records" hidden>
+          <div><small id="endless-detail">Reinforcements</small><strong id="endless-wave">No time limit</strong></div>
+          <div><small>Longest Survival</small><strong id="endless-best-time">—</strong></div>
+          <div><small>Most Kills</small><strong id="endless-best-kills">—</strong></div>
         </div>
         <div id="tutorial-invite" class="tutorial-invite" hidden>
-          <span>第一次出战？先练习走位、闪避和升级。</span>
-          <div><button id="begin-tutorial" class="subtle tutorial-start" type="button">开始教程</button><button id="skip-tutorial" class="subtle" type="button">跳过教程</button></div>
+          <span>First run? Practice moving, dashing, and picking upgrades.</span>
+          <div><button id="begin-tutorial" class="subtle tutorial-start" type="button">Start Tutorial</button><button id="skip-tutorial" class="subtle" type="button">Skip Tutorial</button></div>
         </div>
         <div id="tutorial-step" class="tutorial-step" hidden>
           <div><span id="tutorial-progress" class="tutorial-progress"></span><h2 id="tutorial-title"></h2><p id="tutorial-instruction"></p></div>
-          <button id="exit-tutorial" class="subtle" type="button">退出教程</button>
+          <button id="exit-tutorial" class="subtle" type="button">Exit Tutorial</button>
         </div>
         <div class="field lobby-open" id="field">
-          <canvas width="1100" height="650" id="arena" aria-label="裂隙战场。使用方向键、WASD 或拖动触屏移动。"></canvas>
+          <canvas width="1100" height="650" id="arena" aria-label="Rift Survivors battlefield. Use WASD, the arrow keys, or drag to move."></canvas>
           <div class="field-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div id="stick" class="stick" hidden aria-hidden="true"><i></i></div>
           <div id="boss-hud" class="boss-hud" hidden>
             <div><strong id="boss-name"></strong><span id="boss-phase"></span></div>
-            <div class="meter boss-meter" id="boss-bar" role="progressbar" aria-label="首领生命"><i></i></div>
+            <div class="meter boss-meter" id="boss-bar" role="progressbar" aria-label="Boss health"><i></i></div>
           </div>
           <div id="battle-alert" class="battle-alert" hidden><strong id="alert-title"></strong><span id="alert-body"></span></div>
-          <button id="dash" class="dash-control" type="button" aria-label="闪避" hidden>
-            <i aria-hidden="true"></i><span><strong>闪避</strong><small id="dash-status">就绪</small></span><kbd aria-hidden="true">SPACE</kbd>
+          <button id="dash" class="dash-control" type="button" aria-label="Dash" hidden>
+            <i aria-hidden="true"></i><span><strong>Dash</strong><small id="dash-status">Ready</small></span><kbd aria-hidden="true">SPACE</kbd>
           </button>
           <div class="lobby screen" id="lobby">
             <div class="lobby-inner">
               <section id="faction-step" aria-labelledby="faction-title">
-                <div class="selection-heading"><span aria-hidden="true"></span><h2 id="faction-title" tabindex="-1">选择派系</h2><span aria-hidden="true"></span></div>
-                <p class="faction-intro">每个派系都有不同的属性和专属技能。</p>
+                <div class="selection-heading"><span aria-hidden="true"></span><h2 id="faction-title" tabindex="-1">Choose a Faction</h2><span aria-hidden="true"></span></div>
+                <p class="faction-intro">Each faction grants different bonuses and exclusive skills.</p>
                 <div class="faction-grid" id="factions"></div>
               </section>
               <section id="hero-step" aria-labelledby="hero-title" hidden>
-                <div class="roster-heading"><h2 id="hero-title" tabindex="-1">选择英雄</h2><button class="subtle faction-back" type="button" id="change-faction">更换派系</button></div>
-                <div class="heroes" id="heroes" aria-label="可选英雄"></div>
-                <button class="primary" id="start" type="button" disabled>挑战本关</button>
+                <div class="roster-heading"><h2 id="hero-title" tabindex="-1">Choose a Hero</h2><button class="subtle faction-back" type="button" id="change-faction">Change Faction</button></div>
+                <div class="heroes" id="heroes" aria-label="Available heroes"></div>
+                <button class="primary" id="start" type="button" disabled>Start Battle</button>
               </section>
             </div>
           </div>
         </div>
         <div id="run-bars" class="run-bars" hidden>
-          <div class="bar-block"><div class="bar-label"><span>生命值 <small id="shield-amount" class="shield-amount" hidden></small></span><strong id="hp-text">136 / 136</strong></div><div id="hp-bar" class="meter hp" role="progressbar" aria-label="生命值"><i></i></div></div>
-          <div class="bar-block"><div class="bar-label"><span>等级 <b id="level">1</b></span><strong id="xp-text">0 / 6</strong></div><div id="xp-bar" class="meter xp" role="progressbar" aria-label="经验值"><i></i></div></div>
+          <div class="bar-block"><div class="bar-label"><span>Health <small id="shield-amount" class="shield-amount" hidden></small></span><strong id="hp-text">136 / 136</strong></div><div id="hp-bar" class="meter hp" role="progressbar" aria-label="Health"><i></i></div></div>
+          <div class="bar-block"><div class="bar-label"><span>Level <b id="level">1</b></span><strong id="xp-text">0 / 6</strong></div><div id="xp-bar" class="meter xp" role="progressbar" aria-label="Experience"><i></i></div></div>
         </div>
-        <div id="squad" class="squad-strip" aria-label="友军小队" hidden>
-          <div class="squad-title"><strong>友军</strong><span id="squad-count"></span></div>
+        <div id="squad" class="squad-strip" aria-label="Allied squad" hidden>
+          <div class="squad-title"><strong>Squad</strong><span id="squad-count"></span></div>
           <div class="squad-roster" id="squad-roster"></div>
           <button id="rally" class="rally-control" type="button" aria-keyshortcuts="Q">
-            <strong>集结</strong><small id="rally-status">就绪</small><kbd aria-hidden="true">Q</kbd>
+            <strong>Rally</strong><small id="rally-status">Ready</small><kbd aria-hidden="true">Q</kbd>
           </button>
         </div>
         <div id="arena-legend" class="arena-legend">
-          <span><i class="legend-gem"></i>经验碎片</span><span><i class="legend-rune"></i>河道神符</span><span><i class="legend-chest"></i>地图宝箱</span><span><i class="legend-trap"></i>地形陷阱</span><span><i class="legend-danger"></i>攻击预警</span>
+          <span><i class="legend-gem"></i>XP Shards</span><span><i class="legend-rune"></i>Runes</span><span><i class="legend-chest"></i>Chests</span><span><i class="legend-trap"></i>Traps</span><span><i class="legend-danger"></i>Attack Warnings</span>
         </div>
       </section>
-      <aside class="sidebar" aria-label="英雄和出装">
+      <aside class="sidebar" aria-label="Hero and build">
         <section class="panel hero-panel">
-          <div class="hero-info"><div id="portrait" class="portrait" aria-hidden="true"></div><div><h2 id="hero-name">赤斧战将</h2><p id="hero-role">力量</p></div></div>
+          <div class="hero-info"><div id="portrait" class="portrait" aria-hidden="true"></div><div><h2 id="hero-name">Crimson Axebearer</h2><p id="hero-role">Strength</p></div></div>
           <p id="hero-desc" class="hero-desc"></p>
-          <div class="hero-stats"><div><span>生命</span><strong id="max-hp">136</strong></div><div><span>移速</span><strong id="speed">150</strong></div><div><span>减伤</span><strong id="armor">0</strong></div></div>
+          <div class="hero-stats"><div><span>HP</span><strong id="max-hp">136</strong></div><div><span>Speed</span><strong id="speed">150</strong></div><div><span>Armor</span><strong id="armor">0</strong></div></div>
           <p id="faction-summary" class="faction-summary" hidden><strong id="faction-name"></strong><span id="faction-perks"></span><span id="faction-spells"></span></p>
         </section>
         <section class="panel build-panel">
-          <h2><span aria-hidden="true">✧</span> 当前出装</h2>
-          <div class="build-label">技能</div><div id="skills" class="build-row" aria-label="已获得技能"></div>
-          <div class="build-label">装备</div><div id="gear" class="build-row" aria-label="已获得装备"></div>
-          <div class="build-label">被动</div><div id="passives" class="build-row" aria-label="已获得被动"></div>
-          <p class="build-hint" id="build-hint">搭配装备，让满级技能进化。</p>
+          <h2><span aria-hidden="true">✧</span> Current Build</h2>
+          <div class="build-label">Skills</div><div id="skills" class="build-row" aria-label="Acquired skills"></div>
+          <div class="build-label">Gear</div><div id="gear" class="build-row" aria-label="Acquired gear"></div>
+          <div class="build-label">Passives</div><div id="passives" class="build-row" aria-label="Acquired passives"></div>
+          <p class="build-hint" id="build-hint">Pair gear with a max-level skill to evolve it.</p>
         </section>
         <section class="panel mission-panel">
-          <h2><span aria-hidden="true">◈</span> 战场目标</h2>
-          <p id="goal">撑到 02:30，击败灰盾统领。</p>
+          <h2><span aria-hidden="true">◈</span> Objective</h2>
+          <p id="goal">Survive until 02:30 and defeat the Grayshield Commander.</p>
           <p id="chapter-hint" class="chapter-hint"></p>
-          <div id="map-objectives" class="map-objectives"><span id="trap-name">地刺压板</span><span>地图宝箱 <strong id="chest-count">0 / 2</strong></span></div>
-          <div id="notices" class="notices" aria-label="近期战场事件" hidden></div>
+          <div id="map-objectives" class="map-objectives"><span id="trap-name">Spike Plate</span><span>Chests <strong id="chest-count">0 / 2</strong></span></div>
+          <div id="notices" class="notices" aria-label="Recent battle events" hidden></div>
         </section>
       </aside>
     </div>
-    <div class="control-hints"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <span>或方向键移动</span></span><span><kbd>SPACE</kbd> <span>闪避</span></span><span><kbd>Q</kbd> <span>集结友军</span></span><span><kbd>ESC</kbd> <span>暂停</span></span><span class="touch-hint">拖动战场移动，点击「闪避」或「集结」支援小队</span></div>
+    <div class="control-hints"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <span>or arrow keys to move</span></span><span><kbd>SPACE</kbd> <span>Dash</span></span><span><kbd>Q</kbd> <span>Rally the squad</span></span><span><kbd>ESC</kbd> <span>Pause</span></span><span class="touch-hint">Drag to move. Tap Dash to evade or Rally to support your squad.</span></div>
   </main>
   <div class="screen overlay" id="overlay" hidden>
     <div class="dialog run-dialog" id="run-dialog" role="dialog" aria-modal="true" aria-labelledby="run-title" tabindex="-1"></div>
   </div>
   <dialog id="guide" class="dialog guide" aria-labelledby="guide-title">
-    <form method="dialog"><button class="subtle close" aria-label="关闭玩法指南">×</button></form>
-    <h2 id="guide-title">玩法指南</h2>
+    <form method="dialog"><button class="subtle close" aria-label="Close the guide">×</button></form>
+    <h2 id="guide-title">How to Play</h2>
     <dl>
-      <div><dt>派系与英雄</dt><dd>先选派系，再选英雄。开局获得英雄技能和派系招牌技能，另一项派系专属技能会在到达 2 级时出现。</dd></div>
-      <div><dt>难度与纪录</dt><dd>开战前可选择休闲、标准或挑战。各难度分别记录成绩，在任意难度通关均可解锁下一关。</dd></div>
-      <div><dt>无尽模式</dt><dd>在灰桥前线尽量活下去。敌军每 30 秒进入下一波，首领会反复来袭。最长生存和最高击杀纪录按难度分别保存。</dd></div>
-      <div><dt>走位与闪避</dt><dd>用 WASD、方向键或拖动战场移动，技能会自动施放。按空格或点击「闪避」冲刺，冲刺期间不会受伤。</dd></div>
-      <div><dt>兵线部队</dt><dd>近战兵持盾逼近，远程兵发射法球，攻城车会用红圈标出炮弹落点。前锋兵会从野区包抄。</dd></div>
-      <div><dt>地图宝箱与陷阱</dt><dd>靠近地图宝箱即可开启。补给宝箱回血并给经验，军械宝箱可选装备或强化。压板和冻裂机关可由你或敌兵触发，蒸汽喷口定时喷发。警戒圈内的英雄、友军和敌兵都会受影响。</dd></div>
-      <div><dt>友军与合围</dt><dd>三名近卫拦截敌兵，两名射手在后方支援。每关会遇到五轮敌军合围。按 Q 或点击「集结」，让友军回到身边，回复 22 点生命并短时间加快攻击。友军击倒的敌人也会掉落经验，倒下的友军 16 秒后归队。</dd></div>
-      <div><dt>指挥技能</dt><dd>升级可学习列阵护盾、战地救护和连弦齐射，5 级优先出现。它们占用主动技能栏，满足条件时自动施放，也能搭配装备进化。</dd></div>
-      <div><dt>升级与出装</dt><dd>收集经验碎片，升级时三选一，每局可重掷两次。最多携带 6 项主动技能、6 件装备和 3 项被动。主动技能最高 5 级，装备和被动最高 3 级。升到 3 级时会出现被动选项。</dd></div>
-      <div><dt>技能进化</dt><dd>点开出装栏查看进化搭配。派系技能各有两件可搭配的装备，拥有其中一件即可。技能满级并满足搭配条件后，升级或开启精英旗兵掉落的宝匣就有机会进化。</dd></div>
-      <div><dt>关卡与首领</dt><dd>撑到本关时间上限，击败首领后解锁下一关。每一关都从 1 级开始，可以重新选择英雄与出装。</dd></div>
+      <div><dt>Factions and Heroes</dt><dd>Choose a faction, then a hero. You start with a hero skill and a faction signature skill. A second faction skill appears at level 2.</dd></div>
+      <div><dt>Difficulty and Records</dt><dd>Choose Relaxed, Standard, or Challenge before battle. Records are tracked separately. Clearing a stage on any difficulty unlocks the next one.</dd></div>
+      <div><dt>Endless Mode</dt><dd>Survive as long as you can at Graybridge Front. Enemy waves advance every 30 seconds and bosses keep returning. Survival and kill records are tracked by difficulty.</dd></div>
+      <div><dt>Moving and Dashing</dt><dd>Use WASD, the arrow keys, or drag on the battlefield to move. Skills fire automatically. Press Space or tap Dash to dash and avoid damage.</dd></div>
+      <div><dt>Enemy Units</dt><dd>Shield soldiers advance up close and ranged soldiers fire orbs. Siege engines mark their impact zones with red circles. Vanguards flank from the jungle.</dd></div>
+      <div><dt>Chests and Traps</dt><dd>Walk up to open a chest. Supply Chests restore HP and grant XP. Armory Chests offer gear or upgrades. You or an enemy can trigger spike plates and frost traps. Steam vents fire on a timer. Trap blasts affect every unit inside the warning circle.</dd></div>
+      <div><dt>Squad and Pincer Assaults</dt><dd>Three guards intercept enemies and two archers fire from the rear. Each campaign stage has five pincer assaults. Press Q or tap Rally to regroup allies, restore 22 HP to each, and briefly speed up their attacks. Ally kills drop XP, and fallen allies return after 16 seconds.</dd></div>
+      <div><dt>Command Skills</dt><dd>Level up to learn Shield Formation, Field Aid, and Volley. These are favored at level 5. They occupy active skill slots, fire automatically when their conditions are met, and can evolve with matching gear.</dd></div>
+      <div><dt>Upgrades and Gear</dt><dd>Collect XP shards and pick one of three upgrades at each level. You can reroll twice per run. Equip up to 6 active skills, 6 gear items, and 3 passives. Active skills cap at level 5, while gear and passives cap at level 3. Passives are offered at level 3.</dd></div>
+      <div><dt>Skill Evolutions</dt><dd>Select a skill in your build to see its matching gear. Either of the two listed items qualifies for a faction skill. Once a skill is maxed and you have matching gear, it can evolve from a level-up or a chest dropped by an Elite Standard-Bearer.</dd></div>
+      <div><dt>Stages and Bosses</dt><dd>Survive until the end of the stage, then defeat the boss to unlock the next stage. Each stage starts at level 1, so you can try a new hero and build.</dd></div>
     </dl>
-    <form method="dialog"><button class="primary">返回战场</button></form>
+    <form method="dialog"><button class="primary">Back to Battle</button></form>
   </dialog>
   <div id="announcement" class="sr-only" aria-live="polite"></div>
-  <footer class="header-inner" aria-label="Arcade"><a class="subtle" href="/">返回 Arcade</a></footer>
+  <footer class="header-inner" aria-label="Arcade"><a class="subtle" href="/">Back to Arcade</a></footer>
   <script>
 (() => {
   'use strict';
@@ -562,32 +572,32 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120;
   const SKILL_LIMIT=6, GEAR_LIMIT=6, PASSIVE_LIMIT=3;
   const DIFFICULTIES={
-    relaxed:{name:'休闲',desc:'英雄生命更高，敌军更少、伤害更低',heroHp:1.18,enemyHp:.86,bossHp:.82,enemyDamage:.76,spawnInterval:1.18,assaultSize:.78},
-    standard:{name:'标准',desc:'完整的战斗节奏',heroHp:1,enemyHp:1,bossHp:1,enemyDamage:1,spawnInterval:1,assaultSize:1},
-    challenge:{name:'挑战',desc:'敌军来得更快，首领更难击败',heroHp:1,enemyHp:1.18,bossHp:1.24,enemyDamage:1.22,spawnInterval:.86,assaultSize:1.22},
+    relaxed:{name:'Relaxed',desc:'More health, fewer enemies, and lighter hits',heroHp:1.18,enemyHp:.86,bossHp:.82,enemyDamage:.76,spawnInterval:1.18,assaultSize:.78},
+    standard:{name:'Standard',desc:'The original combat balance',heroHp:1,enemyHp:1,bossHp:1,enemyDamage:1,spawnInterval:1,assaultSize:1},
+    challenge:{name:'Challenge',desc:'Faster enemy waves and tougher bosses',heroHp:1,enemyHp:1.18,bossHp:1.24,enemyDamage:1.22,spawnInterval:.86,assaultSize:1.22},
   };
   const LESSONS=[
-    {title:'移动到旗圈',body:'用 WASD 或方向键移动。触屏玩家可在战场内拖动。'},
-    {title:'闪出预警圈',body:'在圈内按空格或点击「闪避」，冲到圈外。冲刺期间免伤。'},
-    {title:'击倒敌兵并升级',body:'靠近训练兵，技能会自动施放。走过去拾取经验，再选一项升级。'},
-    {title:'集结友军',body:'按 Q 或点击「集结」，召回身边的小队，治疗友军并加快他们的攻击。'},
-    {title:'开启补给宝箱',body:'走到发光宝箱旁即可开启。补给宝箱会回复生命并给经验。'},
+    {title:'Move to the flag',body:'Use WASD or the arrow keys to move. On a touchscreen, drag on the battlefield.'},
+    {title:'Dash out of the warning circle',body:'Press Space or tap Dash while inside the circle to dash out. You are invulnerable while dashing.'},
+    {title:'Defeat a soldier and level up',body:'Approach the training soldier. Skills fire automatically. Pick up the XP, then choose an upgrade.'},
+    {title:'Rally your squad',body:'Press Q or tap Rally to regroup your squad, heal allies, and speed up their attacks.'},
+    {title:'Open a supply chest',body:'Walk up to the glowing chest to open it. Supply chests restore health and grant XP.'},
   ];
   const ASSAULTS=[{phase:36,count:18},{phase:78,count:24},{phase:126,count:30},{phase:182,count:36},{phase:274,count:42}];
   const points = pairs => pairs.map(([x,y])=>({x,y}));
   const TRAPS={
-    spikes:{name:'地刺压板',color:'#f1bf75',trigger:24,radius:58,warning:.92,cooldown:9.5,pulses:1,hurt:17,damage:32},
-    frost:{name:'冻裂机关',color:'#9af1ff',trigger:27,radius:64,warning:1.12,cooldown:11,pulses:1,hurt:13,damage:25},
-    steam:{name:'蒸汽喷口',color:'#ffab71',radius:61,warning:1.3,cooldown:11.6,pulses:3,interval:.68,hurt:17,damage:24},
+    spikes:{name:'Spike Plate',color:'#f1bf75',trigger:24,radius:58,warning:.92,cooldown:9.5,pulses:1,hurt:17,damage:32},
+    frost:{name:'Frost Trap',color:'#9af1ff',trigger:27,radius:64,warning:1.12,cooldown:11,pulses:1,hurt:13,damage:25},
+    steam:{name:'Steam Vent',color:'#ffab71',radius:61,warning:1.3,cooldown:11.6,pulses:3,interval:.68,hurt:17,damage:24},
   };
   const CHESTS={
-    supply:{name:'补给宝箱',short:'补给',color:'#bce3aa',heal:24,xp:6},
-    armory:{name:'军械宝箱',short:'军械',color:'#f4ce84'},
+    supply:{name:'Supply Chest',short:'Supply',color:'#bce3aa',heal:24,xp:6},
+    armory:{name:'Armory Chest',short:'Armory',color:'#f4ce84'},
   };
   const CHAPTERS = [
     {
-      name:'灰桥前线', limit:150, boss:'灰盾统领', hp:1320, rhythm:1, campsEvery:17.5,
-      hint:'浅滩会拖慢脚步，石桥和干地适合撤退。把追兵引上路口的地刺压板。',
+      name:'Graybridge Front', limit:150, boss:'Grayshield Commander', hp:1320, rhythm:1, campsEvery:17.5,
+      hint:'The shallows slow you down. Retreat across bridges or dry ground and lure pursuers onto spike plates.',
       zones:[{kind:'marsh',x:360,y:413,rx:90,ry:47},{kind:'marsh',x:660,y:182,rx:105,ry:39}],
       traps:[{kind:'spikes',x:306,y:317},{kind:'spikes',x:758,y:296},{kind:'spikes',x:579,y:523}],
       chests:[{kind:'supply',x:335,y:398},{kind:'armory',x:779,y:341}],
@@ -601,8 +611,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       bridges:points([[436,107],[541,325],[670,529]]),
     },
     {
-      name:'霜河关隘', limit:210, boss:'霜阵法将', hp:2520, rhythm:.96, campsEvery:20,
-      hint:'亮蓝色冰面会让你滑出一小段。冻裂机关会减速，留好闪避冲出冰圈。',
+      name:'Frostriver Pass', limit:210, boss:'Frostweaver General', hp:2520, rhythm:.96, campsEvery:20,
+      hint:'Bright blue ice makes you slide. Frost traps slow you down, so save a dash to escape their blast.',
       zones:[{kind:'slick',x:302,y:210,rx:119,ry:51},{kind:'slick',x:692,y:454,rx:112,ry:56}],
       traps:[{kind:'frost',x:426,y:354},{kind:'frost',x:676,y:430},{kind:'frost',x:584,y:147}],
       chests:[{kind:'supply',x:340,y:281},{kind:'armory',x:739,y:455}],
@@ -616,8 +626,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       bridges:points([[574,141],[536,286],[561,495]]),
     },
     {
-      name:'赤炉堡垒', limit:300, boss:'熔铁军团长', hp:4100, rhythm:.88, campsEvery:15,
-      hint:'铸造平台的蒸汽喷口会按周期连喷三次。等最后一喷结束再搜军械宝箱。',
+      name:'Redforge Hold', limit:300, boss:'Molten Legionnaire', hp:4100, rhythm:.88, campsEvery:15,
+      hint:'Steam vents on the foundry platforms burst three times in a row. Wait for the last burst before opening the Armory Chest.',
       zones:[{kind:'foundry',x:517,y:246,rx:89,ry:57},{kind:'foundry',x:662,y:350,rx:99,ry:56},{kind:'foundry',x:727,y:481,rx:97,ry:52}],
       traps:[{kind:'steam',x:517,y:246,first:8},{kind:'steam',x:662,y:350,first:12},{kind:'steam',x:727,y:481,first:5}],
       chests:[{kind:'supply',x:373,y:266},{kind:'armory',x:695,y:453}],
@@ -632,96 +642,96 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     },
   ];
   const HEROES = {
-    blade: {name:'赤斧战将', role:'力量', skill:'cleave', hp:136, speed:150, power:1.05, color:'#ed855f', pitch:0,
-      desc:'撑住第一波伤害，战斧会在受击时旋转反击。'},
-    assassin: {name:'幽影刺客', role:'敏捷', skill:'ambush', hp:96, speed:184, power:1, color:'#e5a1ca', pitch:1,
-      desc:'用追踪飞匕减速敌人，初始有 25% 概率打出暴击。'},
-    zeus: {name:'宙斯', role:'智力', skill:'chain', hp:107, speed:162, power:1.1, color:'#a7cbff', pitch:2,
-      desc:'闪电弹跳时逐次增伤，每三次施法追加范围落雷。'},
-    wind: {name:'逐风剑卫', role:'敏捷', skill:'orbit', hp:113, speed:174, power:1.04, color:'#9cdfbc', pitch:0, atlas:'reinforcements',
-      whirlFinish:1.45, desc:'边走边旋斩。旋刃结束时，再放出一道范围更广的风斩。'},
-    ember: {name:'烬火行者', role:'智力', skill:'comet', hp:100, speed:158, power:1.13, color:'#f8b374', pitch:1, atlas:'reinforcements',
-      meteorLife:.48, meteorBurn:.72, desc:'让陨石滚得更远，命中的敌人燃烧得更久。'},
-    frost: {name:'霜印守卫', role:'力量', skill:'frost', hp:130, speed:149, power:1.05, color:'#a0dcee', pitch:2, atlas:'reinforcements',
-      frostHeal:6, desc:'用连续冰爆减速敌群。每轮冰爆首次命中时恢复 6 点生命。'},
+    blade: {name:'Crimson Axebearer', role:'Strength', skill:'cleave', hp:136, speed:150, power:1.05, color:'#ed855f', pitch:0,
+      desc:'Weather the first hits. Taking damage triggers a spinning axe counterattack.'},
+    assassin: {name:'Shadow Assassin', role:'Agility', skill:'ambush', hp:96, speed:184, power:1, color:'#e5a1ca', pitch:1,
+      desc:'Homing daggers slow enemies and start with a 25% critical hit chance.'},
+    zeus: {name:'Zeus', role:'Intelligence', skill:'chain', hp:107, speed:162, power:1.1, color:'#a7cbff', pitch:2,
+      desc:'Lightning deals more damage with each jump. Every third cast calls down an extra area strike.'},
+    wind: {name:'Windblade', role:'Agility', skill:'orbit', hp:113, speed:174, power:1.04, color:'#9cdfbc', pitch:0, atlas:'reinforcements',
+      whirlFinish:1.45, desc:'Spin and slash while moving. When the storm ends, unleash a wider burst of wind.'},
+    ember: {name:'Emberwalker', role:'Intelligence', skill:'comet', hp:100, speed:158, power:1.13, color:'#f8b374', pitch:1, atlas:'reinforcements',
+      meteorLife:.48, meteorBurn:.72, desc:'Meteors roll farther and enemies burn longer after a hit.'},
+    frost: {name:'Frost Warden', role:'Strength', skill:'frost', hp:130, speed:149, power:1.05, color:'#a0dcee', pitch:2, atlas:'reinforcements',
+      frostHeal:6, desc:'Successive ice bursts slow enemy groups. The first hit of each cast restores 6 HP.'},
   };
   const FACTIONS = {
-    iron:{name:'铁誓军团', color:'#e9bf83', hp:24, armor:2, signature:'hammer', talent:'bastion', style:'眩晕 · 护盾'},
-    gale:{name:'疾风同盟', color:'#8fd7bc', speed:.12, magnet:18, signature:'clone', talent:'boomerang', style:'分身 · 回旋'},
-    star:{name:'星火议会', color:'#cbb0f4', power:.15, cooldown:.08, signature:'nova', talent:'vortex', style:'范围伤害 · 聚怪'},
+    iron:{name:'Iron Oath', color:'#e9bf83', hp:24, armor:2, signature:'hammer', talent:'bastion', style:'Stuns and shields'},
+    gale:{name:'Gale Alliance', color:'#8fd7bc', speed:.12, magnet:18, signature:'clone', talent:'boomerang', style:'Clones and returning blades'},
+    star:{name:'Starfire Council', color:'#cbb0f4', power:.15, cooldown:.08, signature:'nova', talent:'vortex', style:'Blast damage and crowd control'},
   };
   const SKILLS = {
-    cleave: {name:'铁轮反斩', mark:'斧', hue:'#f29769', desc:'敌人靠近时横扫。受到伤害时额外反斩。', gear:'edge', evolve:'断阵铁轮', evolved:'扩大横扫范围，并用第二轮伤害击退近敌。', delay:1.14, damage:23},
-    ambush: {name:'暗影飞刃', mark:'匕', hue:'#e5a1ca', desc:'投出追踪飞匕，减速并有 25% 概率造成 2.2 倍伤害。', gear:'tempo', evolve:'夜雨连匕', evolved:'同时追踪四个目标，暴击率升至 40%，命中时溅射。', delay:.95, damage:26},
-    chain: {name:'雷网弹链', mark:'雷', hue:'#a7cbff', desc:'闪电逐次跳向新目标，每跳一次提高伤害。', gear:'lens', evolve:'苍穹雷网', evolved:'闪电能弹得更远，每次命中附带短暂眩晕。', delay:1.29, damage:23},
-    orbit: {name:'旋刃风暴', mark:'风', hue:'#70d5cb', desc:'携带风暴移动，持续切割周围敌人。', gear:'ward', evolve:'御风刃阵', evolved:'风暴范围扩大，旋转时获得 4 点额外减伤。', delay:4.5, damage:12},
-    comet: {name:'滚焰陨石', mark:'火', hue:'#fcb45c', desc:'陨石落下后向敌阵滚动，沿途触碰敌人会灼烧。', gear:'heart', evolve:'三轨烈陨', evolved:'三颗陨石沿不同方向滚动，延长灼烧时间。', delay:3.3, damage:29},
-    frost: {name:'极寒禁域', mark:'霜', hue:'#8ad7f1', desc:'在敌群附近接连引爆冰阵，命中后减速。', gear:'boots', evolve:'封霜结界', evolved:'冰爆次数和范围增加，命中时短暂定身。', delay:3.35, damage:19},
-    hammer:{name:'震地战锤',mark:'震',hue:'#f3bb75',faction:'iron',desc:'震击周围敌人，造成范围伤害并短暂眩晕。',gear:'ward',alternate:'slayer',evolve:'破阵重锤',evolved:'扩大震击范围，延长敌人的眩晕。',delay:2.9,damage:21},
-    bastion:{name:'铁幕壁垒',mark:'盾',hue:'#edcf88',faction:'iron',desc:'敌人逼近时获得护盾。护盾碎裂或到期时震伤周围敌人。',gear:'heart',alternate:'veil',evolve:'不落铁幕',evolved:'提供更厚的护盾，反击范围更大，并附带减速。',delay:5.4,damage:19},
-    clone:{name:'风影分身',mark:'影',hue:'#9ae6c6',faction:'gale',desc:'召唤一个会追击敌人的分身，持续 3.6 秒。',gear:'lens',alternate:'casket',evolve:'双岚镜阵',evolved:'同时召唤两个分身，攻击更快，持续更久。',delay:4.6,damage:11},
-    boomerang:{name:'回风弧刃',mark:'弧',hue:'#a9eadc',faction:'gale',desc:'掷出一道回旋刃，去程和回程都能穿透敌人。',gear:'tempo',alternate:'sandglass',evolve:'双轨回风',evolved:'沿两条不同的轨迹掷出回旋刃，飞得更快、更远。',delay:2.8,damage:20},
-    nova:{name:'星陨法阵',mark:'星',hue:'#d4abf9',faction:'star',desc:'锁定敌群，在短暂预兆后引爆范围法阵。',gear:'edge',alternate:'blood',evolve:'三重星陨',evolved:'引爆中心法阵后，左右各追加一次爆炸。',delay:3.25,damage:29},
-    vortex:{name:'引星涡流',mark:'涡',hue:'#bcb7ff',faction:'star',desc:'制造漩涡，持续牵引周围敌人，结束时爆炸。',gear:'boots',alternate:'compass',evolve:'坠星潮汐',evolved:'扩大牵引和爆炸范围，涡流持续更久。',delay:4.6,damage:25},
-    phalanx:{name:'列阵护盾',mark:'阵',hue:'#90dacc',command:true,support:true,gear:'ward',delay:9.4,
+    cleave: {name:'Ironwheel Cleave', mark:'A', hue:'#f29769', desc:'Sweep nearby enemies. Taking damage triggers an extra counterattack.', gear:'edge', evolve:'Linebreaker', evolved:'Sweep a wider area and knock nearby enemies back with a second hit.', delay:1.14, damage:23},
+    ambush: {name:'Shadow Dagger', mark:'D', hue:'#e5a1ca', desc:'A homing dagger slows its target and has a 25% chance to deal 2.2× damage.', gear:'tempo', evolve:'Nightfall Daggers', evolved:'Track four targets at once. Critical hit chance rises to 40%, and hits deal splash damage.', delay:.95, damage:26},
+    chain: {name:'Chain Lightning', mark:'L', hue:'#a7cbff', desc:'Lightning jumps to new targets, dealing more damage with each jump.', gear:'lens', evolve:'Skybreak Chain', evolved:'Lightning jumps farther and briefly stuns each target.', delay:1.29, damage:23},
+    orbit: {name:'Blade Storm', mark:'B', hue:'#70d5cb', desc:'A storm follows you and repeatedly slashes nearby enemies.', gear:'ward', evolve:'Windguard Storm', evolved:'The storm covers a wider area and grants 4 extra armor while spinning.', delay:4.5, damage:12},
+    comet: {name:'Rolling Meteor', mark:'M', hue:'#fcb45c', desc:'A meteor lands and rolls toward the enemy ranks, burning foes in its path.', gear:'heart', evolve:'Triple Meteor', evolved:'Three meteors roll in different directions and burn enemies for longer.', delay:3.3, damage:29},
+    frost: {name:'Ice Barrage', mark:'I', hue:'#8ad7f1', desc:'Trigger a series of ice blasts near enemy groups. Hits slow enemies.', gear:'boots', evolve:'Deep Freeze', evolved:'More ice blasts cover a wider area and briefly immobilize enemies.', delay:3.35, damage:19},
+    hammer:{name:'Seismic Hammer',mark:'E',hue:'#f3bb75',faction:'iron',desc:'Slam the ground to damage and briefly stun nearby enemies.',gear:'ward',alternate:'slayer',evolve:'Siegebreaker',evolved:'The slam hits a wider area and stuns enemies for longer.',delay:2.9,damage:21},
+    bastion:{name:'Iron Bulwark',mark:'S',hue:'#edcf88',faction:'iron',desc:'Gain a shield when enemies approach. It damages nearby enemies when broken or when it expires.',gear:'heart',alternate:'veil',evolve:'Unbroken Bulwark',evolved:'Gain a stronger shield. The blast covers a wider area and slows enemies.',delay:5.4,damage:19},
+    clone:{name:'Gale Clone',mark:'C',hue:'#9ae6c6',faction:'gale',desc:'Summon a clone that chases enemies for 3.6 seconds.',gear:'lens',alternate:'casket',evolve:'Twin Gales',evolved:'Summon two clones that attack faster and last longer.',delay:4.6,damage:11},
+    boomerang:{name:'Gale Boomerang',mark:'G',hue:'#a9eadc',faction:'gale',desc:'Throw a returning blade that pierces enemies in both directions.',gear:'tempo',alternate:'sandglass',evolve:'Crosswind Blades',evolved:'Throw two returning blades along different paths. They fly faster and farther.',delay:2.8,damage:20},
+    nova:{name:'Starfall',mark:'N',hue:'#d4abf9',faction:'star',desc:'Target a group of enemies and detonate a marked area after a short delay.',gear:'edge',alternate:'blood',evolve:'Triple Starfall',evolved:'After the central blast, trigger an extra explosion on each side.',delay:3.25,damage:29},
+    vortex:{name:'Astral Vortex',mark:'V',hue:'#bcb7ff',faction:'star',desc:'Create a vortex that pulls in nearby enemies, then explodes.',gear:'boots',alternate:'compass',evolve:'Falling Star Tide',evolved:'The vortex lasts longer and pulls in and blasts enemies over a wider area.',delay:4.6,damage:25},
+    phalanx:{name:'Shield Formation',mark:'P',hue:'#90dacc',command:true,support:true,gear:'ward',delay:9.4,
       shield:rank=>12+4*(rank-1),
-      describe(rank){return '敌兵逼近时，为附近友军各提供 '+this.shield(rank)+' 点护盾，持续 5 秒。';},
-      evolve:'不破战线',evolved:'为附近友军提供 36 点护盾，持续 6 秒。护盾被打破时震伤并击晕周围敌兵。'},
-    fieldAid:{name:'战地救护',mark:'援',hue:'#b3df9e',command:true,support:true,gear:'heart',delay:11.2,
+      describe(rank){return 'When enemies close in, give each nearby ally a '+this.shield(rank)+'-point shield for 5 seconds.';},
+      evolve:'Unbroken Line',evolved:'Give nearby allies a 36-point shield for 6 seconds. A broken shield damages and stuns enemies around its bearer.'},
+    fieldAid:{name:'Field Aid',mark:'F',hue:'#b3df9e',command:true,support:true,gear:'heart',delay:11.2,
       heal:rank=>14+4*(rank-1),
-      describe(rank){return '有附近友军损失至少 12 点生命时，为周围友军各回复 '+this.heal(rank)+' 点生命。';},
-      evolve:'战地集结',evolved:'为周围友军各回复 40 点生命，并立即召回一名倒下的友军。'},
-    volley:{name:'连弦齐射',mark:'矢',hue:'#a6d8f3',command:true,gear:'tempo',delay:5.3,damage:16,
+      describe(rank){return 'Restore '+this.heal(rank)+' HP to each nearby ally when one is missing at least 12 HP.';},
+      evolve:'Battlefield Rescue',evolved:'Restore 40 HP to each nearby ally and immediately bring back one fallen ally.'},
+    volley:{name:'Volley',mark:'Y',hue:'#a6d8f3',command:true,gear:'tempo',delay:5.3,damage:16,
       arrows:rank=>rank>=4?3:2,
-      describe(rank){return '命令附近射手各向最多 '+this.arrows(rank)+' 个敌人额外射出一箭。';},
-      evolve:'裂阵箭雨',evolved:'附近射手各向最多 4 个敌人额外射出一箭，箭矢命中时造成溅射伤害。'},
+      describe(rank){return 'Each nearby archer fires an extra arrow at up to '+this.arrows(rank)+' enemies.';},
+      evolve:'Rending Arrow Rain',evolved:'Each nearby archer fires an extra arrow at up to 4 enemies. Hits deal splash damage.'},
   };
   const percentage=ratio=>Math.round(ratio*100)+'%';
-  const seconds=value=>Number(value.toFixed(2))+' 秒';
+  const seconds=value=>Number(value.toFixed(2))+'s';
   const GEAR = {
-    edge:{name:'碎锋匕首',mark:'刃',hue:'#fc9b76',describe:lv=>'技能伤害 +'+12*lv+'%。'},
-    tempo:{name:'疾影护腕',mark:'速',hue:'#d1d180',describe:lv=>'技能冷却时间 −'+8*lv+'%。'},
-    lens:{name:'回声透镜',mark:'镜',hue:'#bfb0fc',describe:lv=>'经验拾取范围 +'+20*lv+'。'},
-    ward:{name:'铁纹护符',mark:'盾',hue:'#95c3c5',describe:lv=>'减伤 +'+2*lv+'。'},
-    heart:{name:'熔石之心',mark:'心',hue:'#fa7e65',describe:lv=>'最大生命 +'+16*lv+'。每次获得或升级时回复 16 点。'},
-    boots:{name:'踏风短靴',mark:'靴',hue:'#b4d397',describe:lv=>'移动速度 +'+9*lv+'%。'},
-    sandglass:{name:'余烬沙漏',mark:'漏',hue:'#f0c58a',cut:.32,describe(lv){return '闪避冷却缩短 '+seconds(this.cut*lv)+'。';}},
-    veil:{name:'雾纱披风',mark:'雾',hue:'#a9cbd8',extension:.10,describe(lv){return '受伤后的无敌延长 '+seconds(this.extension*lv)+'。';}},
-    slayer:{name:'猎王印戒',mark:'王',hue:'#f3a981',bonus:.10,describe(lv){return '对精英和首领的伤害 +'+percentage(this.bonus*lv)+'。';}},
-    casket:{name:'星矿匣',mark:'匣',hue:'#99dbc9',interval:8,describe(lv){return '每拾取 '+this.interval+' 枚经验碎片，额外获得 '+lv+' 点经验。';}},
-    compass:{name:'导符罗盘',mark:'符',hue:'#c3b6f1',extend:3,heal:.05,describe(lv){return '增益神符多持续 '+seconds(this.extend*lv)+'，复苏神符多回复 '+percentage(this.heal*lv)+' 最大生命。';}},
-    blood:{name:'血纹坠饰',mark:'血',hue:'#ef8a91',threshold:.40,bonus:.10,describe(lv){return '生命不高于 '+percentage(this.threshold)+' 时，技能伤害 +'+percentage(this.bonus*lv)+'。';}},
+    edge:{name:'Shatteredge Dagger',mark:'D',hue:'#fc9b76',describe:lv=>'Skill damage +'+12*lv+'%.'},
+    tempo:{name:'Swiftshadow Bracers',mark:'B',hue:'#d1d180',describe:lv=>'Skill cooldown −'+8*lv+'%.'},
+    lens:{name:'Echo Lens',mark:'L',hue:'#bfb0fc',describe:lv=>'XP pickup range +'+20*lv+'.'},
+    ward:{name:'Ironmark Talisman',mark:'S',hue:'#95c3c5',describe:lv=>'Armor +'+2*lv+'.'},
+    heart:{name:'Molten Heart',mark:'H',hue:'#fa7e65',describe:lv=>'Max HP +'+16*lv+'. Restore 16 HP when gained or upgraded.'},
+    boots:{name:'Windstep Boots',mark:'W',hue:'#b4d397',describe:lv=>'Movement speed +'+9*lv+'%.'},
+    sandglass:{name:'Ember Hourglass',mark:'T',hue:'#f0c58a',cut:.32,describe(lv){return 'Dash cooldown reduced by '+seconds(this.cut*lv)+'.';}},
+    veil:{name:'Mistveil Cloak',mark:'C',hue:'#a9cbd8',extension:.10,describe(lv){return 'After taking damage, invulnerability lasts an extra '+seconds(this.extension*lv)+'.';}},
+    slayer:{name:'Kingslayer Signet',mark:'K',hue:'#f3a981',bonus:.10,describe(lv){return 'Damage against elites and bosses +'+percentage(this.bonus*lv)+'.';}},
+    casket:{name:'Starstone Casket',mark:'X',hue:'#99dbc9',interval:8,describe(lv){return 'Gain '+lv+' bonus XP per '+this.interval+' XP shards collected.';}},
+    compass:{name:'Runic Compass',mark:'R',hue:'#c3b6f1',extend:3,heal:.05,describe(lv){return 'Buff runes last '+seconds(this.extend*lv)+' longer. Renewal runes restore an extra '+percentage(this.heal*lv)+' of max HP.';}},
+    blood:{name:'Bloodmark Pendant',mark:'P',hue:'#ef8a91',threshold:.40,bonus:.10,describe(lv){return 'Skill damage +'+percentage(this.bonus*lv)+' at '+percentage(this.threshold)+' HP or lower.';}},
   };
   const PASSIVES = {
-    guard:{name:'守势',mark:'守',hue:'#f2d293',armor:2,time:2.4,describe(lv){return '闪避结束后，获得 '+(this.armor*lv)+' 点减伤，持续 '+seconds(this.time)+'。';}},
-    hunt:{name:'追猎',mark:'猎',hue:'#a8e4ae',speed:.05,time:2,describe(lv){return '击倒敌人后加速 '+percentage(this.speed*lv)+'，持续 '+seconds(this.time)+'。连续击倒会刷新时间。';}},
-    regrowth:{name:'回生',mark:'生',hue:'#8fdccb',count:16,heal:3,describe(lv){return '每击倒 '+this.count+' 个敌人，恢复 '+this.heal*lv+' 点生命。';}},
-    focus:{name:'蓄势',mark:'蓄',hue:'#d5bbfa',bonus:.16,describe(lv){return '闪避结束后，下一次施放的技能伤害 +'+percentage(this.bonus*lv)+'。';}},
-    resolve:{name:'不屈',mark:'屈',hue:'#f3a27f',threshold:.25,heal:12,describe(lv){return '受伤后生命首次降至 '+percentage(this.threshold)+' 或更低时，立即恢复 '+this.heal*lv+' 点生命。每局一次。';}},
+    guard:{name:'Guard Stance',mark:'G',hue:'#f2d293',armor:2,time:2.4,describe(lv){return 'After dashing, gain '+(this.armor*lv)+' armor for '+seconds(this.time)+'.';}},
+    hunt:{name:'Pursuit',mark:'P',hue:'#a8e4ae',speed:.05,time:2,describe(lv){return 'Kills grant '+percentage(this.speed*lv)+' movement speed for '+seconds(this.time)+'. Each kill refreshes the duration.';}},
+    regrowth:{name:'Regrowth',mark:'R',hue:'#8fdccb',count:16,heal:3,describe(lv){return 'Restore '+this.heal*lv+' HP every '+this.count+' kills.';}},
+    focus:{name:'Focus',mark:'F',hue:'#d5bbfa',bonus:.16,describe(lv){return 'After dashing, your next damaging skill deals '+percentage(this.bonus*lv)+' more damage.';}},
+    resolve:{name:'Resolve',mark:'V',hue:'#f3a27f',threshold:.25,heal:12,describe(lv){return 'Once per run, restore '+this.heal*lv+' HP when damage first drops you to '+percentage(this.threshold)+' HP or lower.';}},
   };
   const ENEMIES = {
-    melee:{name:'近战兵',hp:24,speed:74,r:12,hurt:12,xp:1,color:'#c27461'},
-    ranged:{name:'远程兵',hp:28,speed:64,r:12,hurt:11,xp:2,color:'#c59bdc',range:280,hold:157},
-    vanguard:{name:'前锋兵',hp:33,speed:109,r:11,hurt:15,xp:2,color:'#c7a572'},
-    siege:{name:'攻城车',hp:72,speed:53,r:17,hurt:21,xp:4,color:'#c68a58',range:307,hold:203},
-    elite:{name:'精英旗兵',hp:238,speed:75,r:23,hurt:26,xp:10,color:'#d98e61'},
+    melee:{name:'Shield Soldier',hp:24,speed:74,r:12,hurt:12,xp:1,color:'#c27461'},
+    ranged:{name:'Ranged Soldier',hp:28,speed:64,r:12,hurt:11,xp:2,color:'#c59bdc',range:280,hold:157},
+    vanguard:{name:'Vanguard',hp:33,speed:109,r:11,hurt:15,xp:2,color:'#c7a572'},
+    siege:{name:'Siege Engine',hp:72,speed:53,r:17,hurt:21,xp:4,color:'#c68a58',range:307,hold:203},
+    elite:{name:'Elite Standard-Bearer',hp:238,speed:75,r:23,hurt:26,xp:10,color:'#d98e61'},
     boss:{speed:93,r:33,hurt:34,xp:40,color:'#e78660'},
   };
   const ALLIES = {
-    guard:{name:'近卫',hp:90,r:13,speed:154,reach:23,damage:12,delay:1.06,defense:.62,color:'#80d5ab'},
-    archer:{name:'射手',hp:59,r:11,speed:158,reach:174,damage:14,delay:1.2,defense:.86,color:'#89d5de'},
+    guard:{name:'Guard',hp:90,r:13,speed:154,reach:23,damage:12,delay:1.06,defense:.62,color:'#80d5ab'},
+    archer:{name:'Archer',hp:59,r:11,speed:158,reach:174,damage:14,delay:1.2,defense:.86,color:'#89d5de'},
   };
   const SQUAD_ROSTER=[
-    {kind:'guard',name:'左卫',front:34,side:-48},
-    {kind:'guard',name:'中卫',front:60,side:0},
-    {kind:'guard',name:'右卫',front:34,side:48},
-    {kind:'archer',name:'左弓',front:-52,side:-29},
-    {kind:'archer',name:'右弓',front:-52,side:29},
+    {kind:'guard',name:'L. Guard',front:34,side:-48},
+    {kind:'guard',name:'Mid Guard',front:60,side:0},
+    {kind:'guard',name:'R. Guard',front:34,side:48},
+    {kind:'archer',name:'L. Bow',front:-52,side:-29},
+    {kind:'archer',name:'R. Bow',front:-52,side:29},
   ];
   const RUNES = {
-    haste:{name:'疾行神符',color:'#f6d382'},
-    surge:{name:'回响神符',color:'#a79bff'},
-    heal:{name:'复苏神符',color:'#8cddac'},
+    haste:{name:'Haste Rune',color:'#f6d382'},
+    surge:{name:'Echo Rune',color:'#a79bff'},
+    heal:{name:'Renewal Rune',color:'#8cddac'},
   };
   const clamp = (n,min,max) => Math.max(min, Math.min(max,n));
   const d2 = (a,b) => (a.x-b.x)**2 + (a.y-b.y)**2;
@@ -790,13 +800,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const g={
       hero, faction, difficulty, chapter:CHAPTERS.indexOf(level), rng:seed||0x37a08f81,
       t:0, level:1, xp:0, kills:0, stage:'playing', enemies:[], drops:[], shots:[], meteors:[],
-      hazards:[], clones:[], blades:[], vortices:[], fx:[], events:[{text:'暮铁军已抵达'+level.name+'。',tone:'info'}],
+      hazards:[], clones:[], blades:[], vortices:[], fx:[], events:[{text:'The Duskiron army has reached '+level.name+'.',tone:'info'}],
       choices:[], draft:'', rerolls:2, queuedRelics:0, queuedArmories:0, spawnIn:.35, packIn:16, runeIn:26, eliteIndex:0,
       chests:level.chests.map(chest=>({...chest,opened:false})),
       traps:level.traps.map(trap=>({...trap,readyAt:trap.first??0,firesAt:0,pulsesLeft:0})),
       assaultIndex:0,assault:null,
       bossSpawned:false, bossWarning:false, nextId:1, rune:null,
-      signal:{title:level.name,body:'与友军守住阵线，击败本关首领',tone:'start',until:2.6},
+      signal:{title:level.name,body:'Hold the line with your squad and defeat the boss',tone:'start',until:2.6},
       flags:{hits:0,level:0,loot:0,hurt:0,evade:0,factionCast:0,commandCast:0,chest:0,trap:0},
       metrics:{damage:0,elites:0,evades:0},
       heroPos:{...level.start,hp:maxHp,maxHp,invuln:0,look:1,haste:0,surge:0,counter:0,storm:0,cold:0,whirl:null,
@@ -810,7 +820,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function createEndless(hero,seed,faction,difficulty) {
     const g=create(hero,seed,ENDLESS_MAP,faction,difficulty);
     g.endless={wave:1,nextAssault:44,nextElite:33,nextBoss:ENDLESS_BOSS_TIME,bossVisits:0,bosses:0};
-    g.signal={title:'无尽模式',body:'敌军会持续增援，每 30 秒进入下一波',tone:'start',until:2.8};
+    g.signal={title:'Endless Mode',body:'Reinforcements keep coming. A new wave starts every 30 seconds.',tone:'start',until:2.8};
     return g;
   }
   function stats(g) {
@@ -947,13 +957,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     e.hp-=damage;
     e.flash=.12;
     if(g.fx.length<110) fx(g,'text',e.x,e.y-e.r-4,.42,{
-      text:critical?'暴击 '+damage:damage,color:source==='ally'?'#aee8ca':source==='trap'?'#ffce80':critical?'#ffafd9':'#f8e3b2',critical,
+      text:critical?'CRIT '+damage:damage,color:source==='ally'?'#aee8ca':source==='trap'?'#ffce80':critical?'#ffafd9':'#f8e3b2',critical,
     });
     if(e.hp>0) {
       if(e.kind==='boss'&&!e.enraged&&e.hp/e.maxHp<=.48) {
         e.enraged=true;
-        signal(g,'首领狂暴','警戒范围扩大，留好闪避','danger',2.5);
-        tell(g,CHAPTERS[g.chapter].boss+'进入狂暴。','gold');
+        signal(g,'Boss enraged','Attack zones are larger. Save your dash.','danger',2.5);
+        tell(g,CHAPTERS[g.chapter].boss+' has enraged.','gold');
       }
       return;
     }
@@ -970,18 +980,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(e.kind==='elite') {
       g.metrics.elites+=1;
       dropAt(g,{kind:'relic',x:e.x+19,y:e.y-5});
-      tell(g,ENEMIES.elite.name+'倒下，留下一个战利宝匣。','gold');
+      tell(g,ENEMIES.elite.name+' fell and dropped a Loot Chest.','gold');
     } else if(e.kind==='boss') {
       if(!g.endless) {
         g.stage='won';
-        tell(g,CHAPTERS[g.chapter].boss+'已被击败。','gold');
+        tell(g,CHAPTERS[g.chapter].boss+' was defeated.','gold');
       } else {
         g.endless.bosses+=1;
         g.endless.nextBoss=Math.max(g.endless.nextBoss,g.t+24);
         g.bossSpawned=g.bossWarning=false;
         dropAt(g,{kind:'relic',x:e.x+22,y:e.y});
-        signal(g,'首领击退','拾取战利宝匣，准备下一轮增援','elite');
-        tell(g,CHAPTERS[g.chapter].boss+'已被击败，敌军仍在增援。','gold');
+        signal(g,'Boss defeated','Collect the Loot Chest and prepare for the next wave.','elite');
+        tell(g,CHAPTERS[g.chapter].boss+' was defeated. Reinforcements are still coming.','gold');
       }
     } else if(random(g)<.025) {
       dropAt(g,{kind:'heal',x:e.x+15,y:e.y+5});
@@ -1004,7 +1014,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         p.dash.avoided=true;
         g.metrics.evades+=1;
         g.flags.evade+=1;
-        fx(g,'text',p.x,p.y-29,.55,{text:'闪避',color:'#c9fae1'});
+        fx(g,'text',p.x,p.y-29,.55,{text:'Evaded',color:'#c9fae1'});
       }
       return false;
     }
@@ -1015,7 +1025,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const blocked=Math.min(pending,p.barrier.points);
       pending-=blocked;
       p.barrier.points-=blocked;
-      fx(g,'text',p.x,p.y-35,.44,{text:'格挡 '+blocked,color:'#f3dda3'});
+      fx(g,'text',p.x,p.y-35,.44,{text:'Blocked '+blocked,color:'#f3dda3'});
       if(p.barrier.points<=0) breakBarrier(g);
       if(!pending||g.stage!=='playing') {
         p.invuln=.29;
@@ -1034,7 +1044,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       p.resolveUsed=true;
       restore(g,PASSIVES.resolve.heal*p.passives.resolve,true);
       fx(g,'shieldWave',p.x,p.y,.45,{size:49,color:PASSIVES.resolve.hue});
-      tell(g,'不屈触发，恢复生命。','gold');
+      tell(g,'Resolve activated and restored health.','gold');
     }
     if(!p.hp) {
       g.stage='lost';
@@ -1078,9 +1088,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const remaining=Math.round(strength*DIFFICULTIES[g.difficulty].assaultSize);
       g.assault={remaining,spawnIn:time-g.t,lane,batch:0,until:time+12};
       const number=endless?String(g.assaultIndex):g.assaultIndex+' / '+ASSAULTS.length;
-      signal(g,'敌军合围 · '+number,
-        remaining+' 名敌兵将从两路抵达','danger',3.25);
-      tell(g,'侦察兵发现两路敌军正在集结。','gold');
+      signal(g,'Pincer Assault · '+number,
+        remaining+' enemies are approaching from two lanes.','danger',3.25);
+      tell(g,'Scouts spotted enemy reinforcements in two lanes.','gold');
     }
     const assault=g.assault;
     assault.spawnIn-=dt;
@@ -1108,7 +1118,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(g.bossSpawned) return;
     if(g.t>=endless.nextBoss-5&&!g.bossWarning) {
       g.bossWarning=true;
-      signal(g,'首领即将登场',map.boss, 'danger',5);
+      signal(g,'Boss incoming',map.boss, 'danger',5);
     }
     if(g.t<endless.nextBoss) return;
     g.bossSpawned=true;
@@ -1116,8 +1126,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     endless.nextBoss=g.t+ENDLESS_BOSS_TIME;
     const gate=map.lanes[1][g.heroPos.x>W/2?1:3];
     enemy(g,'boss',gate.x,gate.y);
-    signal(g,map.boss,'第 '+endless.bossVisits+' 次首领来袭','danger',3);
-    tell(g,map.boss+'现身。击退首领后战斗继续。','gold');
+    signal(g,map.boss,'Boss encounter '+endless.bossVisits,'danger',3);
+    tell(g,map.boss+' has arrived. The fight continues after the boss falls.','gold');
   }
   function spawns(g,dt) {
     const level=CHAPTERS[g.chapter], endless=g.endless;
@@ -1127,7 +1137,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(endless) {
       const wave=1+Math.floor(g.t/ENDLESS_WAVE_TIME);
       if(wave>endless.wave&&(!g.signal||g.signal.until<=g.t)) {
-        signal(g,'第 '+wave+' 波','敌军增援，攻击与生命继续增长','elite',2.15);
+        signal(g,'Wave '+wave,'Enemy reinforcements have more health and hit harder.','elite',2.15);
       }
       endless.wave=wave;
     }
@@ -1163,7 +1173,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         const kind=g.chapter===1&&i%2?'ranged':'vanguard';
         enemy(g,kind,from.x+(i%3-1)*20,from.y+(i<3?-10:15));
       }
-      if(g.t<20) tell(g,'前锋兵正从野区营地包抄。');
+      if(g.t<20) tell(g,'Vanguards are flanking from the jungle camps.');
     }
     const elites=[43,94,148,205,254];
     const eliteDue=endless?g.t>=endless.nextElite&&openEnemySlots(g)>0:phase>=elites[g.eliteIndex];
@@ -1171,27 +1181,27 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       spawnAtEdge(g,'elite');
       g.eliteIndex+=1;
       if(endless) endless.nextElite=g.t+Math.max(17,33-(endless.wave-1)*1.3);
-      tell(g,ENEMIES.elite.name+'带队入场。','gold');
-      signal(g,'精英来袭','击倒旗兵可拾取战利宝匣','elite');
+      tell(g,ENEMIES.elite.name+' has entered the field.','gold');
+      signal(g,'Elite incoming','Defeat the Standard-Bearer to claim a Loot Chest.','elite');
     }
     assaults(g,dt,level);
     if(g.runeIn<=0&&open) {
       g.runeIn=36;
       g.rune={...sample(g,level.runes),kind:sample(g,Object.keys(RUNES)),expires:g.t+24};
-      tell(g,'河道出现了'+RUNES[g.rune.kind].name+'。','info');
+      tell(g,'A '+RUNES[g.rune.kind].name+' has appeared by the river.','info');
     }
     if(g.rune && g.t>=g.rune.expires) g.rune=null;
     if(endless) {endlessBoss(g,level);return;}
     if(g.t>=level.limit-4&&!g.bossWarning) {
       g.bossWarning=true;
-      signal(g,'首领即将登场',level.boss,'danger',4.15);
+      signal(g,'Boss incoming',level.boss,'danger',4.15);
     }
     if(g.t>=level.limit && !g.bossSpawned) {
       g.bossSpawned=true;
       const gate=level.lanes[1][g.heroPos.x>W/2?1:3];
       enemy(g,'boss',gate.x,gate.y);
-      tell(g,level.boss+'现身！击败首领即可获胜。','gold');
-      signal(g,level.boss,'首领战','danger',3);
+      tell(g,level.boss+' has arrived. Defeat the boss to win.','gold');
+      signal(g,level.boss,'Boss fight','danger',3);
     }
   }
   function closest(g,origin,max=Infinity,skip=null) {
@@ -1207,7 +1217,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const unit=squadMember(g.heroPos,g.squad.units[index].slot,true);
     g.squad.units[index]=unit;
     fx(g,'rally',unit.x,unit.y,.62,{size:38,color:ALLIES[unit.kind].color});
-    tell(g,unit.slot.name+'已归队。','info');
+    tell(g,unit.slot.name+' has rejoined the squad.','info');
   }
   function allyArrow(g,ally,target,damage,color,blast=false) {
     g.shots.push({x:ally.x,y:ally.y,angle:angleTo(ally,target),targetId:target.id,life:1,
@@ -1286,7 +1296,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(ally.hp>0) return;
     ally.returnAt=g.t+REINFORCE_DELAY;
     fx(g,'burst',ally.x,ally.y,.44,{size:30,color:ALLIES[ally.kind].color});
-    tell(g,ally.slot.name+'倒下，将在 '+REINFORCE_DELAY+' 秒后归队。');
+    tell(g,ally.slot.name+' fell and will return in '+REINFORCE_DELAY+' seconds.');
   }
   function cluster(g,origin,range,radius) {
     const candidates=g.enemies.filter(enemy=>enemy.hp>0&&near(origin,enemy,range));
@@ -1574,17 +1584,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(kind==='skill') {
       p.skills[key]??={level:0,cd:.1,evolved:false};
       p.skills[key].level+=1;
-      tell(g,SKILLS[key].name+'达到 '+p.skills[key].level+' 级。');
+      tell(g,SKILLS[key].name+' reached level '+p.skills[key].level+'.');
     } else if(kind==='gear') {
       p.gear[key]=(p.gear[key]||0)+1;
       if(key==='heart') {p.maxHp+=16;p.hp+=16;}
-      tell(g,'获得'+GEAR[key].name+'，等级 '+p.gear[key]+'。');
+      tell(g,'Acquired '+GEAR[key].name+' (level '+p.gear[key]+').');
     } else if(kind==='passive') {
       p.passives[key]=(p.passives[key]??0)+1;
-      tell(g,'被动「'+PASSIVES[key].name+'」达到 '+p.passives[key]+' 级。','info');
+      tell(g,'Passive '+PASSIVES[key].name+' reached level '+p.passives[key]+'.','info');
     } else if(kind==='evolve') {
       p.skills[key].evolved=true;
-      tell(g,SKILLS[key].name+'进化为「'+SKILLS[key].evolve+'」。','gold');
+      tell(g,SKILLS[key].name+' evolved into '+SKILLS[key].evolve+'.','gold');
     } else p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.28));
     g.choices=[];
     g.draft='';
@@ -1606,7 +1616,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           if(p.gear.casket&&++p.xpFragments>=GEAR.casket.interval) {
             p.xpFragments=0;
             g.xp+=p.gear.casket;
-            fx(g,'text',p.x,p.y-26,.54,{text:'+'+p.gear.casket+' 经验',color:GEAR.casket.hue});
+            fx(g,'text',p.x,p.y-26,.54,{text:'+'+p.gear.casket+' XP',color:GEAR.casket.hue});
           }
         } else if(drop.kind==='heal') restore(g,24);
         else g.queuedRelics+=1;
@@ -1622,10 +1632,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(kind==='heal') {
         const ratio=.35+GEAR.compass.heal*rank;
         restore(g,Math.round(p.maxHp*ratio),true);
-        tell(g,RUNES[kind].name+'生效，回复量为最大生命的 '+percentage(ratio)+'。','info');
+        tell(g,RUNES[kind].name+' restores '+percentage(ratio)+' of max HP.','info');
       } else {
         p[kind]=12+GEAR.compass.extend*rank;
-        tell(g,RUNES[kind].name+'生效，持续 '+seconds(p[kind])+'。','info');
+        tell(g,RUNES[kind].name+' active for '+seconds(p[kind])+'.','info');
       }
       fx(g,'frost',p.x,p.y,.52,{size:63,color:RUNES[kind].color});
       g.rune=null;
@@ -1638,12 +1648,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       fx(g,'chestOpen',chest.x,chest.y,.66,{size:47,color:def.color});
       if(chest.kind==='armory') {
         g.queuedArmories+=1;
-        tell(g,'开启军械宝箱，可选装备或强化。','gold');
+        tell(g,'Armory Chest opened. Choose gear or an upgrade.','gold');
       } else {
         restore(g,def.heal,true);
         g.xp+=def.xp;
-        fx(g,'text',p.x,p.y-48,.62,{text:'+'+def.xp+' 经验',color:def.color});
-        tell(g,'开启补给宝箱，回复生命并获得 '+def.xp+' 点经验。','gold');
+        fx(g,'text',p.x,p.y-48,.62,{text:'+'+def.xp+' XP',color:def.color});
+        tell(g,'Supply Chest opened. Restored health and gained '+def.xp+' XP.','gold');
       }
     }
   }
@@ -2962,8 +2972,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const best=current??(index===0&&mode==='standard'?previousBest:null);
     $('record').hidden=!best;
     if(best) {
-      $('record-label').textContent=current?E.DIFFICULTIES[mode].name+'最佳':'旧版纪录';
-      $('record-text').textContent=best.win?(best.rank?best.rank+' 级':'已通关'):E.clock(best.time);
+      $('record-label').textContent=current?E.DIFFICULTIES[mode].name+' Best':'Legacy Record';
+      $('record-text').textContent=best.win?(best.rank?best.rank+' rank':'Cleared'):E.clock(best.time);
     }
   }
   function runResult() {
@@ -3001,7 +3011,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       button.innerHTML='<i aria-hidden="true"></i><span><strong>'+map.name+'</strong><small></small></span>';
       button.addEventListener('click',()=>{
         chapter=i;
-        announce(map.name+(unlocked(i)?'，可挑战':'，需先通关上一关'));
+        announce(map.name+(unlocked(i)?', available':'. Clear the previous stage first.'));
         draw();
         tone('select');
       });
@@ -3015,19 +3025,19 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       button.dataset.locked=locked;
       button.setAttribute('aria-pressed',i===chapter);
       const record=records[difficulty][i];
-      const status=locked?'未解锁':record?.win?(record.rank?record.rank+' 级通关':'已通关'):E.clock(E.CHAPTERS[i].limit);
+      const status=locked?'Locked':record?.win?(record.rank?record.rank+' rank':'Cleared'):E.clock(E.CHAPTERS[i].limit);
       button.querySelector('small').textContent=status;
-      button.setAttribute('aria-label','第 '+(i+1)+' 关 '+E.CHAPTERS[i].name+' '+status);
+      button.setAttribute('aria-label','Stage '+(i+1)+': '+E.CHAPTERS[i].name+' '+status);
     }
     const endless=isEndless(), ready=endless||unlocked(chapter);
     $('start').disabled=!faction||!ready;
-    $('start').textContent=endless?'开始无尽':ready?'挑战本关':'先通关上一关';
+    $('start').textContent=endless?'Start Endless':ready?'Start Battle':'Clear Previous Stage';
   }
   function modeUI() {
     const picker=$('mode-picker');
     picker.hidden=!!game;
     for(const button of picker.children) button.setAttribute('aria-pressed',button.dataset.mode===playMode);
-    label('mode-caption',game?.tutorial?'新手教程':isEndless()?'无尽生存':'关卡挑战');
+    label('mode-caption',game?.tutorial?'Tutorial':isEndless()?'Endless Survival':'Campaign');
   }
   function endlessHUD() {
     const active=isEndless(), run=game?.endless;
@@ -3035,8 +3045,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(!active) return;
     const record=endlessRecords[game?.difficulty??difficulty];
     const next=run?Math.ceil(E.ENDLESS_WAVE_TIME-game.t%E.ENDLESS_WAVE_TIME):0;
-    label('endless-detail',run?'下一波 '+next+' 秒':'灰桥前线');
-    label('endless-wave',run?'第 '+run.wave+' 波':'无时间上限');
+    label('endless-detail',run?'Next wave in '+next+'s':'Graybridge Front');
+    label('endless-wave',run?'Wave '+run.wave:'No time limit');
     label('endless-best-time',record?E.clock(record.time):'—');
     label('endless-best-kills',record?record.kills:'—');
   }
@@ -3053,7 +3063,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         difficulty=mode;
         write(difficultyKey,mode);
         draw();
-        announce('难度已设为'+profile.name+'。');
+        announce('Difficulty set to '+profile.name+'.');
         tone('select');
       });
       $('difficulties').append(button);
@@ -3072,20 +3082,20 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     $('tutorial-step').hidden=!lesson;
     if(!lesson||lastLesson===training.step) return;
     lastLesson=training.step;
-    label('tutorial-progress','新手教程 · '+(training.step+1)+' / '+E.LESSONS.length);
+    label('tutorial-progress','Tutorial · '+(training.step+1)+' / '+E.LESSONS.length);
     label('tutorial-title',lesson.title);
     label('tutorial-instruction',lesson.body);
-    announce(lesson.title+'。'+lesson.body);
+    announce(lesson.title+'. '+lesson.body);
   }
   function factionPerks(bonus) {
     const percent=n=>Math.round(n*100)+'%';
     return [
-      ['最大生命',bonus.hp&&'+'+bonus.hp],
-      ['减伤',bonus.armor&&'+'+bonus.armor],
-      ['移速',bonus.speed&&'+'+percent(bonus.speed)],
-      ['经验拾取范围',bonus.magnet&&'+'+bonus.magnet],
-      ['技能伤害',bonus.power&&'+'+percent(bonus.power)],
-      ['技能冷却',bonus.cooldown&&'−'+percent(bonus.cooldown)],
+      ['Max HP',bonus.hp&&'+'+bonus.hp],
+      ['Armor',bonus.armor&&'+'+bonus.armor],
+      ['Speed',bonus.speed&&'+'+percent(bonus.speed)],
+      ['XP pickup range',bonus.magnet&&'+'+bonus.magnet],
+      ['Skill damage',bonus.power&&'+'+percent(bonus.power)],
+      ['Skill cooldown',bonus.cooldown&&'−'+percent(bonus.cooldown)],
     ].filter(([,value])=>value);
   }
   function factionButtons() {
@@ -3097,13 +3107,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       button.style.setProperty('--faction',bonus.color);
       const perks=factionPerks(bonus).map(([label,value])=>
         '<span class="faction-perk"><span>'+label+'</span><b>'+value+'</b></span>').join('');
-      const spells='<span class="faction-kit"><span><small>自带</small>'+E.SKILLS[bonus.signature].name+'</span><span><small>升级</small>'+E.SKILLS[bonus.talent].name+'</span></span>';
+      const spells='<span class="faction-kit"><span><small>Start</small>'+E.SKILLS[bonus.signature].name+'</span><span><small>Lv. 2</small>'+E.SKILLS[bonus.talent].name+'</span></span>';
       button.innerHTML='<i class="faction-sigil" aria-hidden="true"></i><strong>'+bonus.name+'</strong><span class="faction-style">'+bonus.style+'</span>'+spells+'<span class="faction-values">'+perks+'</span>';
       button.addEventListener('click',()=>{
         faction=key;
         detail=null;
         draw();
-        announce('已选择'+bonus.name);
+        announce('Selected '+bonus.name);
         $('hero-title').focus({preventScroll:true});
         tone('select');
       });
@@ -3116,12 +3126,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     $('hero-step').hidden=!faction;
     $('faction-summary').hidden=!bonus;
     if(!bonus) return;
-    $('change-faction').textContent=bonus.name+' · 更换';
-    $('change-faction').setAttribute('aria-label','更换派系，当前为'+bonus.name);
+    $('change-faction').textContent=bonus.name+' · Change';
+    $('change-faction').setAttribute('aria-label','Change faction. Current faction: '+bonus.name);
     $('faction-summary').style.setProperty('--faction',bonus.color);
     $('faction-name').textContent=bonus.name;
     $('faction-perks').textContent=factionPerks(bonus).map(([label,value])=>label+' '+value).join(' · ');
-    $('faction-spells').textContent='专属 '+E.SKILLS[bonus.signature].name+' · '+E.SKILLS[bonus.talent].name;
+    $('faction-spells').textContent='Exclusive: '+E.SKILLS[bonus.signature].name+' · '+E.SKILLS[bonus.talent].name;
   }
   function heroButtons() {
     for(const [key,h] of Object.entries(E.HEROES)) {
@@ -3136,7 +3146,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       button.addEventListener('click',()=>{
         selected=key;
         detail=null;
-        announce('已选择'+h.name);
+        announce('Selected '+h.name);
         draw();
         tone('select');
       });
@@ -3149,27 +3159,27 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     return Object.values(E.SKILLS).filter(skill=>E.evolutionGear(skill).includes(key)&&(!skill.faction||skill.faction===active)).map(skill=>skill.name);
   }
   function recipe(skill) {
-    return E.evolutionGear(skill).map(key=>E.GEAR[key].name).join(' 或 ');
+    return E.evolutionGear(skill).map(key=>E.GEAR[key].name).join(' or ');
   }
   function buildText() {
-    if(!detail) return '点选图标查看效果与进化搭配。';
+    if(!detail) return 'Select an icon for details and evolution requirements.';
     const {kind,id}=detail, p=game?.heroPos;
     if(kind==='skill') {
       const skill=E.SKILLS[id], item=p?.skills[id];
       const description=skill.describe?.(item?.level??1)??skill.desc;
-      return item?.evolved?skill.evolve+' · '+skill.evolved:skill.name+' · '+description+' 满级搭配'+recipe(skill)+'可进化。';
+      return item?.evolved?skill.evolve+' · '+skill.evolved:skill.name+' · '+description+' At max level, pair with '+recipe(skill)+' to evolve.';
     }
     if(kind==='passive') {
       const passive=E.PASSIVES[id];
       let status='';
-      if(id==='resolve') status=p.resolveUsed?' 本局已触发。':' 本局可触发。';
-      if(id==='regrowth') status=' 进度 '+p.regrowthKills+' / '+passive.count+'。';
-      if(id==='focus'&&p.focusReady) status=' 已蓄势。';
+      if(id==='resolve') status=p.resolveUsed?' Used this run.':' Available this run.';
+      if(id==='regrowth') status=' Progress: '+p.regrowthKills+' / '+passive.count+'.';
+      if(id==='focus'&&p.focusReady) status=' Ready.';
       return passive.name+' · '+passive.describe(p.passives[id])+status;
     }
     const gear=E.GEAR[id], pairs=gearPairs(id);
-    const progress=id==='casket'?' 进度 '+p.xpFragments+' / '+gear.interval+'。':'';
-    return gear.name+' · '+gear.describe(p.gear[id])+progress+(pairs.length?' 可与'+pairs.join('、')+'搭配。':'');
+    const progress=id==='casket'?' Progress: '+p.xpFragments+' / '+gear.interval+'.':'';
+    return gear.name+' · '+gear.describe(p.gear[id])+progress+(pairs.length?' Pairs with '+pairs.join(', ')+'.':'');
   }
   function slotElements(items,kind) {
     const {defs,capacity}={
@@ -3186,7 +3196,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(kind==='passive') button.dataset.passive=id;
       button.style.setProperty('--tile',def.hue);
       const name=value.evolved?def.evolve:def.name;
-      button.setAttribute('aria-label',(def.faction?'派系技能 ':def.command?'指挥技能 ':'')+name+(value.evolved?'，已进化':' '+label+' 级'));
+      button.setAttribute('aria-label',(def.faction?'Faction skill ':def.command?'Command skill ':'')+name+(value.evolved?', evolved':', level '+label));
       button.title=name;
       button.innerHTML=def.mark+'<small>'+label+'</small>';
       button.addEventListener('click',()=>{
@@ -3235,8 +3245,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     label('build-hint',buildText());
     const map=E.CHAPTERS[arenaIndex()];
-    const objective=isEndless()?'尽量活下去，击退反复来袭的首领。':game?.bossSpawned?'击败现身的'+map.boss+'。':'撑到 '+E.clock(map.limit)+'，击败'+map.boss+'。';
-    label('goal',game?.tutorial?'完成五项实战练习。':objective);
+    const objective=isEndless()?'Survive as long as you can and repel returning bosses.':game?.bossSpawned?'Defeat '+map.boss+'.':'Survive until '+E.clock(map.limit)+' and defeat '+map.boss+'.';
+    label('goal',game?.tutorial?'Complete all five training exercises.':objective);
     $('chapter-hint').hidden=!!game?.tutorial;
     $('map-objectives').hidden=!!game?.tutorial;
     label('chapter-hint',map.hint);
@@ -3272,17 +3282,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(card.dataset.state!==state) card.dataset.state=state;
       card.style.setProperty('--hp',100*unit.hp/unit.maxHp+'%');
       const eta=Math.max(1,Math.ceil(unit.returnAt-game.t));
-      const text=unit.hp>0?String(unit.hp):eta+' 秒';
-      const details=unit.hp>0?unit.hp+' / '+unit.maxHp+' 生命'+(unit.shield?'，护盾 '+unit.shield.points:''):eta+' 秒后归队';
+      const text=unit.hp>0?String(unit.hp):eta+'s';
+      const details=unit.hp>0?unit.hp+' / '+unit.maxHp+' HP'+(unit.shield?', shield '+unit.shield.points:''):eta+'s until return';
       if(card.title!==details) {
         card.title=details;
-        card.setAttribute('aria-label',unit.slot.name+'，'+details);
+        card.setAttribute('aria-label',unit.slot.name+', '+details);
       }
       label('squad-hp-'+index,text);
     }
     rallyButton.disabled=!isPlaying()||rallyCooldown>0||!alive;
     rallyButton.style.setProperty('--charge',100*(1-rallyCooldown/E.RALLY_COOLDOWN)+'%');
-    label('rally-status',!alive?'待归队':rallyTime>0?'振奋':rallyCooldown>0?Math.ceil(rallyCooldown)+' 秒':'就绪');
+    label('rally-status',!alive?'Returning':rallyTime>0?'Boosted':rallyCooldown>0?Math.ceil(rallyCooldown)+'s':'Ready');
   }
   function combatHUD(map) {
     const dash=$('dash');
@@ -3292,12 +3302,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     dash.disabled=cooldown>0;
     dash.classList.toggle('charging',cooldown>0);
     dash.style.setProperty('--charge',100*(1-cooldown/dashPeriod)+'%');
-    label('dash-status',cooldown>0?(Math.ceil(cooldown*10)/10).toFixed(1)+' 秒':'就绪');
+    label('dash-status',cooldown>0?(Math.ceil(cooldown*10)/10).toFixed(1)+'s':'Ready');
     const boss=game?.bossSpawned?game.enemies.find(enemy=>enemy.kind==='boss'&&enemy.hp>0):null;
     $('boss-hud').hidden=!boss;
     if(boss) {
       label('boss-name',map.boss);
-      label('boss-phase',boss.enraged?'狂暴':'首领');
+      label('boss-phase',boss.enraged?'Enraged':'Boss');
       $('boss-hud').classList.toggle('enraged',!!boss.enraged);
       bar('boss-bar',Math.ceil(boss.hp),boss.maxHp);
     }
@@ -3315,14 +3325,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       $('alert-title').textContent=alert.title;
       $('alert-body').textContent=alert.body;
       if(alert.tone!=='start') {
-        announce(alert.title+'。'+alert.body);
+        announce(alert.title+'. '+alert.body);
         tone(game.bossWarning&&alert.tone==='danger'?'boss':'wave');
       }
     }
   }
   function hud() {
     const map=E.CHAPTERS[arenaIndex()];
-    label('map-name',game?.tutorial?'训练场':map.name);
+    label('map-name',game?.tutorial?'Training Grounds':map.name);
     $('time-limit').hidden=!!game?.tutorial||isEndless();
     label('time-limit','/ '+E.clock(map.limit));
     label('time',E.clock(game?.tutorial||game?.endless?game.t:Math.min(game?.t??0,map.limit)));
@@ -3330,7 +3340,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(game) {
       const p=game.heroPos, level=game.level, need=E.need(level);
       $('shield-amount').hidden=!p.barrier;
-      if(p.barrier) label('shield-amount','护盾 '+Math.ceil(p.barrier.points));
+      if(p.barrier) label('shield-amount','Shield '+Math.ceil(p.barrier.points));
       label('hp-text',Math.ceil(p.hp)+' / '+p.maxHp);
       label('xp-text',Math.min(game.xp,need)+' / '+need);
       label('level',level);
@@ -3348,20 +3358,20 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function choiceInfo(choice) {
     const p=game.heroPos,{kind,key}=choice;
-    if(kind==='heal') return {name:'回春药剂',label:'恢复',mark:'愈',hue:'#9fdaa7',desc:'恢复 28% 最大生命。'};
+    if(kind==='heal') return {name:'Health Potion',label:'Recovery',mark:'+',hue:'#9fdaa7',desc:'Restore 28% of max HP.'};
     if(kind==='gear') {
       const gear=E.GEAR[key], lv=p.gear[key]||0;
-      return {...gear,label:lv?'装备 · '+(lv+1)+' 级':'新装备',desc:gear.describe(lv+1),pair:gearPairs(key).join('、')};
+      return {...gear,label:lv?'Gear · Lv. '+(lv+1):'New Gear',desc:gear.describe(lv+1),pair:gearPairs(key).join(', ')};
     }
     if(kind==='passive') {
       const passive=E.PASSIVES[key], lv=p.passives[key]??0;
-      return {...passive,label:lv?'被动 · '+(lv+1)+' 级':'新被动',desc:passive.describe(lv+1)};
+      return {...passive,label:lv?'Passive · Lv. '+(lv+1):'New Passive',desc:passive.describe(lv+1)};
     }
     const skill=E.SKILLS[key];
-    if(kind==='evolve') return {...skill,name:skill.evolve,label:skill.faction?'派系进化':skill.command?'指挥进化':'技能进化',desc:skill.evolved};
+    if(kind==='evolve') return {...skill,name:skill.evolve,label:skill.faction?'Faction Evolution':skill.command?'Command Evolution':'Skill Evolution',desc:skill.evolved};
     const lv=p.skills[key]?.level||0;
-    const tag=skill.faction?'派系技能':skill.command?'指挥技能':lv?'技能':'新技能';
-    return {...skill,label:tag+(lv?' · '+(lv+1)+' 级':''),desc:skill.describe?.(lv+1)??skill.desc,pair:recipe(skill)};
+    const tag=skill.faction?'Faction Skill':skill.command?'Command Skill':lv?'Skill':'New Skill';
+    return {...skill,label:tag+(lv?' · Lv. '+(lv+1):''),desc:skill.describe?.(lv+1)??skill.desc,pair:recipe(skill)};
   }
   function pick(index) {
     if(!game||!E.choose(game,index)) return;
@@ -3391,53 +3401,53 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const treasure=game.draft!=='level';
       const cards=game.choices.map((choice,i)=>{
         const c=choiceInfo(choice);
-        const pairing=c.pair?'<span class="choice-pair">搭配 '+c.pair+'</span>':'';
+        const pairing=c.pair?'<span class="choice-pair">Pairs with '+c.pair+'</span>':'';
         return '<button type="button" class="choice" data-choice="'+i+'" style="--tile:'+c.hue+'"><kbd class="choice-key" aria-hidden="true">'+(i+1)+'</kbd><span class="choice-mark" aria-hidden="true">'+c.mark+'</span><span class="choice-kind">'+c.label+'</span><strong>'+c.name+'</strong><small>'+c.desc+'</small>'+pairing+'</button>';
       }).join('');
-      const name=game.draft==='armory'?'开启军械宝箱':treasure?'开启战利宝匣':'升级至 '+game.level+' 级';
-      const redraw=treasure||game.tutorial?'':'<button id="reroll" class="subtle reroll" title="按 R 重掷" type="button"'+(E.canReroll(game)?'':' disabled')+'>重掷 <b>'+game.rerolls+' / 2</b></button>';
+      const name=game.draft==='armory'?'Open Armory Chest':treasure?'Open Loot Chest':'Level Up · '+game.level;
+      const redraw=treasure||game.tutorial?'':'<button id="reroll" class="subtle reroll" title="Press R to reroll" type="button"'+(E.canReroll(game)?'':' disabled')+'>Reroll <b>'+game.rerolls+' / 2</b></button>';
       dialog.innerHTML='<h2 id="run-title">'+name+'</h2><div class="choices" style="--choice-count:'+game.choices.length+'">'+cards+'</div>'+redraw;
       dialog.querySelectorAll('[data-choice]').forEach(el=>el.addEventListener('click',()=>pick(Number(el.dataset.choice))));
       buttonInDialog('reroll',rerollChoices);
       announce(name);
     } else if(mode==='paused') {
       const lesson=Boolean(game.tutorial);
-      const exitText=lesson?'退出教程':game.endless?'结束本局':'返回选关';
-      dialog.innerHTML='<h2 id="run-title">'+(lesson?'教程已暂停':'战斗已暂停')+'</h2><div class="modal-buttons"><button class="primary" id="continue" type="button">'+(lesson?'继续练习':'继续战斗')+'</button><button class="subtle" id="pause-guide" type="button">玩法指南</button><button class="subtle" id="exit" type="button">'+exitText+'</button></div>';
+      const exitText=lesson?'Exit Tutorial':game.endless?'End Run':'Back to Mode Select';
+      dialog.innerHTML='<h2 id="run-title">'+(lesson?'Tutorial Paused':'Battle Paused')+'</h2><div class="modal-buttons"><button class="primary" id="continue" type="button">'+(lesson?'Resume Tutorial':'Resume Battle')+'</button><button class="subtle" id="pause-guide" type="button">How to Play</button><button class="subtle" id="exit" type="button">'+exitText+'</button></div>';
       buttonInDialog('continue',()=>pause(false));
       buttonInDialog('pause-guide',()=>guide.showModal());
       buttonInDialog('exit',lesson?quitTutorial:game.endless?endEndless:lobby);
     } else if(mode==='trained') {
       tutorialSeen=true;
       write(tutorialKey,'done');
-      dialog.innerHTML='<h2 id="run-title">教程完成</h2><p>选择难度和英雄，开始你的第一场战斗。</p><div class="modal-buttons"><button class="primary" id="exit" type="button">返回选关</button><button class="subtle" id="replay" type="button">再练一次</button></div>';
+      dialog.innerHTML='<h2 id="run-title">Tutorial Complete</h2><p>Choose a difficulty and a hero to start your first battle.</p><div class="modal-buttons"><button class="primary" id="exit" type="button">Back to Mode Select</button><button class="subtle" id="replay" type="button">Practice Again</button></div>';
       buttonInDialog('exit',lobby);
       buttonInDialog('replay',startTutorial);
       tone('won');
-      announce('新手教程完成。');
+      announce('Tutorial complete.');
     } else if(mode==='lost'&&game.endless) {
       saveEndlessRecord();
       const record=endlessRecords[game.difficulty];
-      const results=[['本局生存',E.clock(game.t)],['本局击杀',game.kills],['抵达波次',game.endless.wave],
-        ['最长生存',E.clock(record.time)],['最高击杀',record.kills],['击退首领',game.endless.bosses]];
+      const results=[['Survival Time',E.clock(game.t)],['Kills This Run',game.kills],['Wave Reached',game.endless.wave],
+        ['Longest Survival',E.clock(record.time)],['Most Kills',record.kills],['Bosses Defeated',game.endless.bosses]];
       const scores=results.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
-      dialog.innerHTML='<h2 id="run-title">无尽结算</h2><p class="run-difficulty">'+E.DIFFICULTIES[game.difficulty].name+'难度</p><dl class="run-results">'+scores+'</dl><div class="modal-buttons"><button class="primary" id="replay" type="button">再战无尽</button><button class="subtle" id="exit" type="button">返回选关</button></div>';
+      dialog.innerHTML='<h2 id="run-title">Endless Results</h2><p class="run-difficulty">'+E.DIFFICULTIES[game.difficulty].name+' Difficulty</p><dl class="run-results">'+scores+'</dl><div class="modal-buttons"><button class="primary" id="replay" type="button">Play Endless Again</button><button class="subtle" id="exit" type="button">Back to Mode Select</button></div>';
       buttonInDialog('replay',start);
       buttonInDialog('exit',lobby);
       tone('lose');
-      announce('无尽结算。本局生存 '+E.clock(game.t)+'，击杀 '+game.kills+'。');
+      announce('Endless results. Survived '+E.clock(game.t)+' with '+game.kills+' kills.');
     } else if(mode==='won'||mode==='lost') {
       storeRecord();
       const won=mode==='won';
       const map=E.CHAPTERS[game.chapter];
       const next=won&&game.chapter+1<E.CHAPTERS.length;
-      const title=won?(next?'击败'+map.boss:'战役通关'):'战斗结束';
-      const nextButton=next?'<button class="primary" id="next-chapter" type="button">下一关 · '+E.CHAPTERS[game.chapter+1].name+'</button>':'';
+      const title=won?(next?'Defeated '+map.boss:'Campaign Complete'):'Battle Over';
+      const nextButton=next?'<button class="primary" id="next-chapter" type="button">Next: '+E.CHAPTERS[game.chapter+1].name+'</button>':'';
       const {rank,evolved}=runResult();
-      const results=[['存活',E.clock(game.t)],['全队 / 友军击倒',game.kills+' / '+game.squad.kills],['技能进化',evolved],['有效闪避',game.metrics.evades],['承伤',game.metrics.damage],['等级',game.level]];
+      const results=[['Survival Time',E.clock(game.t)],['Total / Ally Kills',game.kills+' / '+game.squad.kills],['Evolved Skills',evolved],['Successful Dodges',game.metrics.evades],['Damage Taken',game.metrics.damage],['Level',game.level]];
       const scores=results.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
-      const resultRank=rank?'<span class="run-rank" title="评级取决于剩余生命和技能进化数">'+rank+' 级</span>':'';
-      dialog.innerHTML='<div class="result-head"><h2 id="run-title">'+title+'</h2>'+resultRank+'</div><p class="run-difficulty">'+E.DIFFICULTIES[game.difficulty].name+'难度</p><dl class="run-results">'+scores+'</dl><div class="modal-buttons">'+nextButton+'<button class="'+(next?'subtle':'primary')+'" id="replay" type="button">再次出战</button><button class="subtle" id="exit" type="button">返回选关</button></div>';
+      const resultRank=rank?'<span class="run-rank" title="Rank depends on remaining health and skills evolved">'+rank+' rank</span>':'';
+      dialog.innerHTML='<div class="result-head"><h2 id="run-title">'+title+'</h2>'+resultRank+'</div><p class="run-difficulty">'+E.DIFFICULTIES[game.difficulty].name+' Difficulty</p><dl class="run-results">'+scores+'</dl><div class="modal-buttons">'+nextButton+'<button class="'+(next?'subtle':'primary')+'" id="replay" type="button">Play Again</button><button class="subtle" id="exit" type="button">Back to Mode Select</button></div>';
       buttonInDialog('next-chapter',()=>{
         chapter=game.chapter+1;
         lobby();
@@ -3445,7 +3455,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       buttonInDialog('replay',lobby);
       buttonInDialog('exit',lobby);
       tone(won?'won':'lose');
-      announce(next?'战斗胜利，已解锁'+E.CHAPTERS[game.chapter+1].name+'。':title+'。');
+      announce(next?'Victory. Unlocked '+E.CHAPTERS[game.chapter+1].name+'.':title+'.');
     } else dialog.replaceChildren();
     if(!overlay.hidden&&!guide.open) dialog.focus({preventScroll:true});
   }
@@ -3455,7 +3465,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     field.classList.toggle('lobby-open',mode==='lobby');
     field.classList.toggle('faction-open',mode==='lobby'&&!faction);
     $('pause').hidden=!game||game.stage!=='playing';
-    $('pause').textContent=paused?'继续':'暂停';
+    $('pause').textContent=paused?'Resume':'Pause';
     $('run-bars').hidden=!game;
     $('arena-legend').hidden=!!game;
     Audio.setScene(mode==='playing'&&game.bossSpawned?'boss':mode);
@@ -3472,8 +3482,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function tone(kind) { Audio.play(kind); }
   function soundUI() {
     $('sound').setAttribute('aria-pressed',sound);
-    $('sound').setAttribute('aria-label',sound?'关闭声音':'开启声音');
-    $('sound-text').textContent=sound?'声音开启':'声音关闭';
+    $('sound').setAttribute('aria-label',sound?'Mute sound':'Unmute sound');
+    $('sound-text').textContent=sound?'Sound on':'Sound off';
     Audio.setEnabled(sound);
   }
   function clearInput() {
@@ -3560,7 +3570,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function rallySquad() {
     if(!isPlaying()||!E.rally(game)) return;
     tone('rally');
-    announce('友军正在集结，回复生命并加快攻击。');
+    announce('Squad rallied. Allies heal and attack faster.');
     squadHUD();
   }
   function loop(now) {
@@ -3602,7 +3612,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   $('start').addEventListener('click',start);
   for(const button of $('mode-picker').children) button.addEventListener('click',()=>{
     playMode=button.dataset.mode;
-    announce(playMode==='endless'?'已选择无尽模式。':'已选择战役模式。');
+    announce(playMode==='endless'?'Endless mode selected.':'Campaign mode selected.');
     draw();
     tone('select');
   });
