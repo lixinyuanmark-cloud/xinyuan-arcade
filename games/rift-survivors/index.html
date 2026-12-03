@@ -217,6 +217,8 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .campaign-front { --front:#e1c68c; display:grid; gap:1px; padding:4px 6px; border:1px solid #455847; border-left:3px solid var(--front); border-radius:3px; background:#151f18; line-height:1.25; }
 .campaign-front[data-pressure="held"] { --front:#91d8ab; }
 .campaign-front[data-pressure="under-fire"] { --front:#f0a094; }
+.practice-board { border-block:1px solid #53694d; }
+.practice-board .campaign-front[data-training-target="true"] { outline:1px solid #e3c78a; outline-offset:-1px; background:#25291e; }
 .campaign-front strong { color:#e6e6d3; font-size:.76rem; }
 .campaign-front span { color:var(--front); font-size:.69rem; }
 .squad-strip { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:8px 12px; border-top:1px solid #3c503e; background:#202c24; }
@@ -484,7 +486,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           <div><small>Most Kills</small><strong id="endless-best-kills">—</strong></div>
         </div>
         <div id="tutorial-invite" class="tutorial-invite" hidden>
-          <span>First run? Practice moving, dashing, and picking upgrades.</span>
+          <span>Practice the basics, then come to the aid of an allied front.</span>
           <div><button id="begin-tutorial" class="subtle tutorial-start" type="button">Start Tutorial</button><button id="skip-tutorial" class="subtle" type="button">Skip Tutorial</button></div>
         </div>
         <div id="tutorial-step" class="tutorial-step" hidden>
@@ -602,15 +604,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const SKILL_LIMIT=6, GEAR_LIMIT=6, PASSIVE_LIMIT=3;
   const DIFFICULTIES={
     relaxed:{name:'Relaxed',desc:'More health, fewer enemies, and lighter hits',heroHp:1.18,enemyHp:.86,bossHp:.82,enemyDamage:.76,spawnInterval:1.18,assaultSize:.78},
-    standard:{name:'Standard',desc:'The original combat balance',heroHp:1,enemyHp:1,bossHp:1,enemyDamage:1,spawnInterval:1,assaultSize:1},
+    standard:{name:'Standard',desc:'Balanced enemy numbers and strength',heroHp:1,enemyHp:1,bossHp:1,enemyDamage:1,spawnInterval:1,assaultSize:1},
     challenge:{name:'Challenge',desc:'Faster enemy waves and tougher bosses',heroHp:1,enemyHp:1.18,bossHp:1.24,enemyDamage:1.22,spawnInterval:.86,assaultSize:1.22},
   };
   const LESSONS=[
-    {title:'Move to the flag',body:'Use WASD or the arrow keys to move. On a touchscreen, drag on the battlefield.'},
-    {title:'Dash out of the warning circle',body:'Press Space or tap Dash while inside the circle to dash out. You are invulnerable while dashing.'},
-    {title:'Defeat a soldier and level up',body:'Approach the training soldier. Skills fire automatically. Pick up the XP, then choose an upgrade.'},
-    {title:'Rally your squad',body:'Press Q or tap Rally to regroup your squad, heal allies, and speed up their attacks.'},
-    {title:'Open a supply chest',body:'Walk up to the glowing chest to open it. Supply chests restore health and grant XP.'},
+    {id:'move',title:'Move to the flag',body:'Use WASD or the arrow keys. On a touch screen, drag on the battlefield.'},
+    {id:'dash',title:'Dash out of the warning circle',body:'Press Space or tap Dash to get out of the red circle. You cannot take damage during a dash.'},
+    {id:'upgrade',title:'Defeat a soldier and level up',body:'Get close to the training soldier and let your skills fire automatically. Pick up its XP and choose an upgrade.'},
+    {id:'supplies',title:'Resupply before the fight',body:'Walk to the glowing Supply Chest to recover health and gain XP.'},
+    {id:'front',title:'Reinforce the bottom lane',body:'Check the front-line panel. The bottom lane is under pressure. Move to the marked flag on the lowest road.'},
+    {id:'rally',title:'Rally the front line',body:'Press Q or tap Rally below the battlefield. Every standing ally recovers up to 22 HP and briefly attacks faster.'},
+    {id:'fight',title:'Repel the reinforcements',body:'Advance along the bottom lane with your allies. Clear both enemy waves to complete the drill.'},
   ];
   const ASSAULTS=[{phase:36,count:18},{phase:78,count:24},{phase:126,count:30},{phase:182,count:36},{phase:274,count:42}];
   const points = pairs => pairs.map(([x,y])=>({x,y}));
@@ -874,10 +878,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const maxHp=archer?42:65;
     return {...unit,x,y:post.y+rank*32,look:1,hp:maxHp,maxHp,lane,cd:.3+row*.23+Math.abs(rank)*.12};
   }
+  function makeFronts(map) {
+    return map.lanes.map(route=>({route,flag:route[2],allies:0,enemies:0,pressure:'contested',pending:0,rank:0}));
+  }
   function createCampaign(hero,seed,chapter,faction,difficulty) {
     const g=create(hero,seed,chapter,faction,difficulty);
     const map=CHAPTERS[g.chapter], size=campaignWaveSize(g.chapter,g.difficulty);
-    const fronts=map.lanes.map(route=>({route,flag:route[2],allies:COMPANY_SIZE,enemies:size,pressure:'contested',pending:0,rank:0}));
+    const fronts=makeFronts(map);
     g.campaign={fronts,wave:1,nextWave:13*DIFFICULTIES[g.difficulty].spawnInterval,dispatchAt:0,friendly:COMPANY_SIZE*fronts.length+SQUAD_ROSTER.length,hostile:0,fallen:0};
     for(const [lane,front] of fronts.entries()) {
       for(let i=0;i<COMPANY_SIZE;i+=1) {
@@ -919,7 +926,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const length=Math.hypot(x,y);
     const direction=length>.12?{x:x/length,y:y/length}:p.heading;
     p.dash={...direction,time:DASH_DURATION,trail:0,avoided:false};
-    if(g.tutorial?.step===1) {
+    if(lessonId(g)==='dash') {
       const warning=g.hazards.find(hazard=>hazard.practice);
       if(warning&&near(p,warning,warning.radius)) g.tutorial.escapedFrom=warning;
     }
@@ -932,6 +939,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function rally(g) {
     const {squad,heroPos:p}=g;
     if(g.stage!=='playing'||squad.rallyCooldown>0||!squad.units.some(ally=>ally.hp>0)) return false;
+    if(g.tutorial?.holdCombat&&lessonId(g)!=='rally') return false;
     squad.rallyTime=RALLY_DURATION;
     squad.rallyCooldown=RALLY_COOLDOWN;
     fx(g,'rally',p.x,p.y,.72,{size:128,color:'#a0e7bd'});
@@ -969,9 +977,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     unit.look=-1;
     return unit;
   }
+  function lessonId(g) {
+    return LESSONS[g.tutorial?.step]?.id;
+  }
   function createTutorial() {
     const g=create('blade',273,0,'iron');
-    g.tutorial={step:0,target:{x:573,y:328},escapedFrom:null};
+    g.tutorial={step:0,target:{x:573,y:328},escapedFrom:null,holdCombat:false,focusLane:null};
     g.squad.units=[];
     g.traps=[];
     g.chests=[];
@@ -983,49 +994,114 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function practicePoint(p,offset) {
     return {x:p.x+(p.x+offset<=W-36?offset:-offset),y:p.y};
   }
+  function practiceWave(g) {
+    const {focusLane}=g.tutorial;
+    const front=g.campaign.fronts[focusLane];
+    const {x,y}=front.flag;
+    const first=g.campaign.wave===1, size=first?6:4;
+    for(let i=0;i<size;i+=1) {
+      const kind=i===size-1?'ranged':i===size-2?'vanguard':'melee';
+      const soldier=enemy(g,kind,x+(first?72:161)+Math.floor(i/3)*38,y+(i%3-1)*38,[front.flag]);
+      soldier.front=front;
+      soldier.hp=soldier.maxHp=kind==='melee'?27:32;
+      soldier.look=-1;
+      soldier.xp=0;
+    }
+    campaignCensus(g);
+  }
+  function prepareFrontPractice(g) {
+    const fronts=makeFronts(CHAPTERS[g.chapter]);
+    g.campaign={fronts,wave:1,friendly:0,hostile:0,fallen:0};
+    const {tutorial,heroPos:p}=g;
+    tutorial.holdCombat=true;
+    tutorial.focusLane=fronts.length-1;
+    const flag=fronts[tutorial.focusLane].flag;
+    tutorial.target={x:flag.x-24,y:flag.y};
+    g.squad.units=SQUAD_ROSTER.map(slot=>squadMember(p,slot));
+    for(const [lane,front] of fronts.entries()) {
+      const focus=lane===tutorial.focusLane, size=focus?2:4;
+      for(let i=0;i<size;i+=1) {
+        const slot={lane,row:0,rank:i-(size-1)/2,kind:i===size-1?'archer':'guard'};
+        const ally=companyMember(g,slot);
+        ally.x=front.flag.x-(slot.kind==='archer'?62:42);
+        ally.y=front.flag.y+slot.rank*31;
+        if(focus) ally.hp-=24;
+        g.squad.units.push(ally);
+      }
+    }
+    practiceWave(g);
+  }
   function advanceLesson(g) {
     const {tutorial,heroPos:p}=g;
     tutorial.step+=1;
     tutorial.target=null;
-    if(tutorial.step===1) p.dashCooldown=0;
-    if(tutorial.step===2) {
-      g.hazards=[];
-      p.invuln=0;
-      const point=practicePoint(p,152);
-      const dummy=enemy(g,'melee',point.x,point.y);
-      dummy.hp=dummy.maxHp=18;
-      dummy.stun=Infinity;
-      dummy.xp=need(g.level);
+    switch(lessonId(g)) {
+      case 'dash':
+        p.dashCooldown=0;
+        break;
+      case 'upgrade': {
+        g.hazards=[];
+        p.invuln=0;
+        const point=practicePoint(p,152);
+        const dummy=enemy(g,'melee',point.x,point.y);
+        dummy.hp=dummy.maxHp=18;
+        dummy.stun=Infinity;
+        dummy.xp=need(g.level);
+        break;
+      }
+      case 'supplies': {
+        p.hp=p.maxHp-CHESTS.supply.heal;
+        tutorial.target=practicePoint(p,112);
+        g.chests=[{...tutorial.target,kind:'supply',opened:false}];
+        break;
+      }
+      case 'front':
+        prepareFrontPractice(g);
+        break;
+      case 'fight':
+        tutorial.holdCombat=false;
+        break;
+      case undefined:
+        g.stage='trained';
+        break;
     }
-    if(tutorial.step===3) {
-      g.squad.units=SQUAD_ROSTER.map(slot=>squadMember(p,slot));
-      g.squad.units[0].hp-=22;
-    }
-    if(tutorial.step===4) {
-      const target=practicePoint(p,112);
-      tutorial.target=target;
-      g.chests=[{...target,kind:'supply',opened:false}];
-    }
-    if(tutorial.step===LESSONS.length) g.stage='trained';
   }
   function updateTutorial(g) {
     const {tutorial,heroPos:p}=g;
-    if(tutorial.step===0&&near(p,tutorial.target,29)) {
-      advanceLesson(g);
-    }
-    if(tutorial.step===1) {
-      const attempt=tutorial.escapedFrom;
-      if(attempt&&p.dash&&(!near(p,attempt,attempt.radius)||p.dash.avoided)) {
-        advanceLesson(g);
-      } else if(!g.hazards.length) {
-        const duration=1.85;
-        g.hazards.push({x:p.x,y:p.y,radius:72,time:duration,duration,damage:12,color:'#ef8055',team:'enemy',practice:true});
-        tutorial.escapedFrom=null;
+    switch(lessonId(g)) {
+      case 'move':
+      case 'front':
+        if(near(p,tutorial.target,30)) advanceLesson(g);
+        break;
+      case 'dash': {
+        const attempt=tutorial.escapedFrom;
+        if(attempt&&p.dash&&(!near(p,attempt,attempt.radius)||p.dash.avoided)) {
+          advanceLesson(g);
+        } else if(!g.hazards.length) {
+          const duration=1.85;
+          g.hazards.push({x:p.x,y:p.y,radius:72,time:duration,duration,damage:12,color:'#ef8055',team:'enemy',practice:true});
+          tutorial.escapedFrom=null;
+        }
+        break;
       }
+      case 'upgrade':
+        if(g.level>1) advanceLesson(g);
+        break;
+      case 'supplies':
+        if(g.chests[0].opened) advanceLesson(g);
+        break;
+      case 'rally':
+        if(g.squad.rallyTime>0) advanceLesson(g);
+        break;
+      case 'fight':
+        if(g.campaign.hostile) break;
+        if(g.campaign.wave===1) {
+          g.campaign.wave=2;
+          practiceWave(g);
+          signal(g,'Reinforcements incoming','A second enemy wave is entering the bottom lane.','danger',2.5);
+        } else advanceLesson(g);
+        break;
     }
-    if(tutorial.step===2&&g.level>1) advanceLesson(g);
-    if(tutorial.step===3&&g.squad.rallyTime>0) advanceLesson(g);
-    if(tutorial.step===4&&g.chests[0].opened) advanceLesson(g);
   }
   function dropAt(g,drop) {
     if(g.endless||g.campaign) drop.expires=g.t+(drop.kind==='relic'?90:55);
@@ -1066,7 +1142,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       restore(g,PASSIVES.regrowth.heal*p.passives.regrowth,true);
     }
     fx(g,'burst',e.x,e.y,.38,{size:e.r+14,color:ENEMIES[e.kind].color});
-    dropAt(g,{kind:'xp',x:e.x,y:e.y,value:e.xp??ENEMIES[e.kind].xp});
+    const xp=e.xp??ENEMIES[e.kind].xp;
+    if(xp>0) dropAt(g,{kind:'xp',x:e.x,y:e.y,value:xp});
     if(e.kind==='elite') {
       g.metrics.elites+=1;
       dropAt(g,{kind:'relic',x:e.x+19,y:e.y-5});
@@ -2250,24 +2327,26 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     for(const f of g.fx) f.age+=dt;
     g.fx=g.fx.filter(f=>f.age<f.life);
     if(!g.tutorial) spawns(g,dt);
-    for(const [key,skill] of Object.entries(p.skills)) {
-      if(g.stage!=='playing') break;
-      skill.cd-=dt;
-      if(skill.cd<=0) {
-        const def=SKILLS[key];
-        const cast=fire(g,key,skill,stat);
-        skill.cd=cast?def.delay*stat.cooldown:.13;
-        if(cast&&!def.support) p.focusReady=false;
-        if(cast&&def.command) g.flags.commandCast+=1;
+    if(!g.tutorial?.holdCombat) {
+      for(const [key,skill] of Object.entries(p.skills)) {
+        if(g.stage!=='playing') break;
+        skill.cd-=dt;
+        if(skill.cd<=0) {
+          const def=SKILLS[key];
+          const cast=fire(g,key,skill,stat);
+          skill.cd=cast?def.delay*stat.cooldown:.13;
+          if(cast&&!def.support) p.focusReady=false;
+          if(cast&&def.command) g.flags.commandCast+=1;
+        }
       }
+      if(g.stage==='playing') movingSpells(g,dt);
+      if(g.stage==='playing'&&g.faction) factionEffects(g,dt);
+      if(g.stage==='playing') updateSquad(g,dt,stat.speed);
+      if(g.stage==='playing') enemies(g,dt);
+      if(g.stage==='playing') projectiles(g,dt);
+      if(g.stage==='playing') updateTraps(g);
+      if(g.clones.length) g.clones=g.clones.filter(liveClone);
     }
-    if(g.stage==='playing') movingSpells(g,dt);
-    if(g.stage==='playing'&&g.faction) factionEffects(g,dt);
-    if(g.stage==='playing') updateSquad(g,dt,stat.speed);
-    if(g.stage==='playing') enemies(g,dt);
-    if(g.stage==='playing') projectiles(g,dt);
-    if(g.stage==='playing') updateTraps(g);
-    if(g.clones.length) g.clones=g.clones.filter(liveClone);
     if(g.campaign) campaignCensus(g);
     if(g.stage==='playing') handleDrops(g,dt,stat);
     nextDraft(g);
@@ -3156,7 +3235,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const keyVectors={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
   const down=new Set();
   const soundKey='rift-survivors-sound-v1', oldRecordKey='rift-survivors-best-v1';
-  const difficultyKey='rift-survivors-difficulty-v1', tutorialKey='rift-survivors-tutorial-v1';
+  const difficultyKey='rift-survivors-difficulty-v1', tutorialKey='rift-survivors-tutorial-v2';
   const difficultyModes=Object.keys(E.DIFFICULTIES);
   const chapterRecordKey=(index,mode)=>'rift-survivors-chapter-v1-'+index+(mode==='standard'?'':'-'+mode);
   const endlessRecordKey=mode=>'rift-survivors-endless-v1-'+mode;
@@ -3293,8 +3372,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     label('mode-caption',game?.tutorial?'Tutorial':isEndless()?'Endless Survival':'Campaign');
   }
   function campaignHUD() {
-    const battle=game?.campaign;
-    $('campaign-board').hidden=!battle;
+    const battle=game?.campaign, drill=Boolean(battle&&game.tutorial);
+    const board=$('campaign-board'), lesson=$('tutorial-step');
+    if(drill&&board.previousElementSibling!==lesson) lesson.after(board);
+    if(!drill&&board.previousElementSibling===lesson) $('squad').before(board);
+    board.hidden=!battle;
+    board.classList.toggle('practice-board',drill);
     const showMuster=!game&&!isEndless();
     $('campaign-brief').hidden=!showMuster;
     if(showMuster) {
@@ -3304,7 +3387,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       label('campaign-muster',friendly+' allies · '+hostile+' enemies at deployment');
     }
     if(!battle) return;
-    label('campaign-wave',game.bossSpawned?'Commander on the field':'Enemy Wave '+battle.wave);
+    label('campaign-wave',drill?'Training Wave '+battle.wave+' / 2':game.bossSpawned?'Commander on the field':'Enemy Wave '+battle.wave);
     label('campaign-allies','Allies '+battle.friendly);
     label('campaign-enemies','Enemies '+battle.hostile);
     for(const [i,front] of battle.fronts.entries()) {
@@ -3312,6 +3395,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const status=frontStatus[front.pressure], count=front.allies+' / '+front.enemies;
       const details=name+', '+status+', '+front.allies+' allies, '+front.enemies+' enemies';
       card.dataset.pressure=front.pressure;
+      card.dataset.trainingTarget=drill&&i===game.tutorial.focusLane;
       if(card.title!==details) {
         card.title=details;
         card.setAttribute('aria-label',details);
@@ -3526,7 +3610,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     label('build-hint',buildText());
     const map=E.CHAPTERS[arenaIndex()];
     const objective=game?.campaign&&!game.bossSpawned?'Support the three front lines until '+E.clock(map.limit)+', then defeat '+map.boss+'.':isEndless()?'Survive as long as you can and repel returning bosses.':game?.bossSpawned?'Defeat '+map.boss+'.':'Survive until '+E.clock(map.limit)+' and defeat '+map.boss+'.';
-    label('goal',game?.tutorial?'Complete all five training exercises.':objective);
+    label('goal',game?.tutorial?'Complete the field exercises.':objective);
     $('chapter-hint').hidden=!!game?.tutorial;
     $('map-objectives').hidden=!!game?.tutorial;
     label('chapter-hint',map.hint);
@@ -3572,9 +3656,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
       label('squad-hp-'+index,text);
     }
-    rallyButton.disabled=!isPlaying()||rallyCooldown>0||!canRally;
+    const approachingFront=E.LESSONS[game.tutorial?.step]?.id==='front';
+    rallyButton.disabled=!isPlaying()||rallyCooldown>0||!canRally||approachingFront;
     rallyButton.style.setProperty('--charge',100*(1-rallyCooldown/E.RALLY_COOLDOWN)+'%');
-    label('rally-status',!canRally?'Returning':rallyTime>0?'Boosted':rallyCooldown>0?Math.ceil(rallyCooldown)+'s':'Ready');
+    label('rally-status',approachingFront?'Reach flag':!canRally?'Returning':rallyTime>0?'Boosted':rallyCooldown>0?Math.ceil(rallyCooldown)+'s':'Ready');
   }
   function combatHUD(map) {
     const dash=$('dash');
@@ -3703,8 +3788,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     } else if(mode==='trained') {
       tutorialSeen=true;
       write(tutorialKey,'done');
-      dialog.innerHTML='<h2 id="run-title">Tutorial Complete</h2><p>Choose a difficulty and a hero to start your first battle.</p><div class="modal-buttons"><button class="primary" id="exit" type="button">Back to Mode Select</button><button class="subtle" id="replay" type="button">Practice Again</button></div>';
-      buttonInDialog('exit',lobby);
+      dialog.innerHTML='<h2 id="run-title">Tutorial Complete</h2><p>You repelled both waves. Choose a faction and hero to support the three fronts at Graybridge.</p><div class="modal-buttons"><button class="primary" id="exit" type="button">Go to Campaign</button><button class="subtle" id="replay" type="button">Practice Again</button></div>';
+      buttonInDialog('exit',()=>{
+        playMode='campaign';
+        chapter=0;
+        lobby();
+      });
       buttonInDialog('replay',startTutorial);
       tone('won');
       announce('Tutorial complete.');

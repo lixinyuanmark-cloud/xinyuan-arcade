@@ -1,17 +1,5 @@
 [
   {
-    "slug": "rift-vanguard",
-    "title": "Rift Vanguard",
-    "description": "Join the Agility, Intelligence, or Strength faction. Fight alongside your own commanders across six battlefield missions, with separate campaign progress for each army.",
-    "emoji": "🎮",
-    "tags": [
-      "Action",
-      "Campaign",
-      "Strategy"
-    ],
-    "updatedAt": "2026-12-03"
-  },
-  {
     "slug": "rift-survivors",
     "title": "Rift Survivors",
     "description": "Lead 41 allied troops across three front lines. Break enemy waves, evolve your skills, and defeat each commander. Then see how long you can survive in Endless Mode.",
@@ -20,6 +8,18 @@
       "Action",
       "Survival",
       "Roguelite"
+    ],
+    "updatedAt": "2026-12-03"
+  },
+  {
+    "slug": "rift-vanguard",
+    "title": "Rift Vanguard",
+    "description": "Join the Agility, Intelligence, or Strength faction. Fight alongside your own commanders across six battlefield missions, with separate campaign progress for each army.",
+    "emoji": "🎮",
+    "tags": [
+      "Action",
+      "Campaign",
+      "Strategy"
     ],
     "updatedAt": "2026-12-03"
   }
