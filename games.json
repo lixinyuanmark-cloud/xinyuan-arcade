@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-vanguard",
+    "title": "Rift Vanguard",
+    "description": "Lead the Brightwood Army through four battles, learn the controls in the tutorial, or use Custom Battle to place commanders and towers on both sides.",
+    "emoji": "🎮",
+    "tags": [
+      "Action",
+      "Campaign",
+      "Strategy"
+    ],
+    "updatedAt": "2026-12-03"
+  },
+  {
     "slug": "rift-survivors",
     "title": "Rift Survivors",
     "description": "Choose a hero and faction, lead your squad through three-lane battles, and evolve your skills. Clear the campaign or set new survival and kill records in Endless Mode.",
@@ -8,18 +20,6 @@
       "Action",
       "Survival",
       "Roguelite"
-    ],
-    "updatedAt": "2026-12-03"
-  },
-  {
-    "slug": "rift-vanguard",
-    "title": "Rift Vanguard",
-    "description": "Lead your allies through a 4-stage campaign, or place rival generals and defense towers in Custom Mode. Includes a beginner tutorial.",
-    "emoji": "🎮",
-    "tags": [
-      "Action",
-      "Campaign",
-      "Strategy"
     ],
     "updatedAt": "2026-12-03"
   }

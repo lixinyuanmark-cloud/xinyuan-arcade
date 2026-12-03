@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10110e">
-  <meta name="description" content="选择英雄，指挥友军因地制宜，征战四张黑暗奇幻地图。">
-  <title>裂谷无双 · Rift Vanguard</title>
+  <meta name="description" content="Choose a hero and command allied troops across four dark-fantasy battlefields.">
+  <title>Rift Vanguard</title>
   <style>
 :root {
   color-scheme: dark;
@@ -17,7 +17,7 @@
   --gold: #e6b66c;
   --blue: #7cdbc2;
   --red: #f08470;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   color: var(--ink);
   background: var(--page);
 }
@@ -32,8 +32,7 @@ h1, h2, h3, p { margin: 0; }
 .brand { display: flex; gap: 15px; align-items: center; }
 .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; transform: rotate(45deg); border: 1px solid #8e693d; background: linear-gradient(135deg, #42331f, #1c1b14); box-shadow: inset 0 0 0 3px #18170f, 0 0 20px #c78c3823; }
 .brand-mark span { display: block; transform: rotate(-45deg); color: #e3b675; font-family: Georgia, serif; font-size: 23px; line-height: 1; }
-.brand h1 { font: 800 26px/1.08 "Songti SC", "Noto Serif SC", "SimSun", serif; letter-spacing: .11em; color: #f6e4c5; }
-.brand-en { display: block; margin-top: 4px; color: #bf9b62; font: 650 10px/1 system-ui, sans-serif; letter-spacing: .24em; }
+.brand h1 { font: 800 26px/1.08 Georgia, serif; letter-spacing: .11em; color: #f6e4c5; }
 .header-actions { display: flex; align-items: center; gap: 9px; }
 .plain { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 37px; padding: 0 12px; border: 1px solid #37342a; border-radius: 5px; background: #191a15; color: #d9d1bf; font-size: 13px; }
 .plain:hover, .pause:hover, .dialog-close:hover { border-color: #a48151; color: #ffe1ae; }
@@ -61,7 +60,7 @@ h1, h2, h3, p { margin: 0; }
 .arena-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg,#080d09a8,transparent 24%, transparent 73%, #080b07a9), radial-gradient(ellipse at center,transparent 53%,#0a0d075c 100%); }
 .location { position: absolute; top: 20px; left: 22px; display: flex; align-items: center; gap: 11px; pointer-events: none; text-shadow: 0 2px 8px #000; }
 .location-icon { color: #efc88b; font: 29px/1 Georgia, serif; }
-.location h2 { font: 850 24px/1.05 "Songti SC", "Noto Serif SC", "SimSun", serif; letter-spacing: .13em; color: #fff4df; }
+.location h2 { font: 850 24px/1.05 Georgia, serif; letter-spacing: .13em; color: #fff4df; }
 .location p { margin-top: 7px; color: #dfd3b8; font-size: 12px; letter-spacing: .08em; }
 .pause { position: absolute; top: 17px; right: 18px; width: 39px; height: 39px; display: grid; place-items: center; background: #151812e6; border: 1px solid #756749; border-radius: 4px; font: 700 17px/1 system-ui; }
 .start-zone { position: absolute; bottom: 7.5%; left: 50%; transform: translateX(-50%); text-align: center; }
@@ -242,7 +241,7 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
   radial-gradient(ellipse at 50% 53%,color-mix(in srgb,var(--hero-tone) 24%,#1b1f17),#13160f 73%); }
 .hero-card-copy { display: flex; flex: 1; align-items: flex-start; flex-direction: column; padding: 5px 13px 13px; }
 .dialog .hero-card-copy .hero-class { margin: 0 0 2px; color: var(--hero-tone); font-size: 12px; font-weight: 720; letter-spacing: .10em; }
-.hero-card h3 { font: 800 24px/1.2 "Songti SC","Noto Serif SC",serif; color: #fff1d5; }
+.hero-card h3 { font: 800 24px/1.2 Georgia, serif; color: #fff1d5; }
 .dialog .hero-card .hero-traits { margin: 6px 0 0; color: #cfb78e; font-size: 12px; line-height: 1.4; }
 .dialog .hero-card .hero-description { margin: 7px 0 12px; color: #c8c2af; font-size: 13px; line-height: 1.55; }
 .hero-card button { margin-top: auto; width: 100%; min-height: 35px; justify-content: center; padding: 6px 8px; font-size: 13px; }
@@ -328,8 +327,7 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .title-content { width: min(100%, 1540px); padding: clamp(36px, 7vw, 116px); margin: 0 auto; }
 .cover-kicker { width: max-content; display: flex; align-items: center; gap: 10px; color: #dbb980; font-size: 14px; font-weight: 720; letter-spacing: .21em; text-shadow: 0 2px 11px #080a05; }
 .cover-kicker::before { content: ""; width: 22px; height: 1px; background: #a18b64; box-shadow: 0 0 9px #ca9a65; }
-.title-content h2 { color: #f8e1bf; font: 900 clamp(62px,8.4vw,131px)/1 "Songti SC","Noto Serif SC","SimSun",serif; letter-spacing: .045em; margin: 20px 0 6px; text-shadow: 0 5px 27px #080a07, 0 1px 1px #f9daab51; }
-.cover-en { color: #c8ae7b; font: 630 clamp(12px,1.3vw,20px)/1.25 ui-sans-serif,system-ui; letter-spacing: .35em; }
+.title-content h2 { color: #f8e1bf; font: 900 clamp(62px,8.4vw,131px)/1 Georgia, serif; letter-spacing: .045em; margin: 20px 0 6px; text-shadow: 0 5px 27px #080a07, 0 1px 1px #f9daab51; }
 .cover-intro { max-width: 335px; color: #d5d6c4; font-size: clamp(15px,1.5vw,19px); line-height: 1.75; margin: 28px 0 31px; text-wrap: pretty; }
 .cover-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .cover-start { min-height: 53px; min-width: 177px; font-size: 17px; }
@@ -506,7 +504,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
 .lesson-progress progress::-webkit-progress-bar { background: #45412e; }
 .lesson-progress progress::-webkit-progress-value { background: #d4af65; }
 .lesson-progress progress::-moz-progress-bar { background: #d4af65; }
-.lesson-panel h2 { margin: 6px 0 4px; color: #ffedc5; font: 800 clamp(18px, 2.2vw, 25px)/1.2 "Songti SC", "Noto Serif SC", serif; }
+.lesson-panel h2 { margin: 6px 0 4px; color: #ffedc5; font: 800 clamp(18px, 2.2vw, 25px)/1.2 Georgia, serif; }
 .lesson-panel p { color: #e1d8bd; font-size: 14px; line-height: 1.45; }
 .lesson-panel .lesson-keys { margin-top: 6px; color: #e8c881; font-size: 12px; font-weight: 700; }
 [data-lesson="light"] [data-action="attack"] .ability-art,
@@ -558,7 +556,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
 .app-editor #hero-select, .app-skirmish #hero-select, .app-skirmish #title-return { display: none; }
 .skirmish-screen { max-width: 1510px; margin: 0 auto; padding: 26px 34px 36px; }
 .skirmish-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
-.skirmish-heading h2 { color: #f9e7bf; font: 800 29px/1.15 "Songti SC", "Noto Serif SC", serif; }
+.skirmish-heading h2 { color: #f9e7bf; font: 800 29px/1.15 Georgia, serif; }
 .skirmish-heading p { margin-top: 6px; font-size: 13px; line-height: 1.55; color: #c7bda3; }
 .skirmish-heading button { flex: none; }
 .skirmish-layout { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 15px; align-items: start; }
@@ -608,6 +606,43 @@ button.minimap-wrap:hover { border-color: #b09663; }
   .skirmish-tools { grid-template-columns: 1fr; }
   .skirmish-heading { gap: 6px; }
 }
+
+/* Give the English labels room without shrinking the touch targets. */
+.brand h1 { letter-spacing: .025em; }
+.location { max-width: calc(100% - 178px); }
+.location h2 { letter-spacing: .04em; }
+.battle-banner { width: max-content; max-width: 88%; text-align: center; white-space: normal; }
+.crest { flex: none; }
+.team strong { letter-spacing: .035em; overflow-wrap: anywhere; }
+.stage-card strong, .office small, .ability small { white-space: normal; }
+.ability small { line-height: 1.15; overflow-wrap: anywhere; }
+.front-tray { flex-wrap: wrap; }
+.front-tray > button { min-width: 0; text-align: left; white-space: normal; }
+.cover-arcade { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; color: #e2c899; font-size: 13px; text-underline-offset: 4px; }
+.cover-arcade:hover { color: #fff1ca; }
+.cover-arcade:focus-visible { outline: 2px solid #f8ce8c; outline-offset: 2px; }
+.atlas-front strong { margin-right: 0; }
+.atlas-front i { position: static; display: block; margin-top: 4px; }
+@media (max-width: 625px) {
+  .title-content h2 { font-size: clamp(39px, 11vw, 70px); }
+  .cover-kicker { width: auto; letter-spacing: .12em; font-size: 12px; }
+}
+@media (max-width: 525px) {
+  .mast-inner { padding-inline: 10px; gap: 6px; }
+  .brand h1 { font-size: clamp(15px, 4.2vw, 20px); }
+  .location { max-width: calc(100% - 127px); }
+  .location p { margin-top: 3px; letter-spacing: .025em; }
+  .hero-name { flex-wrap: wrap; gap: 2px 6px; white-space: normal; }
+  .ability small { font-size: 10px; }
+  .front-tray > button { flex: 0 1 auto; }
+  .atlas-front strong { overflow-wrap: anywhere; }
+  .header-actions #help .question + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #help { min-width: 32px; }
+}
+@media (max-width: 400px) {
+  .brand-mark { display: none; }
+  .header-actions #hero-select .hero-symbol + span, .header-actions #settings > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 </style>
 </head>
 <body class="app-title">
@@ -615,83 +650,83 @@ button.minimap-wrap:hover { border-color: #b09663; }
     <div class="mast-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><span>⚔</span></div>
-        <div><h1>裂谷无双</h1><span class="brand-en" lang="en">RIFT VANGUARD</span></div>
+        <h1>Rift Vanguard</h1>
       </div>
       <div class="header-actions">
-        <button class="plain" id="title-return" type="button" hidden>主菜单</button>
-        <button class="plain" id="hero-select" type="button"><span class="hero-symbol" aria-hidden="true">♜</span><span>换英雄</span></button>
-        <button class="plain" id="sound" type="button" aria-pressed="false"><span aria-hidden="true" id="sound-icon">♪</span><span id="sound-label">音效关</span></button>
-        <button class="plain" id="settings" type="button"><span aria-hidden="true">⚙</span><span>设置</span></button>
-        <button class="plain" id="help" type="button"><span class="question" aria-hidden="true">?</span><span>玩法说明</span></button>
+        <button class="plain" id="title-return" type="button" hidden>Main Menu</button>
+        <button class="plain" id="hero-select" type="button"><span class="hero-symbol" aria-hidden="true">♜</span><span>Hero</span></button>
+        <button class="plain" id="sound" type="button" aria-pressed="false"><span aria-hidden="true" id="sound-icon">♪</span><span id="sound-label">Sound Off</span></button>
+        <button class="plain" id="settings" type="button"><span aria-hidden="true">⚙</span><span>Settings</span></button>
+        <button class="plain" id="help" type="button"><span class="question" aria-hidden="true">?</span><span>How to Play</span></button>
       </div>
     </div>
   </header>
   <main id="title-screen" class="title-screen" aria-labelledby="title-main">
     <div class="title-content">
-      <p class="cover-kicker">单人动作战役</p>
-      <h2 id="title-main">裂谷无双</h2>
-      <p class="cover-en" lang="en">RIFT VANGUARD</p>
-      <p class="cover-intro">率领辉林军夺取四道防线，从暮色裂谷打进烬渊王座。</p>
+      <p class="cover-kicker">Single-Player Action Campaign</p>
+      <h2 id="title-main">Rift Vanguard</h2>
+      <p class="cover-intro">Lead the Brightwood Army through four battles, from Twilight Rift to the Emberdeep Throne.</p>
       <div class="cover-actions">
-        <button class="gold-button cover-start" id="title-start" type="button">开始战役</button>
-        <button class="plain cover-help cover-tutorial" id="title-tutorial" type="button">新手教程</button>
-        <button class="plain cover-help" id="title-skirmish" type="button">自定模式</button>
-        <button class="plain cover-help" id="title-help" type="button">操作说明</button>
+        <button class="gold-button cover-start" id="title-start" type="button">Start Campaign</button>
+        <button class="plain cover-help cover-tutorial" id="title-tutorial" type="button">Tutorial</button>
+        <button class="plain cover-help" id="title-skirmish" type="button">Custom Battle</button>
+        <button class="plain cover-help" id="title-help" type="button">Controls</button>
+        <a class="cover-arcade" href="/">Back to Arcade</a>
       </div>
       <p class="cover-progress" id="title-progress"></p>
     </div>
   </main>
   <main id="skirmish-screen" class="skirmish-screen" hidden aria-labelledby="skirmish-title">
     <header class="skirmish-heading">
-      <div><h2 id="skirmish-title">自定战斗</h2><p>选中棋子后点地图上的道路。两军会按你摆的位置开战。</p></div>
-      <button type="button" class="plain" id="skirmish-back">返回主菜单</button>
+      <div><h2 id="skirmish-title">Custom Battle</h2><p>Select a unit and place it on the map. Both armies start where you put them.</p></div>
+      <button type="button" class="plain" id="skirmish-back">Main Menu</button>
     </header>
     <div class="skirmish-layout">
       <div class="skirmish-board">
-        <canvas id="skirmish-map" tabindex="0" aria-label="布阵地图。点击道路摆放，或用方向键移动光标，回车确认。"></canvas>
-        <div class="skirmish-board-footer" aria-label="地图图例">
-          <span class="sk-ally">友军</span><span class="sk-enemy">敌军</span><span class="sk-start">英雄起点</span>
+        <canvas id="skirmish-map" tabindex="0" aria-label="Deployment map. Click a road to place a unit, or move the cursor with arrow keys and press Enter."></canvas>
+        <div class="skirmish-board-footer" aria-label="Map Legend">
+          <span class="sk-ally">Allies</span><span class="sk-enemy">Enemies</span><span class="sk-start">Hero Start</span>
           <span id="skirmish-feedback" role="status"></span>
         </div>
       </div>
-      <aside class="skirmish-tools" aria-label="布阵工具">
+      <aside class="skirmish-tools" aria-label="Deployment Tools">
         <div class="skirmish-selects">
-          <label>战场<select id="skirmish-battle"></select></label>
-          <label>出战英雄<select id="skirmish-hero"></select></label>
+          <label>Battlefield<select id="skirmish-battle"></select></label>
+          <label>Your Hero<select id="skirmish-hero"></select></label>
         </div>
-        <div class="skirmish-factions" aria-label="摆放阵营">
-          <button type="button" data-sk-team="ally" class="sk-ally" aria-pressed="true">布置友军</button>
-          <button type="button" data-sk-team="enemy" class="sk-enemy" aria-pressed="false">布置敌军</button>
+        <div class="skirmish-factions" aria-label="Placement Faction">
+          <button type="button" data-sk-team="ally" class="sk-ally" aria-pressed="true">Place Allies</button>
+          <button type="button" data-sk-team="enemy" class="sk-enemy" aria-pressed="false">Place Enemies</button>
         </div>
-        <div class="skirmish-pieces" aria-label="选择棋子">
-          <button type="button" data-sk-tool="guard" aria-pressed="true"><span>▲</span>近战将领</button>
-          <button type="button" data-sk-tool="ranged" aria-pressed="false"><span>◆</span>远程将领</button>
-          <button type="button" data-sk-tool="tower" aria-pressed="false"><span>■</span>防御塔</button>
-          <button type="button" data-sk-tool="move" aria-pressed="false">移动</button>
-          <button type="button" data-sk-tool="remove" aria-pressed="false">移除</button>
+        <div class="skirmish-pieces" aria-label="Select a Unit">
+          <button type="button" data-sk-tool="guard" aria-pressed="true"><span aria-hidden="true">▲</span>Melee</button>
+          <button type="button" data-sk-tool="ranged" aria-pressed="false"><span aria-hidden="true">◆</span>Ranged</button>
+          <button type="button" data-sk-tool="tower" aria-pressed="false"><span aria-hidden="true">■</span>Tower</button>
+          <button type="button" data-sk-tool="move" aria-pressed="false">Move</button>
+          <button type="button" data-sk-tool="remove" aria-pressed="false">Remove</button>
         </div>
         <div class="skirmish-counts">
           <p class="sk-ally" id="skirmish-allies"></p><p class="sk-enemy" id="skirmish-enemies"></p>
         </div>
         <div class="skirmish-edit-actions">
-          <button type="button" class="plain" id="skirmish-undo">撤销</button>
-          <button type="button" class="plain" id="skirmish-clear">清空布阵</button>
+          <button type="button" class="plain" id="skirmish-undo">Undo</button>
+          <button type="button" class="plain" id="skirmish-clear">Clear Setup</button>
         </div>
-        <button type="button" class="gold-button" id="skirmish-start">开始自定战斗</button>
+        <button type="button" class="gold-button" id="skirmish-start">Start Battle</button>
       </aside>
     </div>
   </main>
   <main class="shell" id="game-shell" hidden>
-    <section class="combat" aria-label="战斗画面">
+    <section class="combat" aria-label="Battle View">
       <div class="scoreboard">
-        <div class="team blue"><span class="crest" aria-hidden="true">◆</span><span><strong id="ally-name">辉林军</strong><small>我方士气</small></span></div>
-        <div class="match-score" aria-label="双方战场士气与对局时间">
-          <b class="blue" id="ally-score">45</b><div class="match-time"><strong id="clock">00:00</strong><small>对局时间</small></div><b class="red" id="enemy-score">55</b>
+        <div class="team blue"><span class="crest" aria-hidden="true">◆</span><span><strong id="ally-name">Brightwood Army</strong><small>Allied Morale</small></span></div>
+        <div class="match-score" aria-label="Team morale and battle time">
+          <b class="blue" id="ally-score">45</b><div class="match-time"><strong id="clock">00:00</strong><small>Time</small></div><b class="red" id="enemy-score">55</b>
         </div>
-        <div class="team red"><span><strong id="enemy-name">影渊军</strong><small>敌方士气</small></span><span class="crest" aria-hidden="true">◆</span></div>
+        <div class="team red"><span><strong id="enemy-name">Shadowdeep Army</strong><small>Enemy Morale</small></span><span class="crest" aria-hidden="true">◆</span></div>
       </div>
-      <section class="lesson-panel" aria-label="当前训练步骤">
-        <div class="lesson-progress"><span>新手教程</span><progress id="lesson-meter" max="8" value="1" aria-label="教程进度"></progress><span id="lesson-count"></span></div>
+      <section class="lesson-panel" aria-label="Current Training Step">
+        <div class="lesson-progress"><span>Tutorial</span><progress id="lesson-meter" max="8" value="1" aria-label="Tutorial Progress"></progress><span id="lesson-count"></span></div>
         <div aria-live="polite">
           <h2 id="lesson-title"></h2>
           <p id="lesson-instruction"></p>
@@ -699,13 +734,13 @@ button.minimap-wrap:hover { border-color: #b09663; }
         </div>
       </section>
       <div class="arena" id="arena">
-        <canvas id="battlefield" aria-label="可操作的战斗画布。键盘 WASD 移动，J 轻击，K 重击，E 专属技，R 无双，空格闪避。Z 指挥跟随，X 指挥推进，C 指挥固守，1 至 3 指挥分路，M 打开战场地图。"></canvas>
+        <canvas id="battlefield" aria-label="Playable battlefield. WASD to move. J: light attack, K: heavy attack, E: signature, R: ultimate, Space: dodge. Z: follow, X: advance, C: hold. Press 1–3 to command a lane or M for the battle map."></canvas>
         <div class="danger-edge" id="danger-edge" aria-hidden="true"></div>
         <div class="arena-shade" aria-hidden="true"></div>
-        <div class="location"><span class="location-icon" aria-hidden="true">◇</span><div><h2 id="map-title">暮色裂谷</h2><p id="map-caption">前线夺塔 · 单人攻城战</p></div></div>
-        <button class="pause" id="pause" type="button" aria-label="暂停游戏" title="暂停游戏（Esc）"><span aria-hidden="true">Ⅱ</span></button>
-        <button class="arena-map-button" id="map-toggle" type="button" title="战场地图（M）">地图</button>
-        <button class="fullscreen" id="fullscreen" type="button" title="全屏（F）" aria-label="全屏" aria-pressed="false" hidden>⛶</button>
+        <div class="location"><span class="location-icon" aria-hidden="true">◇</span><div><h2 id="map-title">Twilight Rift</h2><p id="map-caption">Tower Assault</p></div></div>
+        <button class="pause" id="pause" type="button" aria-label="Pause" title="Pause (Esc)"><span aria-hidden="true">Ⅱ</span></button>
+        <button class="arena-map-button" id="map-toggle" type="button" title="Battle Map (M)">Map</button>
+        <button class="fullscreen" id="fullscreen" type="button" title="Fullscreen (F)" aria-label="Fullscreen" aria-pressed="false" hidden>⛶</button>
         <div id="banner" class="battle-banner" aria-live="polite"></div>
         <div class="tutorial-cue" id="tutorial-cue" hidden aria-hidden="true">
           <span id="tutorial-cue-title"></span>
@@ -713,99 +748,99 @@ button.minimap-wrap:hover { border-color: #b09663; }
           <span class="tutorial-cue-direction"></span>
         </div>
         <div class="start-zone" id="start-zone">
-          <button class="start-button" id="start" type="button"><span aria-hidden="true">⚔</span> 进入战斗</button>
-          <button class="hero-start" id="hero-start" type="button">更换英雄</button>
-          <div class="start-hint">按 <kbd>Enter</kbd> 开始</div>
+          <button class="start-button" id="start" type="button"><span aria-hidden="true">⚔</span> Enter Battle</button>
+          <button class="hero-start" id="hero-start" type="button">Change Hero</button>
+          <div class="start-hint">Press <kbd>Enter</kbd> to Start</div>
         </div>
-        <button type="button" id="map-inset-open" class="compact-overview" aria-label="查看全战场小地图并打开大地图"><canvas id="compact-map" aria-hidden="true"></canvas></button>
+        <button type="button" id="map-inset-open" class="compact-overview" aria-label="Open the full battlefield map"><canvas id="compact-map" aria-hidden="true"></canvas></button>
         <div class="terrain-status" id="terrain-status" aria-live="polite"></div>
-        <div class="touch-help">拖动战场移动 · 轻点攻击</div>
+        <div class="touch-help">Drag to Move · Tap to Attack</div>
       </div>
       <div class="hero-hud">
         <div class="hero-vitals">
           <div class="portrait" id="portrait"><span class="level" id="level">1</span></div>
           <div class="vitals">
-            <div class="hero-name"><strong id="hero-name">铁誓</strong><small id="hero-role">符文斗士</small></div>
-            <div class="bar health" id="hp-bar" role="meter" aria-label="生命"><i id="hp-fill"></i><span id="hp-text">850 / 850</span></div>
-            <div class="bar fury" id="fury-bar" role="meter" aria-label="战意"><i id="fury-fill"></i><span id="fury-text">战意 0 / 100</span></div>
+            <div class="hero-name"><strong id="hero-name">Iron Oath</strong><small id="hero-role">Rune Warrior</small></div>
+            <div class="bar health" id="hp-bar" role="meter" aria-label="Health"><i id="hp-fill"></i><span id="hp-text">850 / 850</span></div>
+            <div class="bar fury" id="fury-bar" role="meter" aria-label="Fury"><i id="fury-fill"></i><span id="fury-text">Fury 0 / 100</span></div>
           </div>
         </div>
-        <div class="ability-tray" aria-label="战斗招式">
-          <button class="ability" type="button" data-action="attack" title="轻击 · 连按 J 可连斩"><span class="ability-art art art-attack"><span class="cooldown"></span></span><kbd>J</kbd><small>轻击</small></button>
-          <button class="ability" type="button" data-action="heavy" title="重击 · 接在轻击后可改变招式（K）"><span class="ability-art art art-heavy"><span class="cooldown"></span></span><kbd>K</kbd><small>重击</small></button>
-          <button class="ability" type="button" data-action="dodge" title="闪避 · 冲出敌群，闪避时免伤（空格）"><span class="ability-art art art-dodge"><span class="cooldown"></span></span><kbd>␣</kbd><small>闪避</small></button>
-          <button class="ability signature" type="button" data-action="signature" title="专属技（E）"><span class="ability-art art art-signature"><span class="cooldown"></span></span><kbd>E</kbd><small>专属技</small></button>
-          <button class="ability ultimate" type="button" data-action="rage" title="无双 · 战意满后释放全周爆发（R）"><span class="ability-art art art-rage"><span class="cooldown"></span></span><kbd>R</kbd><small>无双</small></button>
+        <div class="ability-tray" aria-label="Combat Abilities">
+          <button class="ability" type="button" data-action="attack" title="Light Attack · Tap or hold J to combo"><span class="ability-art art art-attack"><span class="cooldown"></span></span><kbd>J</kbd><small>Light</small></button>
+          <button class="ability" type="button" data-action="heavy" title="Heavy Attack · Follow light attacks to change the finisher (K)"><span class="ability-art art art-heavy"><span class="cooldown"></span></span><kbd>K</kbd><small>Heavy</small></button>
+          <button class="ability" type="button" data-action="dodge" title="Dodge · Move through crowds and avoid damage (Space)"><span class="ability-art art art-dodge"><span class="cooldown"></span></span><kbd>␣</kbd><small>Dodge</small></button>
+          <button class="ability signature" type="button" data-action="signature" title="Signature (E)"><span class="ability-art art art-signature"><span class="cooldown"></span></span><kbd>E</kbd><small>Signature</small></button>
+          <button class="ability ultimate" type="button" data-action="rage" title="Ultimate · Requires full Fury (R)"><span class="ability-art art art-rage"><span class="cooldown"></span></span><kbd>R</kbd><small>Ultimate</small></button>
         </div>
-        <div class="economy" aria-label="击破敌人数">
-          <strong><b id="knockouts">0</b> <small>击破</small></strong>
-          <span id="chain">最高连击 0</span>
+        <div class="economy" aria-label="Enemy KOs">
+          <strong><b id="knockouts">0</b> <small>KOs</small></strong>
+          <span id="chain">Best Combo 0</span>
         </div>
       </div>
-      <div class="controller-hint" id="controller-hint" hidden>手柄已连接 · 左摇杆移动 · A 轻击 · X 重击 · Y 专属 · B 闪避 · RB 无双 · LB 分路</div>
+      <div class="controller-hint" id="controller-hint" hidden>Gamepad Connected · Left Stick: Move · A: Light · X: Heavy · Y: Signature · B: Dodge · RB: Ultimate · LB: Lane</div>
       <div class="command-deck">
-      <div class="front-tray" aria-label="选择友军进军路线">
-        <strong>战线</strong>
-        <button type="button" data-front="main"><kbd>1</kbd><span>断壁大道</span></button>
-        <button type="button" data-front="north"><kbd>2</kbd><span>苍崖高径</span></button>
-        <button type="button" data-front="south"><kbd>3</kbd><span>溪谷石桥</span></button>
+      <div class="front-tray" aria-label="Choose an Allied Lane">
+        <strong>Lanes</strong>
+        <button type="button" data-front="main"><kbd>1</kbd><span>Brokenwall Road</span></button>
+        <button type="button" data-front="north"><kbd>2</kbd><span>Cliff Path</span></button>
+        <button type="button" data-front="south"><kbd>3</kbd><span>Creek Bridge</span></button>
       </div>
-      <div class="order-tray" aria-label="友军指令">
-        <strong><span aria-hidden="true">⚑</span> 军令</strong>
-        <button type="button" data-order="follow" title="中军靠拢英雄"><kbd>Z</kbd>跟随</button>
-        <button type="button" data-order="advance" title="中军沿所选战线推进"><kbd>X</kbd>推进</button>
-        <button type="button" data-order="hold" title="中军在英雄当前位置集结防守"><kbd>C</kbd>固守</button>
+      <div class="order-tray" aria-label="Allied Orders">
+        <strong><span aria-hidden="true">⚑</span> Orders</strong>
+        <button type="button" data-order="follow" title="The center force follows your hero."><kbd>Z</kbd>Follow</button>
+        <button type="button" data-order="advance" title="The center force advances along the selected lane."><kbd>X</kbd>Advance</button>
+        <button type="button" data-order="hold" title="The center force rallies and holds at your position."><kbd>C</kbd>Hold</button>
       </div>
       </div>
-      <div class="control-strip" aria-label="操作提示"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span><kbd>J</kbd> 轻击 · <kbd>K</kbd> 重击</span><span><kbd>E</kbd> 专属技</span><span><kbd>Space</kbd> 闪避</span><span><kbd>Esc</kbd> 暂停</span></div>
+      <div class="control-strip" aria-label="Control Hints"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>J</kbd> Light · <kbd>K</kbd> Heavy</span><span><kbd>E</kbd> Signature</span><span><kbd>Space</kbd> Dodge</span><span><kbd>Esc</kbd> Pause</span></div>
     </section>
-    <aside class="intel" aria-label="战场情报">
+    <aside class="intel" aria-label="Battlefield Intel">
       <section class="intel-panel campaign-panel" id="campaign-panel">
-        <div class="campaign-heading"><h2><span aria-hidden="true">◈</span> 战役关卡</h2><span id="progress" aria-label="通关进度">0 / 4</span></div>
-        <div class="stage-grid" id="stage-grid" aria-label="选择关卡"></div>
-        <div class="difficulty" aria-label="战役难度">
-          <span>难度</span>
-          <button type="button" data-difficulty="story">剧情</button>
-          <button type="button" data-difficulty="standard">标准</button>
-          <button type="button" data-difficulty="veteran">勇者</button>
+        <div class="campaign-heading"><h2><span aria-hidden="true">◈</span> Campaign Stages</h2><span id="progress" aria-label="Campaign Progress">0 / 4</span></div>
+        <div class="stage-grid" id="stage-grid" aria-label="Select a Stage"></div>
+        <div class="difficulty" aria-label="Campaign Difficulty">
+          <span>Difficulty</span>
+          <button type="button" data-difficulty="story">Story</button>
+          <button type="button" data-difficulty="standard">Standard</button>
+          <button type="button" data-difficulty="veteran">Veteran</button>
         </div>
         <p id="difficulty-info" class="difficulty-info"></p>
       </section>
       <section class="intel-panel situation">
-        <div class="front-map-heading"><h2><span aria-hidden="true">◈</span> 战场态势</h2><span>两翼 <strong id="front-progress">0 / 2</strong></span></div>
-        <button type="button" class="minimap-wrap" id="map-open" aria-label="打开战场大地图（M）"><canvas id="minimap" aria-hidden="true"></canvas><span class="map-compass" aria-hidden="true">N</span><span class="minimap-open-text" aria-hidden="true"><kbd>M</kbd> 大地图</span></button>
-        <div class="army-strength" aria-label="当前战场兵力"><span>友军 <strong id="ally-strength">0</strong></span><span>敌军 <strong id="enemy-strength">0</strong></span></div>
+        <div class="front-map-heading"><h2><span aria-hidden="true">◈</span> Battle Map</h2><span>Flanks <strong id="front-progress">0 / 2</strong></span></div>
+        <button type="button" class="minimap-wrap" id="map-open" aria-label="Open Battle Map (M)"><canvas id="minimap" aria-hidden="true"></canvas><span class="map-compass" aria-hidden="true">N</span><span class="minimap-open-text" aria-hidden="true"><kbd>M</kbd> Full Map</span></button>
+        <div class="army-strength" aria-label="Current Troop Strength"><span>Allies <strong id="ally-strength">0</strong></span><span>Enemies <strong id="enemy-strength">0</strong></span></div>
         <p class="terrain-note" id="terrain-note"></p>
-        <p class="front-brief">清剿守军后，由英雄或将领进入旗圈。占领两翼可迫使外塔易手。</p>
-        <div class="map-legend"><span><i></i><span>辉林军</span></span><span><i></i><span id="map-enemy-name">影渊军</span></span><span><i></i>英雄</span><span class="legend-officer">将领</span><span class="legend-view">视野</span><span class="legend-supply">补给</span></div>
+        <p class="front-brief">Defeat the defenders, then enter the flag circle with your hero or a commander. Taking both flanks forces the outer tower to switch sides.</p>
+        <div class="map-legend"><span><i></i><span>Brightwood Army</span></span><span><i></i><span id="map-enemy-name">Shadowdeep Army</span></span><span><i></i>Hero</span><span class="legend-officer">Commander</span><span class="legend-view">View</span><span class="legend-supply">Supplies</span></div>
       </section>
       <section class="intel-panel objectives">
-        <h2><span aria-hidden="true">⚑</span> 战场目标</h2>
+        <h2><span aria-hidden="true">⚑</span> Battle Objectives</h2>
         <p class="briefing" id="briefing"></p>
         <ol id="objectives">
-          <li class="active"><span class="step" aria-hidden="true">1</span><span><strong>夺取外塔</strong><small>击败队长，站进占领圈</small></span><i aria-hidden="true">◆</i></li>
-          <li><span class="step" aria-hidden="true">2</span><span><strong>击败高地守将</strong><small>打倒守卫主堡的烬铠领主</small></span><i aria-hidden="true">◆</i></li>
-          <li><span class="step" aria-hidden="true">3</span><span><strong>攻陷影渊主堡</strong><small>打碎敌军的主堡水晶</small></span><i aria-hidden="true">◆</i></li>
+          <li class="active"><span class="step" aria-hidden="true">1</span><span><strong>Capture the Outer Tower</strong><small>Defeat the captain and stand inside the capture circle.</small></span><i aria-hidden="true">◆</i></li>
+          <li><span class="step" aria-hidden="true">2</span><span><strong>Defeat the Highland Commander</strong><small>Defeat Lord Cinderplate, who guards the keep.</small></span><i aria-hidden="true">◆</i></li>
+          <li><span class="step" aria-hidden="true">3</span><span><strong>Take Shadowdeep Keep</strong><small>Destroy the enemy keep crystal.</small></span><i aria-hidden="true">◆</i></li>
         </ol>
       </section>
       <section class="intel-panel skirmish-objectives">
-        <h2><span aria-hidden="true">⚑</span> 自定战斗目标</h2>
-        <p>清除地图上的所有敌将与敌塔。</p>
+        <h2><span aria-hidden="true">⚑</span> Custom Battle Objective</h2>
+        <p>Defeat all enemy commanders and destroy all enemy towers.</p>
         <strong id="skirmish-objective"></strong>
       </section>
       <section class="intel-panel field-support">
-        <h2><span aria-hidden="true">⚔</span> 友军将领</h2>
+        <h2><span aria-hidden="true">⚔</span> Allied Commanders</h2>
         <div id="officer-roster"></div>
       </section>
       <section class="intel-panel dispatch">
-        <h2><span aria-hidden="true">▤</span> 战斗简报</h2>
-        <ul id="feed" aria-live="polite"><li><time>00:00</time><span>辉林军已集结，等待进军。</span></li></ul>
+        <h2><span aria-hidden="true">▤</span> Battle Log</h2>
+        <ul id="feed" aria-live="polite"><li><time>00:00</time><span>The Brightwood Army is ready to march.</span></li></ul>
       </section>
     </aside>
   </main>
   <dialog class="dialog" id="dialog" aria-labelledby="dialog-title">
     <div class="dialog-inner">
-      <button class="dialog-close" id="close-dialog" type="button" aria-label="关闭">×</button>
+      <button class="dialog-close" id="close-dialog" type="button" aria-label="Close">×</button>
       <div id="dialog-content"></div>
     </div>
   </dialog>
@@ -879,80 +914,80 @@ Use case: stylized-concept. A single beautiful continuous original dark fantasy 
 
 const HEROES = [
   {
-    id: "maul", name: "铁誓", role: "符文斗士", weapon: "符文重锤",
-    description: "横扫范围宽，擅长正面破阵。无双震倒周围敌军。",
+    id: "maul", name: "Iron Oath", role: "Rune Warrior", weapon: "Rune Maul",
+    description: "Wide swings break enemy lines. His ultimate knocks down nearby enemies.",
     max: 850, speed: 205, dash: 480, evade: 1.1, armor: 0.83, power: 1.16, reach: 1.08, arc: 1.13, tempo: 1.13,
-    color: "#ffd289", heavyColor: "#ffab65", rage: { name: "裂地震环", power: 285, reach: 210, stun: 2.3, heal: 102, rush: 0 },
-    signature: { name: "铁壁战吼", description: "大幅减伤，并让附近杂兵转攻自己", cooldown: 9.5, duration: 3.2 },
+    color: "#ffd289", heavyColor: "#ffab65", rage: { name: "Sundering Quake", power: 285, reach: 210, stun: 2.3, heal: 102, rush: 0 },
+    signature: { name: "Ironwall Roar", description: "Greatly reduces incoming damage and taunts nearby foot soldiers", cooldown: 9.5, duration: 3.2 },
     height: 104, mirror: 1
   },
   {
-    id: "shade", name: "夜痕", role: "虚空刺客", weapon: "裂隙双刃",
-    description: "出手快，闪避远。无双向前穿阵后展开双刃横斩。",
+    id: "shade", name: "Nightscar", role: "Void Assassin", weapon: "Rift Blades",
+    description: "Strikes quickly and dodges farther. His ultimate dashes through enemies and slashes around him.",
     max: 610, speed: 268, dash: 735, evade: 0.66, armor: 1, power: 1.10, reach: 0.89, arc: 0.88, tempo: 0.73,
-    color: "#dfb5ff", heavyColor: "#ce91ff", rage: { name: "幽影穿阵", power: 272, reach: 174, stun: 1.65, heal: 82, rush: 84 },
-    signature: { name: "幽影突刺", description: "向前瞬步，刺击前方一名敌人", cooldown: 6.5, power: 158 },
+    color: "#dfb5ff", heavyColor: "#ce91ff", rage: { name: "Shadow Rush", power: 272, reach: 174, stun: 1.65, heal: 82, rush: 84 },
+    signature: { name: "Shadow Thrust", description: "Blinks forward and stabs one enemy in front", cooldown: 6.5, power: 158 },
     height: 108, mirror: 1
   },
   {
-    id: "frost", name: "凛霜", role: "冰晶术士", weapon: "冰晶术杖",
-    description: "轻击距离最远，重击减缓敌人的脚步。无双冻结大片战场。",
+    id: "frost", name: "Hoarfrost", role: "Ice Mage", weapon: "Glacial Staff",
+    description: "Has the longest light-attack reach. Heavy attacks slow enemies, and her ultimate freezes a wide area.",
     max: 690, speed: 225, dash: 530, evade: 0.94, armor: 0.97, power: 0.96, reach: 1.31, arc: 1.04, tempo: 0.94,
-    color: "#aef2ff", heavyColor: "#69d8ff", rage: { name: "极寒领域", power: 217, reach: 258, stun: 2.65, heal: 96, rush: 0 },
-    signature: { name: "冰棘阵", description: "在前方布下冰阵，定住杂兵并减速敌人", cooldown: 7.5, duration: 3.1, power: 71 },
+    color: "#aef2ff", heavyColor: "#69d8ff", rage: { name: "Absolute Zero", power: 217, reach: 258, stun: 2.65, heal: 96, rush: 0 },
+    signature: { name: "Ice Thorn Field", description: "Creates an ice field ahead that briefly stops foot soldiers and slows enemies", cooldown: 7.5, duration: 3.1, power: 71 },
     height: 108, mirror: 1, slow: true
   }
 ];
 
 const CAMPAIGN = [
   {
-    id: "dusk", name: "暮色裂谷", image: "camp-dusk.jpg", caption: "前线夺塔",
-    ally: "辉林军", enemy: "影渊军", tower: "影渊外塔", captain: "外塔队长", core: "影渊主堡",
-    fieldOfficers: [{ name: "灰刃", label: "影渊先锋" }, { name: "乌铠", label: "高径重卫" }, { name: "幽烛", label: "溪谷术将" }],
-    bosses: [{ name: "烬铠领主", x: 946, hp: 1970 }],
+    id: "dusk", name: "Twilight Rift", image: "camp-dusk.jpg", caption: "Tower Assault",
+    ally: "Brightwood Army", enemy: "Shadowdeep Army", tower: "Shadowdeep Tower", captain: "Tower Captain", core: "Shadowdeep Keep",
+    fieldOfficers: [{ name: "Ashblade", label: "Shadowdeep Vanguard" }, { name: "Blackplate", label: "Highroad Guard" }, { name: "Wraithwick", label: "Vale Warlock" }],
+    bosses: [{ name: "Lord Cinderplate", x: 946, hp: 1970 }],
     objectives: [
-      ["夺取外塔", "击败队长，站进占领圈"],
-      ["击败高地守将", "打倒烬铠领主"],
-      ["攻陷影渊主堡", "击碎失去护盾的主堡水晶"]
+      ["Capture the Outer Tower", "Defeat the captain and stand inside the capture circle."],
+      ["Defeat the Highland Commander", "Defeat Lord Cinderplate."],
+      ["Take Shadowdeep Keep", "Destroy the keep crystal once its shield is down."]
     ],
     mid: "duel", captureSeconds: 1.65, captainHp: 525, coreHp: 650, infantryHp: 56, soldierDamage: 13,
     guardWave: 7, enemyFilter: "none", wardColor: "#c8b4fc"
   },
   {
-    id: "snow", name: "霜脊堡", image: "camp-snow.jpg", caption: "据点防守",
-    ally: "辉林军", enemy: "霜脊军", tower: "霜门哨塔", captain: "霜卫队长", core: "冰封水晶",
-    fieldOfficers: [{ name: "裂蹄", label: "霜脊先锋" }, { name: "冰楯", label: "雪岭重卫" }, { name: "寒灯", label: "冰河术将" }],
-    bosses: [{ name: "白蹄先锋", x: 875, hp: 1190 }],
+    id: "snow", name: "Frostridge Fort", image: "camp-snow.jpg", caption: "Defend the Outpost",
+    ally: "Brightwood Army", enemy: "Frostridge Army", tower: "Frostgate Tower", captain: "Frostguard Captain", core: "Frozen Crystal",
+    fieldOfficers: [{ name: "Splithoof", label: "Frostridge Vanguard" }, { name: "Iceshield", label: "Snowridge Guard" }, { name: "Coldlamp", label: "Frozen River Warlock" }],
+    bosses: [{ name: "Whitehoof Vanguard", x: 875, hp: 1190 }],
     objectives: [
-      ["夺取霜门", "击退霜卫队长，占领哨塔"],
-      ["守住霜门", "抵挡反扑，在冰色光圈内守住 10 秒"],
-      ["击碎冰封水晶", "突破残余部队，摧毁冰封水晶"]
+      ["Capture Frostgate", "Defeat the Frostguard Captain and capture the tower."],
+      ["Hold Frostgate", "Repel the counterattack. Hold the blue circle for 10 seconds."],
+      ["Destroy the Frozen Crystal", "Push through the remaining troops and destroy the Frozen Crystal."]
     ],
     mid: "hold", holdSeconds: 10, captureSeconds: 1.55, captainHp: 505, coreHp: 700, infantryHp: 55, soldierDamage: 12,
     guardWave: 8, enemyFilter: "hue-rotate(180deg) saturate(0.78) brightness(1.13)", wardColor: "#a6e9ff"
   },
   {
-    id: "thorn", name: "荆棘密林", image: "camp-thorn.jpg", caption: "双将夹击",
-    ally: "辉林军", enemy: "荆棘卫", tower: "缚藤哨塔", captain: "缚藤队长", core: "深林结晶",
-    fieldOfficers: [{ name: "棘镰", label: "荆棘先锋" }, { name: "铁藤", label: "古道重卫" }, { name: "毒萤", label: "幽沼术将" }],
-    bosses: [{ name: "腐枝卫", x: 842, hp: 1020, flank: 37 }, { name: "毒冠卫", x: 990, hp: 1240, flank: -28 }],
+    id: "thorn", name: "Thornwood", image: "camp-thorn.jpg", caption: "Twin Commanders",
+    ally: "Brightwood Army", enemy: "Thornwood Guard", tower: "Vinebind Tower", captain: "Vinebind Captain", core: "Deepwood Crystal",
+    fieldOfficers: [{ name: "Thornsickle", label: "Thornwood Vanguard" }, { name: "Ironvine", label: "Old Road Guard" }, { name: "Venombug", label: "Mire Warlock" }],
+    bosses: [{ name: "Rotbough Guardian", x: 842, hp: 1020, flank: 37 }, { name: "Venomcrown Guardian", x: 990, hp: 1240, flank: -28 }],
     objectives: [
-      ["攻占密林路口", "击退缚藤队长，夺取哨塔"],
-      ["击破荆棘双将", "腐枝卫与毒冠卫会从两侧进攻"],
-      ["摧毁深林结晶", "双将倒下后，结晶护盾解除"]
+      ["Take the Woodland Crossing", "Defeat the Vinebind Captain and capture the tower."],
+      ["Defeat the Thornwood Twins", "Rotbough and Venomcrown attack from opposite sides."],
+      ["Destroy the Deepwood Crystal", "The crystal shield falls after both commanders are defeated."]
     ],
     mid: "twins", captureSeconds: 1.65, captainHp: 545, coreHp: 735, infantryHp: 57, soldierDamage: 13,
     guardWave: 7, enemyFilter: "hue-rotate(113deg) saturate(0.83) brightness(1.05)", wardColor: "#dca9ff"
   },
   {
-    id: "ember", name: "烬渊王座", image: "camp-ember.jpg", caption: "熔岩决战",
-    ally: "辉林军", enemy: "熔烬军", tower: "余烬壁垒", captain: "余烬督军", core: "烬渊王座",
-    fieldOfficers: [{ name: "赤镰", label: "熔烬先锋" }, { name: "黑曜", label: "火山重卫" }, { name: "焚幡", label: "熔沟术将" }],
-    bosses: [{ name: "熔冕之主", x: 950, hp: 2730 }],
+    id: "ember", name: "Emberdeep Throne", image: "camp-ember.jpg", caption: "Molten Showdown",
+    ally: "Brightwood Army", enemy: "Molten Host", tower: "Ash Rampart", captain: "Ash Warlord", core: "Emberdeep Throne",
+    fieldOfficers: [{ name: "Redscythe", label: "Molten Vanguard" }, { name: "Obsidian", label: "Volcano Guard" }, { name: "Burnbanner", label: "Lava Trench Warlock" }],
+    bosses: [{ name: "The Molten King", x: 950, hp: 2730 }],
     objectives: [
-      ["打下余烬壁垒", "击败余烬督军，控制壁垒"],
-      ["讨伐熔冕之主", "注意脚下的熔火裂隙"],
-      ["摧毁烬渊王座", "击碎王座水晶，完成战役"]
+      ["Take Ash Rampart", "Defeat the Ash Warlord and take the rampart."],
+      ["Defeat the Molten King", "Watch for molten fissures underfoot."],
+      ["Destroy the Emberdeep Throne", "Destroy the throne crystal to complete the campaign."]
     ],
     mid: "duel", volcanic: true, captureSeconds: 1.95, captainHp: 650, coreHp: 865, infantryHp: 65, soldierDamage: 15,
     guardWave: 9, enemyFilter: "saturate(1.20)", wardColor: "#ffc18b"
@@ -962,51 +997,51 @@ const CAMPAIGN = [
 "use strict";
 
 const OFFICERS = [
-  { name: "雷冈", role: "重盾掩护", sprite: "shieldguard", hp: 505, x: 390, dy: -20, range: 63, speed: 104, damage: 40 },
-  { name: "苇影", role: "远射侦察", sprite: "woodscout", hp: 355, x: 343, dy: 31, range: 159, speed: 117, damage: 38, ranged: true },
-  { name: "岚戈", role: "持盾先锋", front: "north", sprite: "shieldguard", tint: "hue-rotate(34deg)", hp: 380, advance: 31, dy: -28, range: 67, speed: 114, damage: 30 },
-  { name: "松翎", role: "高地弓卫", front: "north", sprite: "woodscout", tint: "hue-rotate(45deg)", hp: 268, advance: -37, dy: 24, range: 142, speed: 108, damage: 26, ranged: true },
-  { name: "石垒", role: "渡口重卫", front: "south", sprite: "shieldguard", tint: "hue-rotate(-27deg) saturate(.75)", hp: 430, advance: 27, dy: 30, range: 59, speed: 99, damage: 33 },
-  { name: "雾弦", role: "河谷游弓", front: "south", sprite: "woodscout", tint: "hue-rotate(108deg)", hp: 245, advance: -48, dy: -23, range: 131, speed: 125, damage: 24, ranged: true }
+  { name: "Thunder Ridge", role: "Shield Cover", sprite: "shieldguard", hp: 505, x: 390, dy: -20, range: 63, speed: 104, damage: 40 },
+  { name: "Reedshade", role: "Ranged Scout", sprite: "woodscout", hp: 355, x: 343, dy: 31, range: 159, speed: 117, damage: 38, ranged: true },
+  { name: "Stormlance", role: "Shield Vanguard", front: "north", sprite: "shieldguard", tint: "hue-rotate(34deg)", hp: 380, advance: 31, dy: -28, range: 67, speed: 114, damage: 30 },
+  { name: "Pinefeather", role: "Highland Archer", front: "north", sprite: "woodscout", tint: "hue-rotate(45deg)", hp: 268, advance: -37, dy: 24, range: 142, speed: 108, damage: 26, ranged: true },
+  { name: "Stonewall", role: "Ford Guard", front: "south", sprite: "shieldguard", tint: "hue-rotate(-27deg) saturate(.75)", hp: 430, advance: 27, dy: 30, range: 59, speed: 99, damage: 33 },
+  { name: "Mistbow", role: "Vale Archer", front: "south", sprite: "woodscout", tint: "hue-rotate(108deg)", hp: 245, advance: -48, dy: -23, range: 131, speed: 125, damage: 24, ranged: true }
 ];
 const officerReadouts = [];
 
 const ORDERS = {
-  follow: { name: "跟随", key: "Z", description: "中军靠拢英雄，两翼继续推进" },
-  advance: { name: "推进", key: "X", description: "中军沿所选战线推进" },
-  hold: { name: "固守", key: "C", description: "中军在英雄当前位置集结防守" }
+  follow: { name: "Follow", key: "Z", description: "The center force follows your hero while both wings advance." },
+  advance: { name: "Advance", key: "X", description: "The center force advances along the selected lane." },
+  hold: { name: "Hold", key: "C", description: "The center force rallies and holds at your position." }
 };
 
 const TACTICAL_MAPS = {
   dusk: {
-    note: "中军寨的两座桥都能换线。北路高地能扩大苇影的射程。",
+    note: "Use the two bridges at the central camp to change lanes. The northern high ground extends Reedshade's range.",
     features: [
-      { kind: "rock", x: 552, y: 323, rx: 31, ry: 17, label: "断壁" },
-      { kind: "ridge", x: 602, y: 127, rx: 69, ry: 25, label: "高地 · 弓手射程提升" },
+      { kind: "rock", x: 552, y: 323, rx: 31, ry: 17, label: "Broken Wall" },
+      { kind: "ridge", x: 602, y: 127, rx: 69, ry: 25, label: "High Ground · Extended Bow Range" },
       { kind: "rock", x: 874, y: 208, rx: 26, ry: 13 }
     ]
   },
   snow: {
-    note: "冰面难以急停。冰脊和冰河都有桥通往中军，至少两名友将固守时可接替你守霜门。",
+    note: "Stopping takes longer on ice. Both outer lanes have bridges to the center. Two allied commanders can hold Frostgate in your place.",
     features: [
-      { kind: "ice", x: 573, y: 328, rx: 80, ry: 32, label: "滑冰面" },
-      { kind: "ice", x: 660, y: 528, rx: 61, ry: 26, label: "滑冰面" },
+      { kind: "ice", x: 573, y: 328, rx: 80, ry: 32, label: "Slippery Ice" },
+      { kind: "ice", x: 660, y: 528, rx: 61, ry: 26, label: "Slippery Ice" },
       { kind: "rock", x: 812, y: 254, rx: 21, ry: 12 }
     ]
   },
   thorn: {
-    note: "树根古道和幽沼都藏有伏兵。让苇影跟随，可以提前揭露伏兵。",
+    note: "Ambushes lie along Oldroot Road and the mire. Have Reedshade follow you to reveal them early.",
     features: [
-      { kind: "brush", x: 584, y: 327, rx: 63, ry: 29, label: "可疑荆棘丛" },
-      { kind: "brush", x: 709, y: 527, rx: 51, ry: 24, label: "可疑荆棘丛" },
+      { kind: "brush", x: 584, y: 327, rx: 63, ry: 29, label: "Suspicious Brambles" },
+      { kind: "brush", x: 709, y: 527, rx: 51, ry: 24, label: "Suspicious Brambles" },
       { kind: "rock", x: 748, y: 252, rx: 24, ry: 11 }
     ]
   },
   ember: {
-    note: "主路和熔沟都可能灼伤友军。黑曜高寨有桥通往中军，可避开熔沟。",
+    note: "Lava on Ash Road and in the trench burns allies. Cross the bridge from Obsidian Bastion to avoid the trench.",
     features: [
-      { kind: "lava", x: 584, y: 303, rx: 63, ry: 21, label: "熔岩带" },
-      { kind: "lava", x: 776, y: 517, rx: 48, ry: 10, label: "熔岩带" },
+      { kind: "lava", x: 584, y: 303, rx: 63, ry: 21, label: "Lava Flow" },
+      { kind: "lava", x: 776, y: 517, rx: 48, ry: 10, label: "Lava Flow" },
       { kind: "rock", x: 694, y: 260, rx: 26, ry: 13 }
     ]
   }
@@ -1084,7 +1119,7 @@ function setOrder(order) {
   state.order = order;
   state.rally = order === "hold" ? { x: state.player.x, y: state.player.y } : null;
   const details = ORDERS[order];
-  log("军令 · " + details.description + "。");
+  log("Order: " + details.description);
   if (state.rally) ripple(state.rally, colors.ally, 94, .62);
   tone("start");
   updateTacticalHud();
@@ -1171,14 +1206,14 @@ function updateTerrain() {
     if (feature.kind !== "brush" || feature.triggered) continue;
     if (!feature.scouted && scout.hp > 0 && distance(scout, feature) < 158 && clearPath(scout, feature)) {
       feature.scouted = true;
-      log(scout.name + "发现伏兵，敌方偷袭被削弱。");
+      log(scout.name + " spotted the ambush and weakened it.");
       ripple(feature, "#c6a4ed", feature.rx + 18, .56);
     }
     if (onFeature(p, feature)) {
       feature.triggered = true;
       spawnGroup("enemy", feature.x, feature.scouted ? 3 : 7, 91, feature.y);
-      log(feature.scouted ? "已识破的伏兵现身。" : "你闯进埋伏，敌军从荆棘中杀出。");
-      announce(feature.scouted ? "伏兵已识破" : "荆棘伏击");
+      log(feature.scouted ? "The revealed ambushers have emerged." : "You walked into an ambush. Enemies rush out of the brambles.");
+      announce(feature.scouted ? "Ambush Revealed" : "Brambles Ambush");
       ripple(feature, "#d6a7fd", 97, .64);
     }
   }
@@ -1197,7 +1232,7 @@ function renderOfficers() {
   const roster = ui["officer-roster"];
   roster.innerHTML = state.officers.map(({ profile, front, name }) => `<div class="office" data-wing="${front}">
     <span class="officer-portrait" style="--officer-art:url(${assetPath(profile.sprite + ".png")});filter:${profile.tint ?? "none"}" aria-hidden="true"></span>
-    <div><strong>${name}</strong><small>${profile.role}</small><meter aria-label="${name}生命"></meter></div>
+    <div><strong>${name}</strong><small>${profile.role}</small><meter aria-label="${name} health"></meter></div>
     <span class="officer-status"></span>
   </div>`).join("");
   officerReadouts.length = 0;
@@ -1213,16 +1248,16 @@ function updateTacticalHud() {
     if (button.getAttribute("aria-pressed") !== String(active)) button.setAttribute("aria-pressed", String(active));
   }
   const p = state.player;
-  const tip = state.mode !== "playing" ? "" : terrainAt(p, "lava") ? "熔岩灼伤" : terrainAt(p, "ice") ? "冰面打滑"
-    : p.chill > 0 ? "受寒减速" : p.guard > 0 ? "铁壁减伤" : shieldSupport() ? "重盾掩护" : "";
+  const tip = state.mode !== "playing" ? "" : terrainAt(p, "lava") ? "Lava Burn" : terrainAt(p, "ice") ? "Slippery Ice"
+    : p.chill > 0 ? "Chilled" : p.guard > 0 ? "Ironwall Active" : shieldSupport() ? "Shield Cover" : "";
   if (ui["terrain-status"].textContent !== tip) ui["terrain-status"].textContent = tip;
   for (const [index, { row, meter, status }] of officerReadouts.entries()) {
     const actor = state.officers[index];
     if (meter.max !== actor.max) meter.max = actor.max;
     if (meter.value !== Math.ceil(actor.hp)) meter.value = Math.ceil(actor.hp);
     row.classList.toggle("fallen", actor.hp <= 0);
-    const text = actor.hp <= 0 ? "已倒下" : actor === state.officers[0] && shieldSupport() ? "掩护英雄"
-      : actor.profile.ranged && terrainAt(actor, "ridge") ? "占据高地" : { main: "中军", north: "北翼", south: "南翼" }[actor.front];
+    const text = actor.hp <= 0 ? "Fallen" : actor === state.officers[0] && shieldSupport() ? "Covering Hero"
+      : actor.profile.ranged && terrainAt(actor, "ridge") ? "High Ground" : { main: "Center", north: "North Wing", south: "South Wing" }[actor.front];
     if (status.textContent !== text) status.textContent = text;
   }
 }
@@ -1231,7 +1266,7 @@ function paintTerrain() {
   if (state.rally) {
     const { x, y } = state.rally;
     ellipse(ctx, x, y, 89, 60, "#7ee6bd18", "#8af7cf88", 2);
-    fieldLabel("固守", x, y + 52, "#bef9dc", 14);
+    fieldLabel("Hold", x, y + 52, "#bef9dc", 14);
   }
   for (const feature of state.terrain) {
     if (feature.kind === "rock") continue;
@@ -1262,7 +1297,7 @@ function paintTerrain() {
       ellipse(ctx, x, y, rx, ry, null, style.ink, 1.5);
     }
     ctx.restore();
-    if (feature.label) fieldLabel(feature.scouted ? (feature.triggered ? "伏兵现身" : "已侦察 · 伏兵") : feature.triggered ? "伏兵现身" : feature.label,
+    if (feature.label) fieldLabel(feature.scouted ? (feature.triggered ? "Ambushers Revealed" : "Scouted Ambush") : feature.triggered ? "Ambushers Revealed" : feature.label,
       x, y + ry + 14, style.mark, 14);
   }
 }
@@ -1486,16 +1521,16 @@ function paintSignature() {
 "use strict";
 
 const DIFFICULTIES = {
-  story: { name: "剧情", enemyHp: .84, offense: .66, castTime: 1.22, reinforcements: 1.28, description: "敌人伤害较低，首领预警更长。" },
-  standard: { name: "标准", enemyHp: 1, offense: 1, castTime: 1, reinforcements: 1, description: "按完整敌阵与首领招式作战。" },
-  veteran: { name: "勇者", enemyHp: 1.24, offense: 1.29, castTime: .86, reinforcements: .80, description: "敌人更强，首领出招更快，援军更密。" }
+  story: { name: "Story", enemyHp: .84, offense: .66, castTime: 1.22, reinforcements: 1.28, description: "Enemies deal less damage and bosses give you more time to react." },
+  standard: { name: "Standard", enemyHp: 1, offense: 1, castTime: 1, reinforcements: 1, description: "Face the full enemy formations and boss abilities." },
+  veteran: { name: "Veteran", enemyHp: 1.24, offense: 1.29, castTime: .86, reinforcements: .80, description: "Stronger enemies, quicker boss attacks, and more frequent reinforcements." }
 };
 
 const MISSIONS = {
-  dusk: { advice: "带雷冈突破第一道防线，再夺塔压制高地守军。", rankTime: 55, rankKills: 18, weather: "embers" },
-  snow: { advice: "占领霜门后留人守阵。白蹄先锋的冰锥会沿直线贯穿战场。", rankTime: 66, rankKills: 22, weather: "snow" },
-  thorn: { advice: "让苇影探路。双将的突刺和毒环叠在一起时，先用闪避脱身。", rankTime: 62, rankKills: 23, weather: "pollen" },
-  ember: { advice: "留意熔火裂隙与首领的十字斩，等预警消退后再压进王座。", rankTime: 72, rankKills: 26, weather: "ash" }
+  dusk: { advice: "Break through the first line with Thunder Ridge, then capture the tower to suppress the highland guard.", rankTime: 55, rankKills: 18, weather: "embers" },
+  snow: { advice: "Leave troops to hold Frostgate after capture. The Whitehoof Vanguard's icy thrust travels in a straight line.", rankTime: 66, rankKills: 22, weather: "snow" },
+  thorn: { advice: "Send Reedshade ahead to scout. Dodge clear when the twins' thrusts and poison rings overlap.", rankTime: 62, rankKills: 23, weather: "pollen" },
+  ember: { advice: "Watch for molten fissures and the King's cross strike. Wait for the danger markers to clear before advancing.", rankTime: 72, rankKills: 26, weather: "ash" }
 };
 
 const RANKS = { B: 1, A: 2, S: 3 };
@@ -1553,8 +1588,8 @@ function setView(view, tutorialHero = null, customSetup = null) {
   document.body.classList.toggle("app-skirmish", Boolean(customSetup));
   document.body.classList.toggle("app-editor", view === "skirmish");
   ui["title-return"].hidden = view !== "battle";
-  ui["title-start"].textContent = save.unlocked > 0 ? "继续战役" : "开始战役";
-  ui["title-progress"].textContent = save.unlocked > 0 ? "已攻克 " + save.unlocked + " / " + CAMPAIGN.length + " 关" : "";
+  ui["title-start"].textContent = save.unlocked > 0 ? "Continue Campaign" : "Start Campaign";
+  ui["title-progress"].textContent = save.unlocked > 0 ? "Stages cleared: " + save.unlocked + " / " + CAMPAIGN.length : "";
   window.scrollTo?.({ top: 0, behavior: "instant" });
   if (view === "battle") {
     reset(tutorialHero || customSetup ? "playing" : "ready", tutorialHero, customSetup);
@@ -1577,14 +1612,14 @@ function setDifficulty(id) {
 }
 
 function settingsPanel() {
-  return `<h2 id="dialog-title">设置</h2>
+  return `<h2 id="dialog-title">Settings</h2>
     <div class="preferences">
-      <label for="pref-volume"><span>总音量</span><output id="volume-output">${Math.round(save.volume * 100)}%</output>
+      <label for="pref-volume"><span>Master volume</span><output id="volume-output">${Math.round(save.volume * 100)}%</output>
         <input id="pref-volume" type="range" min="0" max="100" value="${Math.round(save.volume * 100)}"></label>
-      <label class="setting-toggle" for="pref-effects"><span>减弱特效<small>减少震屏、闪烁和环境粒子</small></span>
+      <label class="setting-toggle" for="pref-effects"><span>Reduce effects<small>Less screen shake, flashing, and ambient particles</small></span>
         <input id="pref-effects" type="checkbox" ${save.reducedEffects ? "checked" : ""}></label>
     </div>
-    <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">完成</button></div>`;
+    <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">Done</button></div>`;
 }
 
 function fullscreenAvailable() {
@@ -1596,8 +1631,8 @@ function syncFullscreen() {
   control.hidden = !fullscreenAvailable();
   const full = Boolean(document.fullscreenElement);
   control.setAttribute("aria-pressed", String(full));
-  control.setAttribute("aria-label", full ? "退出全屏" : "全屏");
-  control.title = full ? "退出全屏（F）" : "全屏（F）";
+  control.setAttribute("aria-label", full ? "Exit fullscreen" : "Fullscreen");
+  control.title = full ? "Exit fullscreen (F)" : "Fullscreen (F)";
 }
 
 async function toggleFullscreen() {
@@ -1615,34 +1650,34 @@ async function toggleFullscreen() {
 const BOSS_ENCOUNTERS = {
   dusk: [{
     sprite: "gate-knight", range: 167, moves: [
-      { name: "烬刃横断", shape: "line", length: 233, width: 84, time: .88, damage: 129 },
-      { name: "落焰", shape: "circle", radius: 89, time: .87, damage: 138 }
+      { name: "Cinderblade Sweep", shape: "line", length: 233, width: 84, time: .88, damage: 129 },
+      { name: "Falling Flame", shape: "circle", radius: 89, time: .87, damage: 138 }
     ]
   }],
   snow: [{
     sprite: "ice-warden", range: 179, moves: [
-      { name: "霜牙突进", shape: "line", length: 258, width: 59, time: .83, damage: 106, chill: 1.65 },
-      { name: "冰牙炸裂", shape: "circle", radius: 78, time: .93, damage: 119, chill: 2.2 }
+      { name: "Frostfang Charge", shape: "line", length: 258, width: 59, time: .83, damage: 106, chill: 1.65 },
+      { name: "Icefang Burst", shape: "circle", radius: 78, time: .93, damage: 119, chill: 2.2 }
     ]
   }],
   thorn: [{
     sprite: "root-guardian", range: 178, moves: [
-      { name: "根矛突刺", shape: "line", length: 273, width: 62, time: .79, damage: 112 },
-      { name: "断根震击", shape: "circle", radius: 74, time: .82, damage: 104 }
+      { name: "Root Spear", shape: "line", length: 273, width: 62, time: .79, damage: 112 },
+      { name: "Rootbreaker Slam", shape: "circle", radius: 74, time: .82, damage: 104 }
     ]
   }, {
     sprite: "briar-guardian", range: 181, moves: [
-      { name: "荆毒环", shape: "ring", radius: 128, inner: 52, time: 1.02, damage: 120, chill: 1.1 },
-      { name: "毒枝斩", shape: "line", length: 230, width: 69, time: .86, damage: 107 }
+      { name: "Venom Ring", shape: "ring", radius: 128, inner: 52, time: 1.02, damage: 120, chill: 1.1 },
+      { name: "Venom Bough Slash", shape: "line", length: 230, width: 69, time: .86, damage: 107 }
     ]
   }],
   ember: [{
     sprite: "molten-sovereign", range: 181, moves: [
-      { name: "焚地十字", shape: "cross", length: 390, width: 68, time: .92, damage: 152 },
-      { name: "王座崩燃", shape: "ring", radius: 148, inner: 49, time: 1.08, damage: 170 },
-      { name: "熔冕重劈", shape: "line", length: 302, width: 103, time: .90, damage: 175 }
+      { name: "Scorching Cross", shape: "cross", length: 390, width: 68, time: .92, damage: 152 },
+      { name: "Throne Eruption", shape: "ring", radius: 148, inner: 49, time: 1.08, damage: 170 },
+      { name: "Molten Crown Cleave", shape: "line", length: 302, width: 103, time: .90, damage: 175 }
     ],
-    finisher: { name: "天火坠地", shape: "circle", radius: 116, time: .92, damage: 161 }
+    finisher: { name: "Skyfire Impact", shape: "circle", radius: 116, time: .92, damage: 161 }
   }]
 };
 
@@ -1963,12 +1998,12 @@ const FRONT_IDS = ["main", "north", "south"];
 const FRONT_COLORS = { main: "#e9c181", north: "#b8e59d", south: "#8edcd9" };
 const FIELD_LAYOUTS = {
   training: {
-    name: ["训练大道"], posts: [],
+    name: ["Training Road"], posts: [],
     main: [[42,278],[180,233],[354,171],[520,110],[620,73]],
     links: [], points: [], sites: [[42,278],[401,154]], yards: [], widths: [72]
   },
   dusk: {
-    name: ["断壁大道", "苍崖高径", "溪谷外环"], posts: ["苍崖弓垒", "溪谷粮营"],
+    name: ["Brokenwall Road", "Cliff Path", "Creek Loop"], posts: ["Cliff Bastion", "Creek Camp"],
     main: [[26,265],[80,263],[135,247],[174,237],[216,227],[263,210],[297,190],[345,175],[401,155],[435,139],[471,120],[516,89],[556,76],[620,64]],
     north: [[111,246],[129,209],[142,176],[158,147],[192,126],[211,106],[248,77],[291,55],[343,51],[398,40],[436,46],[481,58],[531,72],[556,76]],
     south: [[114,253],[154,278],[193,302],[234,321],[271,316],[306,300],[344,291],[385,285],[434,269],[467,241],[490,215],[519,177],[536,131],[553,95],[556,76]],
@@ -1977,7 +2012,7 @@ const FIELD_LAYOUTS = {
     yards: [[77,262,36,12],[345,175,44,34],[291,55,25,17],[344,291,27,18],[552,70,37,23]], widths: [40,30,30]
   },
   snow: {
-    name: ["霜门大道", "风口冰脊", "冰河外环"], posts: ["风口射台", "冰河补给点"],
+    name: ["Frostgate Road", "Windcut Ridge", "Frozen River Loop"], posts: ["Windcut Platform", "River Supply Post"],
     main: [[26,274],[75,266],[130,245],[165,227],[207,218],[248,202],[296,183],[337,174],[398,156],[428,145],[468,127],[501,110],[550,81],[610,63]],
     north: [[101,256],[113,225],[132,194],[149,164],[173,135],[204,122],[226,100],[260,75],[284,60],[347,60],[398,51],[444,54],[485,66],[550,81]],
     south: [[107,267],[154,276],[199,301],[230,313],[264,310],[305,297],[342,286],[381,285],[431,270],[475,247],[511,214],[531,178],[537,148],[552,103],[558,73]],
@@ -1986,7 +2021,7 @@ const FIELD_LAYOUTS = {
     yards: [[71,269,37,10],[337,174,44,36],[284,60,29,16],[342,286,34,20],[557,69,36,20]], widths: [38,27,29]
   },
   thorn: {
-    name: ["树根古道", "荆冠回廊", "幽沼外环"], posts: ["荆冠瞭望台", "幽沼营地"],
+    name: ["Oldroot Road", "Thorncrown Path", "Mire Loop"], posts: ["Thorncrown Lookout", "Mire Camp"],
     main: [[26,272],[75,268],[128,254],[165,246],[208,229],[243,225],[278,211],[311,191],[344,177],[391,167],[445,151],[471,129],[493,109],[526,92],[553,71],[621,59]],
     north: [[110,252],[126,215],[143,190],[146,176],[124,161],[139,150],[166,150],[179,140],[160,130],[196,120],[218,102],[243,89],[268,77],[297,61],[361,55],[401,41],[456,44],[487,58],[537,64],[553,71]],
     south: [[125,262],[157,285],[193,304],[230,316],[267,309],[303,297],[341,287],[387,287],[429,272],[457,246],[490,230],[520,201],[537,170],[548,120],[552,93],[553,71]],
@@ -1995,7 +2030,7 @@ const FIELD_LAYOUTS = {
     yards: [[74,268,35,13],[344,177,48,36],[298,61,28,23],[341,287,31,20],[556,65,41,26]], widths: [40,25,30]
   },
   ember: {
-    name: ["余烬主路", "黑曜环道", "熔沟外环"], posts: ["黑曜高寨", "熔沟粮营"],
+    name: ["Ash Road", "Obsidian Loop", "Lava Trench Loop"], posts: ["Obsidian Bastion", "Lava Supply Camp"],
     main: [[26,274],[84,269],[138,250],[179,236],[229,219],[267,205],[301,191],[352,169],[405,144],[439,133],[475,115],[502,100],[528,86],[554,64],[617,49]],
     north: [[115,250],[132,217],[153,195],[161,160],[196,136],[222,121],[240,104],[271,80],[302,57],[346,64],[398,55],[431,42],[472,48],[501,54],[554,64]],
     south: [[125,270],[160,277],[204,301],[243,302],[278,298],[311,285],[349,282],[396,280],[435,269],[463,250],[490,224],[519,208],[529,166],[548,131],[552,86],[554,64]],
@@ -2323,7 +2358,7 @@ function commandFront(id) {
   if (state.mode === "playing" && (changed || state.order !== "advance")) {
     state.order = "advance";
     state.rally = null;
-    log("军令 · 沿" + state.fronts.find((front) => front.id === id).name + "推进。");
+    log("Order: Advance along " + state.fronts.find((front) => front.id === id).name + ".");
     tone("start");
     for (const unit of state.units) if (unit.team === "ally") unit.route = null;
   }
@@ -2413,14 +2448,14 @@ function captureOutpost(front) {
   outpost.captured = true;
   if (front.id === "north") {
     spawnFrontSquad(front, "ally", outpost.x - 112, 8);
-    log("占领" + outpost.label + "，高地援军加入。");
+    log(outpost.label + " captured. Highland reinforcements have arrived.");
   } else {
     const p = state.player;
     p.hp = Math.min(p.max, p.hp + 145);
     state.fury = Math.min(100, state.fury + 24);
-    log("夺得" + outpost.label + "，恢复生命与战意。");
+    log(outpost.label + " captured. Health and Fury restored.");
   }
-  announce(outpost.label + "已占领", 1.7);
+  announce(outpost.label + " Captured", 1.7);
   ripple(outpost, FRONT_COLORS[front.id], 95, .66);
   tone("start");
 }
@@ -2462,7 +2497,7 @@ function updateFronts(dt) {
 function refreshFrontControls() {
   for (const [index, button] of frontButtons.entries()) {
     const front = state.fronts[index];
-    const summary = front.outpost?.captured ? "已占领" : front.outpost ? front.outpost.label : state.battle.tower;
+    const summary = front.outpost?.captured ? "Captured" : front.outpost ? front.outpost.label : state.battle.tower;
     button.querySelector("span").textContent = front.name;
     const active = front.id === state.front;
     if (button.getAttribute("aria-pressed") !== String(active)) button.setAttribute("aria-pressed",String(active));
@@ -2502,7 +2537,7 @@ function paintOutposts() {
     ctx.fillStyle = outpost.captured ? "#70e5ac" : "#d8755d";
     ctx.fill();
     ctx.restore();
-    const label = outpost.contested ? outpost.label + " · 争夺中" : outpost.label;
+    const label = outpost.contested ? outpost.label + " · Contested" : outpost.label;
     fieldLabel(label, outpost.x, outpost.y + outpost.radius * LANE_SCALE + 17, color, 13);
   }
 }
@@ -2514,7 +2549,7 @@ const MAP_INK = { grid: "#8b979724", friendly: "#79cfc4", enemy: "#df8171", cont
 function createLandmarks(battle) {
   const { sites } = FRONT_LAYOUTS[battle.id];
   return {
-    rear: { x: sites[0][0], y: sites[0][1], label: "辉林出发营", radius: 81 },
+    rear: { x: sites[0][0], y: sites[0][1], label: "Brightwood Camp", radius: 81 },
     crossroads: { x: sites[1][0], y: sites[1][1], label: battle.tower },
     throne: sites[2] ? { x: sites[2][0], y: sites[2][1], label: battle.core } : null
   };
@@ -2526,8 +2561,8 @@ function updateRearCamp(dt) {
   const threatened = raiders.length > 0;
   if (state.rearThreatened !== threatened) {
     state.rearThreatened = threatened;
-    log(threatened ? "出发营正在遭袭，友军补充暂缓。" : "出发营解围，友军恢复增援。");
-    announce(threatened ? "后方告急 · 出发营遭袭" : "出发营已解围", 1.8);
+    log(threatened ? "Brightwood Camp is under attack. Allied reinforcements are suspended." : "Brightwood Camp is secure. Allied reinforcements have resumed.");
+    announce(threatened ? "Rear Camp Under Attack" : "Rear Camp Secured", 1.8);
   }
   if (!threatened && distance(rear, player) < rear.radius && state.elapsed - player.lastHit > 4) {
     player.hp = Math.min(player.max, player.hp + 12 * dt);
@@ -2543,8 +2578,8 @@ function updateRearCamp(dt) {
     actor.raider = true;
     actor.caster = false;
   }
-  log(state.battle.enemy + "从" + lane.name + "分兵突袭出发营。");
-  announce(lane.name + " · 敌军正在绕后", 2.2);
+  log(state.battle.enemy + " sent troops down " + lane.name + " to raid Brightwood Camp.");
+  announce(lane.name + " · Enemy Flanking", 2.2);
 }
 
 function paintRearCamp() {
@@ -2564,17 +2599,17 @@ function paintRearCamp() {
   ctx.fill();
   ctx.stroke();
   ctx.restore();
-  fieldLabel(state.rearThreatened ? "出发营 · 遭袭" : rear.label, rear.x, rear.y + 29, color, 14);
+  fieldLabel(state.rearThreatened ? "Rear Camp Under Attack" : rear.label, rear.x, rear.y + 29, color, 14);
 }
 
 function mapFrontStatus(front) {
   if (!front.outpost) {
     return { label: state.battle.tower, team: state.stage > 0 ? "friendly" : "enemy",
-      details: state.stage > 0 ? "友军炮火" : "正面外塔" };
+      details: state.stage > 0 ? "Allied Fire Support" : "Outer Tower" };
   }
   const post = front.outpost;
   return { label: post.label, team: post.captured ? "friendly" : post.contested ? "contest" : "enemy",
-    details: front.id === "north" ? "高地援军" : "回补生命与战意" };
+    details: front.id === "north" ? "Highland Reinforcements" : "Restores Health and Fury" };
 }
 
 function drawTacticalMap(context, surface, { large = false, compact = false } = {}) {
@@ -2705,7 +2740,7 @@ function drawTacticalMap(context, surface, { large = false, compact = false } = 
     ...state.fronts.slice(1).map((front) => [front.outpost, front.outpost.label, MAP_INK[mapFrontStatus(front).team]])
   ];
   if (!state.drill && !state.custom) {
-    pins.push([state.rear, state.rearThreatened ? "争夺中" : state.rear.label, rearInk],
+    pins.push([state.rear, state.rearThreatened ? "Contested" : state.rear.label, rearInk],
       [state.core, state.battle.core, MAP_INK.enemy]);
   }
   for (const [point, label, color] of pins) {
@@ -2756,22 +2791,22 @@ function drawTacticalMap(context, surface, { large = false, compact = false } = 
 
 function atlasPanel() {
   if (state.drill || state.custom) {
-    const title = state.custom ? state.battle.name + " · 自定战斗" : "新手训练场 · 地图";
-    const note = state.custom ? "青色是友军，朱色是敌军。方形代表防御塔，三角代表将领。" : "沿训练大道即可抵达训练塔。白框是当前镜头范围。";
-    const label = state.custom ? "自定战场上的将领和防御塔" : "训练大道和训练塔";
+    const title = state.custom ? state.battle.name + " · Custom Battle" : "Training Grounds · Map";
+    const note = state.custom ? "Teal marks allies and red marks enemies. Squares are towers and triangles are commanders." : "Follow the Training Road to the Training Tower. The white frame shows your current view.";
+    const label = state.custom ? "Commanders and towers on the custom battlefield" : "Training Road and Training Tower";
     return `<div class="atlas-heading"><h2 id="dialog-title">${title}</h2><p>${note}</p></div>
       <div class="atlas-graphic training-atlas"><canvas id="atlas-map" width="1200" height="675" aria-label="${label}"></canvas></div>
-      <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">${state.custom ? "返回战场" : "返回训练"}</button></div>`;
+      <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">${state.custom ? "Back to Battle" : "Back to Training"}</button></div>`;
   }
-  return `<div class="atlas-heading"><h2 id="dialog-title">${state.battle.name} · 战场地图</h2>
-    <p>白框是当前镜头范围。选择战线调动中军，两翼自行推进。</p></div>
+  return `<div class="atlas-heading"><h2 id="dialog-title">${state.battle.name} · Battle Map</h2>
+    <p>The white frame shows your current view. Select a lane to redirect the center force. Both wings advance independently.</p></div>
     <div class="atlas-layout">
-      <div class="atlas-graphic"><canvas id="atlas-map" width="1200" height="675" aria-label="战场道路、营寨和部队位置"></canvas>
-        <div class="atlas-legend"><span class="atlas-friendly">己方</span><span class="atlas-contest">争夺中</span><span class="atlas-enemy">敌方</span><span class="legend-officer">将领</span><span class="legend-view">当前视野</span><span class="legend-supply">补给</span></div></div>
+      <div class="atlas-graphic"><canvas id="atlas-map" width="1200" height="675" aria-label="Battlefield roads, camps, and troop locations"></canvas>
+        <div class="atlas-legend"><span class="atlas-friendly">Allies</span><span class="atlas-contest">Contested</span><span class="atlas-enemy">Enemies</span><span class="legend-officer">Commander</span><span class="legend-view">Current View</span><span class="legend-supply">Supplies</span></div></div>
       <div class="atlas-sidebar"><div id="atlas-base-state" class="atlas-base"></div>
         <div class="atlas-fronts">${state.fronts.map((front, index) => `<button type="button" class="atlas-front" data-dialog-action="front" data-front="${front.id}">
           <strong><kbd>${index + 1}</kbd> ${front.name}</strong><small class="atlas-post"></small><small class="atlas-officers"></small><i></i></button>`).join("")}</div>
-        <button type="button" class="gold-button atlas-return" data-dialog-action="close">返回战场</button>
+        <button type="button" class="gold-button atlas-return" data-dialog-action="close">Back to Battle</button>
       </div>
     </div>`;
 }
@@ -2794,12 +2829,12 @@ function refreshAtlas() {
     const allied = state.officers.filter((actor) => actor.hp > 0 && actor.front === front.id);
     const hostile = state.units.filter((actor) => actor.hp > 0 && actor.team === "enemy" && actor.type !== "soldier" && actor.front === front.id);
     const officers = node.querySelector(".atlas-officers");
-    officers.textContent = "友将 " + allied.length + " · 敌将 " + hostile.length;
-    officers.title = [...allied, ...hostile].map((actor) => actor.name).join("、");
-    node.querySelector("i").textContent = status.team === "friendly" ? "我方" : status.team === "contest" ? "争夺中" : "敌控";
+    officers.textContent = "Allied: " + allied.length + " · Enemy: " + hostile.length;
+    officers.title = [...allied, ...hostile].map((actor) => actor.name).join(", ");
+    node.querySelector("i").textContent = status.team === "friendly" ? "Allied" : status.team === "contest" ? "Contested" : "Enemy";
   }
   const base = container.querySelector("#atlas-base-state");
-  base.textContent = state.rearThreatened ? "出发营遭袭 · 援军暂缓" : "出发营畅通 · 援军可出发";
+  base.textContent = state.rearThreatened ? "Rear camp under attack · Reinforcements paused" : "Rear camp secure · Reinforcements available";
   base.classList.toggle("threatened", state.rearThreatened);
   drawTacticalMap(board.getContext("2d"), board, { large: true });
 }
@@ -2807,34 +2842,34 @@ function refreshAtlas() {
 "use strict";
 
 const TRAINING_BATTLE = {
-  id: "training", name: "新手训练场", image: "battlefield.jpg", caption: "单路夺塔",
-  ally: "辉林军", enemy: "训练守军", tower: "训练塔", captain: "训练队长",
+  id: "training", name: "Training Grounds", image: "battlefield.jpg", caption: "Single-Lane Tower Drill",
+  ally: "Brightwood Army", enemy: "Training Guard", tower: "Training Tower", captain: "Training Captain",
   mid: "training", captureSeconds: 1.1, infantryHp: 64, soldierDamage: 10, enemyFilter: "none"
 };
 
 const TRAINING_RAGE = {
-  maul: "震倒周围敌军，并回复生命。",
-  shade: "向面朝方向穿阵，再横斩周围敌军，并回复生命。",
-  frost: "冻结大范围内的敌军，并回复生命。"
+  maul: "Knocks down nearby enemies and restores health.",
+  shade: "Dashes forward, slashes nearby enemies, and restores health.",
+  frost: "Freezes enemies in a wide area and restores health."
 };
 
 const LESSONS = [
-  { phase: "move", title: "移动到金色标记", keys: "WASD 或方向键 · 手柄左摇杆",
-    instruction: "跟着画面里的箭头走。可自由离开石路，触屏可以按住战场拖动。" },
-  { phase: "light", title: "用轻击命中训练靶两次", keys: "J 轻击 · 手柄 A",
-    instruction: "面朝木桩按住 J 连斩。也可以点击或轻点木桩。" },
-  { phase: "combo", title: "把轻击接成重击", keys: "J → K · 手柄 A → X",
-    instruction: "先用轻击命中，再快速按重击。接在一、二、三次轻击后，会分别打出挑斩、回旋斩和破阵斩。" },
-  { phase: "dodge", title: "闪开防御塔的一发炮弹", keys: "方向 + 空格 · 手柄 B",
-    instruction: "走到金色标记附近。看到红圈后，顺着箭头的方向闪避。触屏先拖动调整方向，再点闪避按钮。" },
-  { phase: "signature", title: (hero) => "专属技 · " + hero.signature.name, keys: "E 专属技 · 手柄 Y",
-    instruction: (hero) => hero.signature.description + "。冷却 " + hero.signature.cooldown + " 秒。对着前方的木桩试一次。" },
-  { phase: "rage", title: (hero) => "无双 · " + hero.rage.name, keys: "R 无双 · 手柄 RB",
-    instruction: (hero) => TRAINING_RAGE[hero.id] + "实战靠攻击命中积攒战意。本次已补满战意，直接释放试试。" },
-  { phase: "tower", title: "夺取训练塔", keys: "击败队长 → 站进金色圈",
-    instruction: "用连招击败训练队长，再留在塔下的金色圈里。占领后塔会转为友军火力。" },
-  { phase: "orders", title: "让友军在你的位置固守", keys: "C 固守 · 手柄方向键右",
-    instruction: "按 C 或点击「固守」让士兵向你集结。实战里也可以用 Z 跟随，或用 X 沿战线推进。" }
+  { phase: "move", title: "Move to the Gold Marker", keys: "WASD or arrow keys · Left stick",
+    instruction: "Follow the arrows. You can leave the stone road. On touchscreens, drag on the battlefield to move." },
+  { phase: "light", title: "Land Two Light Attacks", keys: "J: Light Attack · Gamepad A",
+    instruction: "Face the dummy and hold J to strike repeatedly. You can also click or tap the dummy." },
+  { phase: "combo", title: "Chain a Light Attack into a Heavy Attack", keys: "J → K · Gamepad A → X",
+    instruction: "Land a light attack, then press Heavy before the combo expires. One, two, or three light attacks lead to a Rising Slash, Spin Slash, or Line Breaker." },
+  { phase: "dodge", title: "Dodge a Tower Shot", keys: "Move + Space · Gamepad B",
+    instruction: "Move to the gold marker. When a red circle appears, dodge in the direction of the arrows. On touchscreens, drag to aim, then tap Dodge." },
+  { phase: "signature", title: (hero) => "Signature · " + hero.signature.name, keys: "E: Signature · Gamepad Y",
+    instruction: (hero) => hero.signature.description + ". Cooldown: " + hero.signature.cooldown + " seconds. Try it on the dummy ahead." },
+  { phase: "rage", title: (hero) => "Ultimate · " + hero.rage.name, keys: "R: Ultimate · Gamepad RB",
+    instruction: (hero) => TRAINING_RAGE[hero.id] + " In battle, landing hits builds Fury. Your Fury is full for this drill. Try the ultimate now." },
+  { phase: "tower", title: "Capture the Training Tower", keys: "Defeat the captain → Stand in the gold circle",
+    instruction: "Defeat the Training Captain with combos, then stand in the gold circle. The tower fights for you after capture." },
+  { phase: "orders", title: "Order Allies to Hold Your Position", keys: "C: Hold · D-pad Right",
+    instruction: "Press C or select Hold to rally your troops. In battle, Z calls them to follow and X sends them forward." }
 ];
 
 function beginTutorial(hero) {
@@ -2903,7 +2938,7 @@ function tutorialAction(action, combo = 0, hits = 0) {
   const { phase, index } = drill;
   if (phase === "light" && action === "attack" && hits) {
     drill.lightHits++;
-    if (drill.lightHits === 1) ui["lesson-instruction"].textContent = "已命中一次。再用轻击命中木桩。";
+    if (drill.lightHits === 1) ui["lesson-instruction"].textContent = "One hit landed. Hit the dummy once more with a light attack.";
   }
   const completed = (phase === "light" && drill.lightHits >= 2)
     || (phase === "combo" && action === "heavy" && combo > 0 && hits > 0)
@@ -2915,7 +2950,7 @@ function tutorialAction(action, combo = 0, hits = 0) {
     drill.dodgeDamage = state.damageTaken;
   } else if (phase === "orders" && action === "hold" && drill.finishAt === null) {
     drill.finishAt = state.elapsed + 1.25;
-    ui["lesson-instruction"].textContent = "军令已下达，士兵正在向固守点集结。";
+    ui["lesson-instruction"].textContent = "Order issued. Your troops are rallying to the hold position.";
   }
 }
 
@@ -2941,7 +2976,7 @@ function advanceTutorial(dt) {
     if (state.capture >= battle.captureSeconds) {
       state.stage = 1;
       convertTower();
-      announce("训练塔 · 已占领");
+      announce("Training Tower Captured");
       setLesson(index + 1);
       return;
     }
@@ -2961,33 +2996,33 @@ function tutorialCue() {
   const dummy = nearest(player, state.units, Infinity);
   switch (drill.phase) {
     case "move":
-      return { point: drill.goal, title: "移动到这里", note: "方向键 / 拖动战场", marker: true };
+      return { point: drill.goal, title: "Move Here", note: "Arrow keys / Drag to move", marker: true };
     case "light":
-      return { point: dummy, title: "命中训练靶 " + drill.lightHits + " / 2", note: "J 轻击 / 点木桩", lift: 104 };
+      return { point: dummy, title: "Dummy Hits " + drill.lightHits + " / 2", note: "J / Tap the dummy", lift: 104 };
     case "combo":
-      return { point: dummy, title: "轻击后接重击", note: "J → K", lift: 104 };
+      return { point: dummy, title: "Light, Then Heavy", note: "J → K", lift: 104 };
     case "dodge": {
       if (tower.aim || tower.bolt) {
         const angle = directionTo(tower, player);
         const point = clampField(player.x + Math.cos(angle) * 137, player.y + Math.sin(angle) * 107);
-        return { point, title: "朝这边闪避", note: "空格 / 闪避按钮", danger: true };
+        return { point, title: "Dodge This Way", note: "Space / Dodge button", danger: true };
       }
       return distance(player, tower) < TOWER.range
-        ? { point: player, title: "等红圈出现", note: "塔正在准备下一发", lift: 112 }
-        : { point: drill.goal, title: "走到金圈内", note: "进入防御塔射程", marker: true };
+        ? { point: player, title: "Wait for the Red Circle", note: "The tower is lining up a shot", lift: 112 }
+        : { point: drill.goal, title: "Enter the Gold Circle", note: "Move into tower range", marker: true };
     }
     case "signature":
-      return { point: dummy ?? player, title: hero.signature.name, note: "E / 专属技按钮", lift: 104 };
+      return { point: dummy ?? player, title: hero.signature.name, note: "E / Signature button", lift: 104 };
     case "rage":
-      return { point: dummy ?? player, title: "战意已满 · 释放无双", note: "R / 无双按钮", lift: 104 };
+      return { point: dummy ?? player, title: "Fury Full: Use Ultimate", note: "R / Ultimate button", lift: 104 };
     case "tower":
       return captain.hp > 0
-        ? { point: captain, title: "击败训练队长", note: "J 轻击 · K 重击", lift: 120 }
-        : { point: tower, title: "进金圈占领塔", note: "留在塔下直至占领", lift: 147 };
+        ? { point: captain, title: "Defeat the Training Captain", note: "J: Light · K: Heavy", lift: 120 }
+        : { point: tower, title: "Enter the Capture Circle", note: "Stay until the tower is captured", lift: 147 };
     case "orders":
       return state.rally
-        ? { point: state.rally, title: "友军向此处集结", note: "固守点", lift: 112 }
-        : { point: player, title: "在这里下达固守", note: "C / 固守按钮", lift: 112 };
+        ? { point: state.rally, title: "Allies Rallying Here", note: "Hold Position", lift: 112 }
+        : { point: player, title: "Order Allies to Hold Here", note: "C / Hold button", lift: 112 };
     default:
       return null;
   }
@@ -3069,12 +3104,12 @@ function paintTutorialDummy(actor) {
 
 "use strict";
 
-const SKIRMISH_KINDS = { guard: "近战将领", ranged: "远程将领", tower: "防御塔" };
+const SKIRMISH_KINDS = { guard: "Melee Commander", ranged: "Ranged Commander", tower: "Tower" };
 const SKIRMISH_COLORS = { ally: "#8cf1ce", enemy: "#ff9d84", hero: "#ffda8b" };
 const SKIRMISH_LIMITS = { officers: 12, towers: 5 };
 const SKIRMISH_ORDER = {
-  ally: { guard: "友军重盾将", ranged: "友军弓将", tower: "友军炮塔" },
-  enemy: { guard: "敌军先锋", ranged: "敌军术将", tower: "敌军炮塔" }
+  ally: { guard: "Allied Shieldguard", ranged: "Allied Archer", tower: "Allied Tower" },
+  enemy: { guard: "Enemy Vanguard", ranged: "Enemy Warlock", tower: "Enemy Tower" }
 };
 const skirmishEditor = { battle: 0, hero: 0, team: "ally", tool: "guard", selected: null, cursor: null, layouts: new Map() };
 const skirmishBoard = document.getElementById("skirmish-map");
@@ -3114,9 +3149,9 @@ function skirmishLayout() {
 function skirmishPlacementError(layout, piece, existing = null) {
   const margin = piece.kind === "tower" ? 15 : 5;
   if (!walkable(piece, layout.navigation.spans, margin)
-    || layout.terrain.some((feature) => feature.kind === "rock" && onFeature(piece, feature, margin))) return "请摆在道路或营地的可通行区域。";
-  if (distance(piece, layout.spawn) < 45) return "给英雄起点留一点空间。";
-  if (layout.pieces.some((placed) => placed !== existing && distance(placed, piece) < 48)) return "这里太挤，请和其他棋子隔开一点。";
+    || layout.terrain.some((feature) => feature.kind === "rock" && onFeature(piece, feature, margin))) return "Place it on a road or in an accessible camp.";
+  if (distance(piece, layout.spawn) < 45) return "Leave room around the hero's starting point.";
+  if (layout.pieces.some((placed) => placed !== existing && distance(placed, piece) < 48)) return "Leave more space between units.";
   return "";
 }
 
@@ -3139,13 +3174,13 @@ function handleSkirmishPoint(point) {
   const { pieces } = layout;
   const hit = nearest(point, pieces.map((piece) => ({ ...piece, hp: 1, piece })), 52)?.piece;
   if (tool === "remove") {
-    if (!hit) return skirmishInfo("请点选要移除的棋子。");
-    return commitSkirmish(pieces.filter((piece) => piece !== hit), "已移除" + SKIRMISH_ORDER[hit.team][hit.kind] + "。");
+    if (!hit) return skirmishInfo("Select the unit you want to remove.");
+    return commitSkirmish(pieces.filter((piece) => piece !== hit), "Removed " + SKIRMISH_ORDER[hit.team][hit.kind] + ".");
   }
   if (tool === "move" && !selected) {
-    if (!hit) return skirmishInfo("先点选要移动的棋子。");
+    if (!hit) return skirmishInfo("Select a unit to move.");
     skirmishEditor.selected = hit;
-    skirmishInfo("已选中" + SKIRMISH_ORDER[hit.team][hit.kind] + "，请点新位置。");
+    skirmishInfo("Selected " + SKIRMISH_ORDER[hit.team][hit.kind] + ". Choose a new position.");
     return drawSkirmishEditor();
   }
   const piece = { team: selected?.team ?? team, kind: selected?.kind ?? tool, x: point.x, y: point.y };
@@ -3154,10 +3189,10 @@ function handleSkirmishPoint(point) {
   if (!selected) {
     const limit = piece.kind === "tower" ? SKIRMISH_LIMITS.towers : SKIRMISH_LIMITS.officers;
     const placed = pieces.filter((item) => item.team === team && (item.kind === "tower") === (piece.kind === "tower"));
-    if (placed.length >= limit) return skirmishInfo("该阵营最多摆放 " + limit + (piece.kind === "tower" ? " 座塔。" : " 名将领。"));
+    if (placed.length >= limit) return skirmishInfo("This side can place up to " + limit + (piece.kind === "tower" ? " towers." : " commanders."));
   }
   commitSkirmish(selected ? pieces.map((item) => item === selected ? piece : item) : [...pieces, piece],
-    (selected ? "已移动" : "已摆放") + SKIRMISH_ORDER[piece.team][piece.kind] + "。");
+    (selected ? "Moved " : "Placed ") + SKIRMISH_ORDER[piece.team][piece.kind] + ".");
 }
 
 function refreshSkirmishEditor() {
@@ -3170,10 +3205,10 @@ function refreshSkirmishEditor() {
   for (const button of document.querySelectorAll("[data-sk-tool]")) {
     button.setAttribute("aria-pressed", String(button.dataset.skTool === skirmishEditor.tool));
   }
-  for (const [team, id, title] of [["ally", "skirmish-allies", "友军"], ["enemy", "skirmish-enemies", "敌军"]]) {
+  for (const [team, id, title] of [["ally", "skirmish-allies", "Allies"], ["enemy", "skirmish-enemies", "Enemies"]]) {
     const side = pieces.filter((piece) => piece.team === team);
     const towers = side.filter((piece) => piece.kind === "tower").length;
-    ui[id].textContent = title + " · " + (side.length - towers) + " 将 / " + towers + " 塔";
+    ui[id].textContent = title + " · " + (side.length - towers) + " cmdrs / " + towers + (towers === 1 ? " tower" : " towers");
   }
   ui["skirmish-start"].disabled = !pieces.some((piece) => piece.team === "enemy");
   ui["skirmish-undo"].disabled = !undo.length;
@@ -3270,7 +3305,7 @@ function openSkirmishEditor() {
   setView("skirmish");
   refreshSkirmishEditor();
   const { pieces } = skirmishLayout();
-  skirmishInfo(pieces.some((piece) => piece.team === "enemy") ? "选中棋子后，在地图点选位置。" : "摆放至少一名敌将或一座敌塔即可开战。");
+  skirmishInfo(pieces.some((piece) => piece.team === "enemy") ? "Select a unit, then choose a spot on the map." : "Place at least one enemy commander or tower to start.");
 }
 
 function startSkirmish() {
@@ -3278,7 +3313,7 @@ function startSkirmish() {
   if (!layout.pieces.some((piece) => piece.team === "enemy")) return;
   void enableAudio();
   setView("battle", null, { ...layout, hero: HEROES[skirmishEditor.hero] });
-  announce("自定战斗 · 清除敌将与敌塔");
+  announce("Custom Battle · Defeat the Enemy Force");
   tone("start");
 }
 
@@ -3299,7 +3334,7 @@ function initializeSkirmishEditor() {
     skirmishEditor.cursor = null;
     skirmishEditor.selected = null;
     refreshSkirmishEditor();
-    skirmishInfo("已切换战场。");
+    skirmishInfo("Battlefield changed.");
   });
   ui["skirmish-hero"].addEventListener("change", (event) => {
     skirmishEditor.hero = Number(event.target.value);
@@ -3310,9 +3345,9 @@ function initializeSkirmishEditor() {
     layout.pieces = layout.undo.pop();
     skirmishEditor.selected = null;
     refreshSkirmishEditor();
-    skirmishInfo("已撤销上一步。");
+    skirmishInfo("Last edit undone.");
   });
-  ui["skirmish-clear"].addEventListener("click", () => commitSkirmish([], "已清空。摆放至少一名敌将或一座敌塔即可开战。"));
+  ui["skirmish-clear"].addEventListener("click", () => commitSkirmish([], "Formation cleared. Place at least one enemy commander or tower to start."));
   ui["skirmish-screen"].addEventListener("click", (event) => {
     const team = event.target.closest("[data-sk-team]");
     const tool = event.target.closest("[data-sk-tool]");
@@ -3324,8 +3359,8 @@ function initializeSkirmishEditor() {
     skirmishEditor.selected = null;
     refreshSkirmishEditor();
     const { team: side, tool: kind } = skirmishEditor;
-    skirmishInfo(kind === "move" ? "先选棋子，再点新的位置。" : kind === "remove" ? "点选地图上的棋子即可移除。"
-      : "当前摆放 · " + SKIRMISH_ORDER[side][kind]);
+    skirmishInfo(kind === "move" ? "Select a unit, then choose its new position." : kind === "remove" ? "Select a unit on the map to remove it."
+      : "Placing: " + SKIRMISH_ORDER[side][kind]);
   });
   skirmishBoard.addEventListener("click", (event) => handleSkirmishPoint(skirmishBoardPoint(event)));
   skirmishBoard.addEventListener("pointermove", (event) => {
@@ -3560,10 +3595,10 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
     delete ui["game-shell"].dataset.lesson;
     if (custom) {
       populateSkirmish(customSetup.pieces);
-      log("击败自定阵容中的所有敌将，摧毁敌塔。");
+      log("Defeat all enemy commanders and destroy all enemy towers.");
     } else {
       populateCampaign(battle);
-      log(mode === "ready" ? battle.ally + "已集结，等待进军。" : battle.objectives[0][1] + "。");
+      log(mode === "ready" ? battle.ally + " has rallied and is ready to march." : battle.objectives[0][1]);
     }
   }
   ui["start-zone"].hidden = mode !== "ready";
@@ -3610,11 +3645,11 @@ function populateCampaign(battle) {
 
 function configureHud() {
   const { battle, hero } = state;
-  const controls = "WASD 移动，J 轻击，K 重击，E 专属技，R 无双，空格闪避。Z 跟随，X 推进，C 固守。";
-  canvas.setAttribute("aria-label", (state.drill ? "可操作的新手训练场。" : "可操作的战斗画布。") +
-    controls + (state.drill ? "M 打开训练地图。" : state.custom ? "M 打开自定战场地图。" : "1 至 3 指挥分路，M 打开战场地图。"));
+  const controls = "WASD to move. J: light attack, K: heavy attack, E: signature, R: ultimate, Space: dodge. Z: follow, X: advance, C: hold.";
+  canvas.setAttribute("aria-label", (state.drill ? "Playable training grounds. " : "Playable battlefield. ") +
+    controls + (state.drill ? " Press M to open the training map." : state.custom ? " Press M to open the custom battle map." : " Press 1–3 to command a lane or M to open the battle map."));
   ui["map-title"].textContent = battle.name;
-  ui["map-caption"].textContent = state.custom ? "自定战斗" : state.drill ? battle.caption : battle.caption + " · " + state.difficulty.name;
+  ui["map-caption"].textContent = state.custom ? "Custom Battle" : state.drill ? battle.caption : battle.caption + " · " + state.difficulty.name;
   ui.briefing.textContent = MISSIONS[battle.id]?.advice ?? "";
   refreshDifficulties();
   ui["ally-name"].textContent = battle.ally;
@@ -3634,10 +3669,10 @@ function configureHud() {
     card.button.classList.toggle("locked", locked);
     card.button.setAttribute("aria-pressed", String(selected));
     const record = save.records[save.difficulty]?.[CAMPAIGN[index].id];
-    card.status.textContent = locked ? "未解锁" : record ? "最快 " + formatTime(record.time) : index < save.unlocked ? "已通关" : "可出战";
+    card.status.textContent = locked ? "Locked" : record ? "Best " + formatTime(record.time) : index < save.unlocked ? "Cleared" : "Ready";
     card.rank.textContent = record?.rank ?? "";
-    card.button.title = locked ? "通关" + CAMPAIGN[index - 1].name + "后解锁"
-      : record ? "最高 " + record.rank + " 级 · 最快 " + formatTime(record.time) : CAMPAIGN[index].caption;
+    card.button.title = locked ? "Complete " + CAMPAIGN[index - 1].name + " to unlock"
+      : record ? "Best rank: " + record.rank + " · Best time: " + formatTime(record.time) : CAMPAIGN[index].caption;
   }
   for (const [index, item] of (state.drill || state.custom ? [] : objectives).entries()) {
     item.querySelector("strong").textContent = battle.objectives[index][0];
@@ -3646,11 +3681,13 @@ function configureHud() {
   for (const button of abilities) {
     button.style.setProperty("--skill-row", (HEROES.indexOf(hero) * 50) + "%");
     if (button.dataset.action === "signature") {
-      button.title = hero.signature.name + " · " + hero.signature.description + "。冷却 " + hero.signature.cooldown + " 秒（E）";
+      button.title = hero.signature.name + " · " + hero.signature.description + ". Cooldown: " + hero.signature.cooldown + " s (E)";
+      button.setAttribute("aria-label", hero.signature.name + " (E)");
       button.querySelector("small").textContent = hero.signature.name;
     }
     if (button.dataset.action === "rage") {
-      button.title = hero.rage.name + " · 满战意释放（R）";
+      button.title = hero.rage.name + " · Requires full Fury (R)";
+      button.setAttribute("aria-label", hero.rage.name + " (R)");
       button.querySelector("small").textContent = hero.rage.name;
     }
   }
@@ -3663,7 +3700,7 @@ function bossCanFight(actor) {
 function unlockCore(message) {
   state.stage = 2;
   log(message);
-  announce("护盾解除 · " + state.battle.objectives[2][0], 2.8);
+  announce("Shield Down · " + state.battle.objectives[2][0], 2.8);
   ripple(state.core, state.battle.wardColor, 108, 0.63);
   tone("start");
 }
@@ -3685,7 +3722,7 @@ function spawnGroup(team, x, count, spread, anchorY = null) {
 function begin() {
   void enableAudio();
   reset("playing");
-  announce("进军 · " + state.battle.objectives[0][0], 2.5);
+  announce("Advance · " + state.battle.objectives[0][0], 2.5);
   tone("start");
 }
 
@@ -3755,7 +3792,7 @@ function use(action, target) {
   }
   if (action === "rage" && state.fury < 100) {
     if (state.elapsed - state.dormantNotice > 1.6) {
-      announce("连击蓄满战意后，可释放无双", 1.25);
+      announce("Land hits to fill your Fury and unleash your ultimate.", 1.25);
       state.dormantNotice = state.elapsed;
     }
     return;
@@ -3781,7 +3818,7 @@ function use(action, target) {
     p.comboTime = 0;
     p.attack = 0.53 * hero.tempo;
     move(p, p.angle, combo === 3 ? 35 : 11);
-    if (combo) announce(["", "挑斩", "回旋斩", "破阵斩"][combo], 0.8);
+    if (combo) announce(["", "Rising Slash", "Spin Slash", "Line Breaker"][combo], 0.8);
     state.shake = 4;
   } else if (action === "rage") {
     move(p, p.angle, hero.rage.rush);
@@ -3794,7 +3831,7 @@ function use(action, target) {
     p.invulnerable = 0.96;
     state.shake = 12;
     ripple(p, hero.color, strike.reach, 0.62);
-    announce("无双 · " + hero.rage.name, 1.8);
+    announce("Ultimate · " + hero.rage.name, 1.8);
   }
   if (!strike) return;
   if (action !== "rage") {
@@ -3818,7 +3855,7 @@ function use(action, target) {
       if (state.stage !== 2) {
         if (state.elapsed - state.dormantNotice > 2) {
           state.dormantNotice = state.elapsed;
-          announce("先完成前置目标，解除水晶护盾", 1.8);
+          announce("Complete the previous objectives to drop the crystal's shield.", 1.8);
         }
         continue;
       }
@@ -3872,8 +3909,8 @@ function hitUnit(target, power, stun, heroKill, color) {
       target.rallied = true;
       const count = state.battle.mid === "twins" ? 4 : state.battle.guardWave;
       spawnGroup("enemy", Math.min(toField(1054), target.x + 90), count, 85);
-      log(target.name + "召来援军，攻势加快。");
-      announce(target.name + " · 呼叫援军", 1.8);
+      log(target.name + " called reinforcements and is attacking faster.");
+      announce(target.name + " · Reinforcements Incoming", 1.8);
       ripple(target, colors.ember, 135, 0.57);
     }
     return;
@@ -3886,27 +3923,27 @@ function hitUnit(target, power, stun, heroKill, color) {
       state.level = rank;
       state.player.max += 68;
       state.player.hp = Math.min(state.player.max, state.player.hp + 125);
-      log(state.hero.name + "达到 " + rank + " 级，生命与攻击提升。");
+      log(state.hero.name + " reached level " + rank + ". Health and attack increased.");
       ripple(state.player, colors.gold, 77, 0.65);
     }
   }
   if (target.id === "tower") {
     target.aim = null;
     target.bolt = null;
-    log(target.name + "已摧毁。");
+    log(target.name + " was destroyed.");
     ripple(target, "#ffa378", 86, .65);
   } else if (target === state.captain) {
-    log(target.name + "败退，进入金色占领圈。");
-    announce(state.drill ? "进入金色占领圈" : "进入占领圈 · " + state.battle.objectives[0][0]);
+    log(target.name + " has fallen. Enter the gold capture circle.");
+    announce(state.drill ? "Enter the Gold Capture Circle" : "Enter the Capture Circle · " + state.battle.objectives[0][0]);
     state.drops.push({ x: target.x, y: target.y, heal: 160 });
   } else if (target.type === "boss") {
     state.drops.push({ x: target.x, y: target.y, heal: 209 });
-    log(heroKill ? target.name + "已倒下。" : "友军击败" + target.name + "。");
+    log(heroKill ? target.name + " has fallen." : "Allies defeated " + target.name + ".");
     if (state.stage === 1 && state.battle.mid !== "hold" && state.bosses.every((boss) => boss.hp <= 0)) {
-      unlockCore(state.battle.core + "的护盾已解除。");
+      unlockCore(state.battle.core + " is unshielded.");
     }
   } else if (target.type === "officer" || target.type === "field-officer") {
-    log((target.team === "ally" ? "友军" : "敌军") + target.profile.role + " · " + target.name + "已倒下。");
+    log((target.team === "ally" ? "Allied " : "Enemy ") + target.profile.role + " · " + target.name + " has fallen.");
     if (target.type === "field-officer" && heroKill) {
       state.drops.push({ x: target.x, y: target.y, heal: 103 });
     }
@@ -4120,7 +4157,7 @@ function advance(dt) {
     state.allyHolding = !inZone && state.order === "hold"
       && state.officers.filter((officer) => officer.hp > 0 && distance(officer, state.tower) < 115).length >= 2;
     state.hold = clamp(state.hold + dt * (inZone ? 1 : state.allyHolding ? .7 : -.6), 0, battle.holdSeconds);
-    if (state.hold >= battle.holdSeconds) unlockCore("霜门守住了，冰封水晶护盾已解除。");
+    if (state.hold >= battle.holdSeconds) unlockCore("Frostgate held. The Frozen Crystal's shield is down.");
   }
   if (battle.volcanic && state.stage >= 1) {
     updateFissure(dt);
@@ -4158,10 +4195,10 @@ function captureMainTower(fromFlanks) {
   spawnGroup("enemy", toField(battle.mid === "hold" ? 838 : 910), battle.guardWave + 3, 159);
   state.nextFissure = state.elapsed + 3.5;
   if (fromFlanks) {
-    log("两翼据点失守，" + battle.tower + "守军撤退。");
-    announce("两翼合围 · 外塔易手");
+    log("Both flanks have fallen. " + battle.tower + " defenders are retreating.");
+    announce("Flanks Secured · Outer Tower Captured");
   } else {
-    log(battle.tower + "已转为友军火力。" + battle.objectives[1][1] + "。");
+    log(battle.tower + " now fires for your side. " + battle.objectives[1][1]);
     announce(battle.objectives[1][0]);
   }
   ripple(state.tower, colors.ally, 125, 0.8);
@@ -4182,7 +4219,7 @@ function updateFissure(dt) {
   } else if (state.elapsed >= state.nextFissure) {
     state.fissure = { x: p.x, y: p.y, radius: 100, time: 1.05, duration: 1.05 };
     state.nextFissure = state.elapsed + 5.25;
-    announce("脚下出现熔火裂隙", 1.0);
+    announce("A molten fissure is opening underfoot!", 1.0);
   }
 }
 
@@ -4206,7 +4243,7 @@ function finish(victory) {
     configureHud();
   }
   updateHud();
-  log(victory ? state.battle.core + "已陷落。" : state.hero.name + "倒下，辉林军撤离战场。");
+  log(victory ? state.battle.core + " has fallen." : state.hero.name + " has fallen. The Brightwood Army is retreating.");
   if (victory) ripple(state.core, state.hero.color, 228, 0.8);
   tone(victory ? "victory" : "defeat");
   showDialog(victory ? "victory" : "defeat");
@@ -4326,7 +4363,7 @@ function paintGround() {
         ctx.lineWidth = 4;
         ctx.stroke();
       }
-      fieldLabel(Math.floor(state.hold) + " / " + battle.holdSeconds + " 秒", tower.x, tower.y + 109, "#d8f8ff", 16);
+      fieldLabel(Math.floor(state.hold) + " / " + battle.holdSeconds + " s", tower.x, tower.y + 109, "#d8f8ff", 16);
     } else {
       ellipse(ctx, tower.x, tower.y, 54, 35, "#62df9919", "#6be4b38a", 2);
     }
@@ -4387,7 +4424,7 @@ function paintBuilding(building) {
     ctx.fillRect(x - 40, y - 130, 80, 80);
     ctx.restore();
     if (state.custom) healthBar(x, y - 128, building.hp, building.max, 63, color);
-    const label = building.name ?? (occupied ? "辉林军 · " + battle.tower : battle.tower);
+    const label = building.name ?? (occupied ? "Brightwood Army · " + battle.tower : battle.tower);
     fieldLabel(label, x, y - (state.custom ? 139 : 124), occupied ? colors.ally : "#f9ba96", 14);
   } else {
     ellipse(ctx, x, y, 74, 27, "#080904a9", state.stage === 2 ? "#ffab6a7a" : "#8e87ee94", 2);
@@ -4402,7 +4439,7 @@ function paintBuilding(building) {
       ctx.fillStyle = shield;
       ctx.fillRect(x - 76, y - 125, 152, 152);
       ctx.restore();
-      fieldLabel("护盾 · " + battle.core, x, y - 121, battle.wardColor, 14);
+      fieldLabel("Shielded · " + battle.core, x, y - 121, battle.wardColor, 14);
     } else if (building.hp > 0) {
       fieldLabel(battle.core, x, y - 137, "#ffb68d", 16);
       healthBar(x, y - 126, building.hp, building.max, 80, colors.enemy, 6);
@@ -4612,7 +4649,7 @@ function draw() {
   }
   if (state.chain > 2 && state.mode === "playing") {
     const p = state.player;
-    fieldLabel(state.chain + " 连击", p.x, p.y - 128, "#ffe4a0", 19);
+    fieldLabel(state.chain + " Hit Combo", p.x, p.y - 128, "#ffe4a0", 19);
   }
   for (const tower of state.towers) paintTowerCharge(tower);
   drawEffects();
@@ -4648,7 +4685,7 @@ function updateHud() {
   }
   ui["ally-strength"].textContent = friendly;
   ui["enemy-strength"].textContent = hostile;
-  if (state.custom) ui["skirmish-objective"].textContent = "剩余敌将与敌塔 " + hostile;
+  if (state.custom) ui["skirmish-objective"].textContent = "Enemy units remaining: " + hostile;
   const score = state.stage === 3 ? 100 : clamp(45 + state.stage * 15 + Math.floor(state.knockouts / 4) - fallen * 5 - (p.hp <= 0 ? 25 : 0), 0, 99);
   ui.clock.textContent = formatTime(state.elapsed);
   ui["ally-score"].textContent = score;
@@ -4659,16 +4696,16 @@ function updateHud() {
   ui["hp-bar"].setAttribute("aria-valuemax", p.max);
   ui["hp-bar"].setAttribute("aria-valuenow", Math.ceil(p.hp));
   ui["fury-fill"].style.width = state.fury + "%";
-  ui["fury-text"].textContent = "战意 " + Math.floor(state.fury) + " / 100";
+  ui["fury-text"].textContent = "Fury " + Math.floor(state.fury) + " / 100";
   ui["fury-bar"].setAttribute("aria-valuemax", 100);
   ui["fury-bar"].setAttribute("aria-valuenow", Math.floor(state.fury));
   ui.level.textContent = state.level;
   ui.knockouts.textContent = state.knockouts;
-  ui.chain.textContent = "最高连击 " + state.bestChain;
+  ui.chain.textContent = "Best Combo " + state.bestChain;
   if (!state.custom && state.battle.mid === "hold") {
     const description = objectives[1]?.querySelector("small");
     if (description) {
-      const text = state.stage === 1 ? (state.allyHolding ? "友军守阵 · " : "守阵中 · ") + Math.floor(state.hold) + " / " + state.battle.holdSeconds + " 秒" : state.battle.objectives[1][1];
+      const text = state.stage === 1 ? (state.allyHolding ? "Allies Holding · " : "Holding · ") + Math.floor(state.hold) + " / " + state.battle.holdSeconds + " s" : state.battle.objectives[1][1];
       if (description.textContent !== text) description.textContent = text;
     }
   }
@@ -4698,20 +4735,20 @@ function tone(type) {
 
 function syncSoundButton() {
   ui.sound.setAttribute("aria-pressed", String(soundOn));
-  ui["sound-label"].textContent = soundOn ? "音效开" : "音效关";
+  ui["sound-label"].textContent = soundOn ? "Sound On" : "Sound Off";
   ui["sound-icon"].textContent = soundOn ? "♫" : "♪";
 }
 
 function heroPicker(tutorial = false) {
-  return `<h2 id="dialog-title">${tutorial ? "选择训练英雄" : "选择英雄"}</h2>
+  return `<h2 id="dialog-title">${tutorial ? "Choose a Training Hero" : "Choose a Hero"}</h2>
     <div class="hero-grid">${HEROES.map((hero, index) => {
       const active = selectedHero === index;
       return `<article class="hero-card ${active ? "selected" : ""}" style="--hero-tone:${hero.color};--card-art:url(${assetPath(hero.id + ".png")})">
         <div class="hero-card-art" aria-hidden="true"></div>
         <div class="hero-card-copy"><p class="hero-class">${hero.role}</p><h3>${hero.name}</h3>
-          <p class="hero-traits">${hero.weapon} <span>·</span> ${hero.max} 生命</p><p class="hero-description">${hero.description}<br><span class="hero-signature-name">E · ${hero.signature.name}</span></p>
+          <p class="hero-traits">${hero.weapon} <span>·</span> ${hero.max} Health</p><p class="hero-description">${hero.description}<br><span class="hero-signature-name">E · ${hero.signature.name}</span></p>
           <button type="button" class="${active ? "gold-button" : "plain"}" data-dialog-action="${tutorial ? "tutorial-hero" : "hero"}" data-hero="${index}"
-            ${tutorial ? `aria-label="用${hero.name}训练"` : `aria-label="选择${hero.name}" aria-pressed="${active}"`}>${tutorial ? "用" + hero.name + "训练" : active ? "当前出战" : "选择英雄"}</button>
+            ${tutorial ? `aria-label="Train with ${hero.name}"` : `aria-label="Select ${hero.name}" aria-pressed="${active}"`}>${tutorial ? "Train with " + hero.name : active ? "Selected" : "Select"}</button>
         </div>
       </article>`;
     }).join("")}</div>`;
@@ -4725,22 +4762,22 @@ function showDialog(type) {
   ui.dialog.classList.toggle("wide", type === "heroes" || type === "tutorial-heroes");
   ui.dialog.classList.toggle("map-dialog", type === "map");
   const help = `
-    <h2 id="dialog-title">玩法说明</h2>
-    <p>战场右侧会显示本关目标。防御塔蓄力后向锁定处开火，夺取后会支援友军。击败队长后才能占领防御塔，受伤时可拾取绿色生命碎片。</p>
+    <h2 id="dialog-title">How to Play</h2>
+    <p>Your current objectives appear in the battlefield panel. Towers lock on before firing and support your troops once captured. Defeat the captain before capturing a tower. Pick up green health shards to heal.</p>
     <dl class="keys">
-      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>移动，也可用方向键或在战场上拖动。</dd></div>
-      <div><dt><kbd>J</kbd></dt><dd>连按或按住轻击可连斩。点击战场可朝点击方向挥斩。</dd></div>
-      <div><dt><kbd>K</kbd></dt><dd>重击。接在一、二、三次轻击后，分别打出挑斩、回旋斩和破阵斩。</dd></div>
-      <div><dt><kbd>Space</kbd></dt><dd>闪避。看到红色范围提示时，及时冲出或闪避。</dd></div>
-      <div><dt><kbd>E</kbd></dt><dd>施放当前英雄的专属技，有独立冷却。</dd></div>
-      <div><dt><kbd>R</kbd></dt><dd>战意满后释放无双，清扫敌群并回复生命。</dd></div>
-      <div><dt><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></dt><dd>令中军跟随、推进或在当前位置固守。两翼各自推进。</dd></div>
-      <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>让中军推进正面或增援任一侧翼。拿下两翼可从侧面瓦解外塔守军。</dd></div>
-      <div><dt><kbd>M</kbd></dt><dd>打开战场大地图，查看营寨归属与部队位置。</dd></div>
-      <div><dt><kbd>Esc</kbd></dt><dd>暂停。</dd></div>
+      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move. You can also use the arrow keys or drag on the battlefield.</dd></div>
+      <div><dt><kbd>J</kbd></dt><dd>Tap or hold for a light combo. Click the battlefield to swing in that direction.</dd></div>
+      <div><dt><kbd>K</kbd></dt><dd>Use a heavy attack. After one, two, or three light attacks, it becomes a Rising Slash, Spin Slash, or Line Breaker.</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Dodge. Move or dodge out of red danger markers before the attack lands.</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Use your hero's signature ability. It has its own cooldown.</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>At full Fury, unleash your ultimate to strike groups of enemies and restore health.</dd></div>
+      <div><dt><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></dt><dd>Order the center force to follow, advance, or hold your position. Both wings advance independently.</dd></div>
+      <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Send the center force down the main lane or reinforce either flank. Capture both flanks to rout the outer tower guard.</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Open the battle map to check camp ownership and troop locations.</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Pause.</dd></div>
     </dl>
-    <p class="pad-guide">标准手柄可用左摇杆移动。A 轻击，X 重击，Y 专属技，B 闪避，RB 无双。方向键左、上、右分别下达跟随、推进和固守。</p>
-    <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">返回</button></div>`;
+    <p class="pad-guide">On a standard gamepad, move with the left stick. A: light attack, X: heavy attack, Y: signature, B: dodge, RB: ultimate. D-pad Left, Up, and Right issue Follow, Advance, and Hold.</p>
+    <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">Back</button></div>`;
   if (type === "map") {
     ui["dialog-content"].innerHTML = atlasPanel();
   } else if (type === "settings") {
@@ -4750,45 +4787,45 @@ function showDialog(type) {
   } else if (type === "tutorial-heroes") {
     ui["dialog-content"].innerHTML = heroPicker(true);
   } else if (type === "tutorial-complete") {
-    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">训练完成</h2>
-      <p>你已用${state.hero.name}完成连招、闪避和技能练习，夺下训练塔并让友军固守。</p>
+    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">Training Complete</h2>
+      <p>With ${state.hero.name}, you practiced combos, dodging, and abilities, captured the Training Tower, and ordered allies to hold.</p>
       <div class="dialog-actions">
-        <button type="button" class="gold-button" data-dialog-action="tutorial-campaign">进入战役</button>
-        <button type="button" class="plain" data-dialog-action="tutorial-restart">再练一次</button>
-        <button type="button" class="plain" data-dialog-action="tutorial-menu">返回主菜单</button>
+        <button type="button" class="gold-button" data-dialog-action="tutorial-campaign">Enter Campaign</button>
+        <button type="button" class="plain" data-dialog-action="tutorial-restart">Train Again</button>
+        <button type="button" class="plain" data-dialog-action="tutorial-menu">Main Menu</button>
       </div>`;
   } else if (type === "skirmish-win" || type === "skirmish-loss") {
     const won = type === "skirmish-win";
-    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${won ? "自定战斗胜利" : "自定战斗失败"}</h2>
-      <p>${won ? "敌方将领与防御塔已全部清除。" : state.hero.name + "已倒下。"} 用时 ${formatTime(state.elapsed)}。</p>
+    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${won ? "Custom Battle Victory" : "Custom Battle Defeat"}</h2>
+      <p>${won ? "All enemy commanders and towers have been defeated." : state.hero.name + " has fallen."} Time: ${formatTime(state.elapsed)}.</p>
       <div class="dialog-actions">
-        <button type="button" class="gold-button" data-dialog-action="skirmish-edit">返回布阵</button>
-        <button type="button" class="plain" data-dialog-action="skirmish-restart">用原阵容重战</button>
-        <button type="button" class="plain" data-dialog-action="tutorial-menu">返回主菜单</button>
+        <button type="button" class="gold-button" data-dialog-action="skirmish-edit">Back to Setup</button>
+        <button type="button" class="plain" data-dialog-action="skirmish-restart">Replay This Setup</button>
+        <button type="button" class="plain" data-dialog-action="tutorial-menu">Main Menu</button>
       </div>`;
   } else if (type === "help") {
     ui["dialog-content"].innerHTML = help;
   } else if (type === "pause") {
-    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">战斗暂停</h2><p>${state.battle.name}</p>
-      <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">继续战斗</button>
-      ${state.drill || state.custom ? "" : '<button type="button" class="plain" data-dialog-action="help">查看操作</button>'}
-      <button type="button" class="plain" data-dialog-action="settings">设置</button>
-      <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-restart" : state.drill ? "tutorial-restart" : "restart"}">${state.drill ? "重新训练" : "重新开战"}</button>
-      <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-edit" : state.drill ? "tutorial-menu" : "home"}">${state.custom ? "返回布阵" : state.drill ? "返回主菜单" : "返回备战"}</button></div>`;
+    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">Battle Paused</h2><p>${state.battle.name}</p>
+      <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="close">Resume</button>
+      ${state.drill || state.custom ? "" : '<button type="button" class="plain" data-dialog-action="help">View Controls</button>'}
+      <button type="button" class="plain" data-dialog-action="settings">Settings</button>
+      <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-restart" : state.drill ? "tutorial-restart" : "restart"}">${state.drill ? "Restart Training" : "Restart Battle"}</button>
+      <button type="button" class="plain" data-dialog-action="${state.custom ? "skirmish-edit" : state.drill ? "tutorial-menu" : "home"}">${state.custom ? "Back to Setup" : state.drill ? "Main Menu" : "Back to Campaign"}</button></div>`;
   } else {
     const win = type === "victory";
     const canAdvance = win && selectedBattle + 1 < CAMPAIGN.length;
-    const title = win ? canAdvance ? "关卡胜利" : "战役通关" : "关卡失败";
-    const message = canAdvance ? "已解锁 " + CAMPAIGN[selectedBattle + 1].name + "。" : win ? "四张战场均已攻破。" : state.hero.name + "在" + state.battle.name + "倒下。";
+    const title = win ? canAdvance ? "Battle Won" : "Campaign Complete" : "Battle Lost";
+    const message = canAdvance ? "Unlocked " + CAMPAIGN[selectedBattle + 1].name + "." : win ? "All four battlefields have been conquered." : state.hero.name + " fell at " + state.battle.name + ".";
     const record = state.result;
-    const badge = record ? `<div class="result-medal"><strong>${record.rank}</strong><div><span>${state.difficulty.name}难度 · 战场评级</span>
-      <small>${record.fastest ? "刷新本关最快纪录 · " : ""}友军将领存活 ${record.survivors} / ${state.officers.length}</small></div></div>` : "";
+    const badge = record ? `<div class="result-medal"><strong>${record.rank}</strong><div><span>${state.difficulty.name} Difficulty · Battle Rank</span>
+      <small>${record.fastest ? "New best time · " : ""}Allied commanders surviving: ${record.survivors} / ${state.officers.length}</small></div></div>` : "";
     ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${title}</h2><p>${message}</p>${badge}
-      <div class="results"><span><strong>${state.knockouts}</strong>击破</span><span><strong>${state.bestChain}</strong>最高连击</span><span><strong>${formatTime(state.elapsed)}</strong>战斗时间</span></div>
+      <div class="results"><span><strong>${state.knockouts}</strong>KOs</span><span><strong>${state.bestChain}</strong>Best Combo</span><span><strong>${formatTime(state.elapsed)}</strong>Battle Time</span></div>
       <div class="dialog-actions">
-      ${canAdvance ? '<button type="button" class="gold-button" data-dialog-action="next">前往下一关</button>' : ""}
-      <button type="button" class="${canAdvance ? "plain" : "gold-button"}" data-dialog-action="restart">重玩本关</button>
-      <button type="button" class="plain" data-dialog-action="home">返回备战</button></div>`;
+      ${canAdvance ? '<button type="button" class="gold-button" data-dialog-action="next">Next Battle</button>' : ""}
+      <button type="button" class="${canAdvance ? "plain" : "gold-button"}" data-dialog-action="restart">Retry Battle</button>
+      <button type="button" class="plain" data-dialog-action="home">Back to Campaign</button></div>`;
   }
   ui["close-dialog"].hidden = resultDialogs.has(type);
   if (!ui.dialog.open) ui.dialog.showModal();
@@ -5058,6 +5095,5 @@ resize();
 requestAnimationFrame(frame);
 
 </script>
-<a href="/" style="position:fixed;z-index:10;right:1rem;bottom:1rem;padding:.4rem .65rem;border:1px solid #8e693d;border-radius:.3rem;background:#191a15;color:#f6e4c5;font:13px system-ui,sans-serif" aria-label="返回 Arcade 游戏大厅">返回 Arcade</a>
 </body>
 </html>
