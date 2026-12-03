@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-survivors",
+    "title": "Rift Survivors",
+    "description": "Lead three companies across expanded battlefields. Defend supply wagons, use bridges and flank routes, and break the siege. Set survival and kill records in Endless Mode.",
+    "emoji": "⚔️",
+    "tags": [
+      "Action",
+      "Survival",
+      "Roguelite"
+    ],
+    "updatedAt": "2026-12-03"
+  },
+  {
     "slug": "rift-vanguard",
     "title": "Rift Vanguard",
     "description": "Choose one of three factions and fight across 25 regions. Deploy neighboring garrisons, capture rival strongholds, and lead your army to the Ash Crown.",
@@ -8,18 +20,6 @@
       "Action",
       "Campaign",
       "Strategy"
-    ],
-    "updatedAt": "2026-12-03"
-  },
-  {
-    "slug": "rift-survivors",
-    "title": "Rift Survivors",
-    "description": "Lead 41 allies across three fronts. Survive flanking attacks, resupply between offensives, and break the siege. Challenge returning bosses and set records in Endless Mode.",
-    "emoji": "⚔️",
-    "tags": [
-      "Action",
-      "Survival",
-      "Roguelite"
     ],
     "updatedAt": "2026-12-03"
   }

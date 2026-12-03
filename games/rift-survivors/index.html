@@ -228,6 +228,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .practice-board .campaign-front[data-training-target="true"] { outline:1px solid #e3c78a; outline-offset:-1px; background:#25291e; }
 .campaign-front strong { color:#e6e6d3; font-size:.76rem; }
 .campaign-front span { color:var(--front); font-size:.69rem; }
+.campaign-front .front-supply { color:#a8dcd6; font:600 .66rem/1.25 var(--mono); overflow-wrap:anywhere; }
 .squad-strip { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:8px 12px; border-top:1px solid #3c503e; background:#202c24; }
 .squad-title { display:grid; gap:2px; color:#d2ecd5; font-size:.84rem; }
 .squad-title span { color:#b4c7af; font:.7rem var(--mono); }
@@ -595,6 +596,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div><dt>Chests and Traps</dt><dd>Walk up to open a chest. Supply Chests restore HP and grant XP. Armory Chests offer gear or upgrades. You or an enemy can trigger spike plates and frost traps. Steam vents fire on a timer. Trap blasts affect every unit inside the warning circle.</dd></div>
       <div><dt>Campaign Fronts</dt><dd>Three allied companies advance along the top, middle, and bottom lanes. After the opening waves, enemies concentrate attacks on one lane at a time and then deploy siege engines. Read the front-line panel and phase countdown to decide where to help.</dd></div>
       <div><dt>Supply Breaks</dt><dd>Each stage has two short breaks in enemy reinforcements. Walk to the marked Field Cache to recover 32 HP, gain 12 XP, and reset Rally's cooldown.</dd></div>
+      <div><dt>Routes and Minimap</dt><dd>The camera follows your hero. The minimap in the lower left shows bridges, side roads, armies, and allied depots. Use bridges to cross at full speed. Flanking troops can enter by the outer roads.</dd></div>
+      <div><dt>Allied Supply Wagons</dt><dd>Each lane sends wagons from its depot. A delivery adds six crates. Wounded allies near the front use one crate to recover up to 20 HP. Enemy attacks can destroy wagons before they arrive.</dd></div>
       <div><dt>Rally and Reinforce</dt><dd>Your five escorts follow you. Press Q or tap Rally to regroup them and restore 22 HP to every standing ally. All allies briefly attack faster, and campaign companies hold their lanes. Fallen troops return after 16 seconds. Their kills drop XP.</dd></div>
       <div><dt>Command Skills</dt><dd>Level up to learn Shield Formation, Field Aid, and Volley. These are favored at level 5. They occupy active skill slots, fire automatically when their conditions are met, and can evolve with matching gear.</dd></div>
       <div><dt>Upgrades and Gear</dt><dd>Collect XP shards and pick one of three upgrades at each level. You can reroll twice per run. Equip up to 6 active skills, 6 gear items, and 3 passives. Active skills cap at level 5, while gear and passives cap at level 3. Passives are offered at level 3.</dd></div>
@@ -613,6 +616,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const RALLY_COOLDOWN=16, RALLY_DURATION=4.8, REINFORCE_DELAY=16;
   const ENEMY_LIMIT=160;
   const CAMPAIGN_LIMIT=144, COMPANY_SIZE=12, RESUPPLY_WINDOW=12;
+  const WAGON={hp:60,speed:112,interval:30,capacity:10,payload:6,heal:20};
   const CAMPAIGN_INTERVALS={advance:17,flank:14.5,siege:12};
   const LANE_NAMES=['Top Lane','Mid Lane','Bottom Lane'];
   const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120, ENDLESS_RAMP_TIME=150;
@@ -690,6 +694,122 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       bridges:points([[544,150],[546,330],[535,520]]),
     },
   ];
+  const CAMPAIGN_MAPS = [
+    {
+      hint:'Use the bridges and farm roads to avoid the slow river shallows. The southern ruins hide an Armory Chest.',
+      lanes:[
+        [[14,209],[324,156],[772,162],[1157,168],[1546,227]],
+        [[12,447],[344,425],[804,444],[1184,421],[1545,455]],
+        [[12,717],[345,751],[851,731],[1182,697],[1546,751]],
+      ],
+      links:[
+        [[324,156],[429,249],[493,330],[459,430],[540,582],[345,751]],
+        [[459,430],[622,354],[760,342],[936,327],[1184,421]],
+        [[540,582],[671,625],[864,619],[1058,585],[1182,697]],
+      ],
+      flanks:[
+        [[1540,78],[1397,99],[1262,117],[1084,135],[969,190],[772,162]],
+        [[1540,334],[1384,315],[1219,292],[1095,352],[973,405],[804,444]],
+        [[1541,839],[1390,827],[1280,818],[1124,780],[994,763],[851,731]],
+      ],
+      river:[[661,-30],[710,96],[772,162],[735,276],[760,342],[804,444],[870,566],[864,619],[851,731],[906,928]],
+      bridges:[[772,162],[760,342],[804,444],[864,619],[851,731]],
+      depots:[[486,157],[501,432],[534,745]],
+      camps:[[286,301],[1017,262],[302,582],[1120,556],[1241,782]],
+      runes:[[622,352],[966,579],[1131,116]],
+      start:{x:685,y:441},
+      zones:[
+        {kind:'marsh',x:525,y:302,rx:103,ry:49},{kind:'marsh',x:653,y:539,rx:102,ry:58},
+        {kind:'marsh',x:1033,y:331,rx:101,ry:53},{kind:'rubble',x:1138,y:793,rx:113,ry:55},
+      ],
+      traps:[
+        {kind:'spikes',x:583,y:302},{kind:'spikes',x:855,y:408},{kind:'spikes',x:1018,y:583},
+        {kind:'spikes',x:1180,y:803},{kind:'spikes',x:1210,y:160},
+      ],
+      chests:[
+        {kind:'supply',x:375,y:304},{kind:'armory',x:1030,y:254},
+        {kind:'supply',x:1196,y:570},{kind:'armory',x:1100,y:808},
+      ],
+    },
+    {
+      hint:'Ice fields make you slide, and frost traps slow pursuit. The upper switchback and lower causeway offer safer crossings.',
+      lanes:[
+        [[13,157],[337,113],[830,191],[1184,155],[1545,174]],
+        [[13,444],[357,473],[747,431],[1166,483],[1544,509]],
+        [[13,736],[360,696],[824,748],[1197,783],[1547,720]],
+      ],
+      links:[
+        [[337,113],[391,276],[552,299],[624,385],[565,459],[493,579],[360,696]],
+        [[552,299],[720,309],[785,303],[954,282],[1166,483]],
+        [[493,579],[646,583],[805,590],[997,624],[1197,783]],
+      ],
+      flanks:[
+        [[1542,77],[1394,93],[1239,96],[1087,125],[964,162],[830,191]],
+        [[1534,338],[1353,324],[1242,342],[1130,398],[972,434],[747,431]],
+        [[1544,845],[1403,854],[1264,849],[1125,800],[978,766],[824,748]],
+      ],
+      river:[[894,-28],[905,69],[830,191],[785,303],[710,371],[747,431],[805,590],[824,748],[756,919]],
+      bridges:[[830,191],[785,303],[747,431],[805,590],[824,748]],
+      depots:[[548,146],[470,461],[552,718]],
+      camps:[[295,284],[1037,271],[322,587],[1096,649],[1390,567]],
+      runes:[[625,388],[972,630],[1126,229]],
+      start:{x:633,y:445},
+      zones:[
+        {kind:'slick',x:467,y:244,rx:131,ry:62},{kind:'slick',x:615,y:702,rx:113,ry:52},
+        {kind:'slick',x:1002,y:358,rx:121,ry:57},{kind:'slick',x:1251,y:658,rx:126,ry:55},
+      ],
+      traps:[
+        {kind:'frost',x:534,y:300},{kind:'frost',x:814,y:364},{kind:'frost',x:1092,y:459},
+        {kind:'frost',x:1207,y:697},{kind:'frost',x:905,y:586},
+      ],
+      chests:[
+        {kind:'supply',x:393,y:318},{kind:'armory',x:1041,y:238},
+        {kind:'supply',x:668,y:640},{kind:'armory',x:1276,y:620},
+      ],
+    },
+    {
+      hint:'The foundry vents fire in bursts. Cool service roads bypass the worst of the steam, while rubble slows movement.',
+      lanes:[
+        [[13,166],[346,193],[780,172],[1168,130],[1544,186]],
+        [[15,445],[347,481],[808,460],[1185,469],[1542,416]],
+        [[16,782],[347,729],[793,730],[1173,681],[1544,764]],
+      ],
+      links:[
+        [[346,193],[450,340],[516,473],[544,603],[347,729]],
+        [[450,340],[616,317],[772,317],[936,314],[1185,469]],
+        [[544,603],[682,623],[836,615],[1022,615],[1173,681]],
+      ],
+      flanks:[
+        [[1543,68],[1393,76],[1249,78],[1115,109],[982,143],[780,172]],
+        [[1543,316],[1434,309],[1322,349],[1148,366],[1033,426],[808,460]],
+        [[1543,844],[1387,851],[1260,824],[1151,773],[985,742],[793,730]],
+      ],
+      river:[[703,-26],[736,77],[780,172],[772,317],[808,460],[836,615],[793,730],[852,929]],
+      bridges:[[780,172],[772,317],[808,460],[836,615],[793,730]],
+      depots:[[512,185],[487,475],[500,729]],
+      camps:[[283,316],[977,262],[304,596],[1073,546],[1315,609]],
+      runes:[[610,323],[963,618],[1241,224]],
+      start:{x:688,y:465},
+      zones:[
+        {kind:'foundry',x:694,y:352,rx:103,ry:59},{kind:'foundry',x:951,y:472,rx:112,ry:65},
+        {kind:'foundry',x:1006,y:688,rx:107,ry:61},{kind:'rubble',x:513,y:587,rx:105,ry:57},
+        {kind:'rubble',x:1226,y:339,rx:118,ry:56},
+      ],
+      traps:[
+        {kind:'steam',x:694,y:352,first:8},{kind:'steam',x:951,y:472,first:12},{kind:'steam',x:1006,y:688,first:5},
+        {kind:'steam',x:1115,y:296,first:9},{kind:'steam',x:578,y:563,first:14},{kind:'steam',x:1299,y:610,first:7},
+      ],
+      chests:[
+        {kind:'supply',x:405,y:345},{kind:'armory',x:1050,y:250},
+        {kind:'supply',x:668,y:686},{kind:'armory',x:1127,y:808},
+      ],
+    },
+  ].map((spec,index)=>({
+    ...CHAPTERS[index],...spec,width:1560,height:900,
+    lanes:spec.lanes.map(points),links:spec.links.map(points),flanks:spec.flanks.map(points),
+    river:points(spec.river),bridges:points(spec.bridges),depots:points(spec.depots),
+    camps:points(spec.camps),runes:points(spec.runes),
+  }));
   const HEROES = {
     blade: {name:'Crimson Axebearer', role:'Strength', skill:'cleave', hp:136, speed:150, power:1.05, color:'#ed855f', pitch:0,
       desc:'Weather the first hits. Taking damage triggers a spinning axe counterattack.'},
@@ -794,8 +914,26 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     return String(Math.floor(second / 60)).padStart(2,'0') + ':' + String(second % 60).padStart(2,'0');
   };
   const need = level => Math.floor(4 + level * 2 + level * level * .118);
-  function groundAt(chapter,actor) {
-    return CHAPTERS[chapter].zones.find(zone=>((actor.x-zone.x)/zone.rx)**2+((actor.y-zone.y)/zone.ry)**2<1)?.kind;
+  function distanceToPathSquared(point,path) {
+    let nearest=Infinity;
+    for(let i=1;i<path.length;i+=1) {
+      const a=path[i-1], b=path[i], dx=b.x-a.x, dy=b.y-a.y;
+      const t=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy),0,1);
+      const distance=(point.x-a.x-dx*t)**2+(point.y-a.y-dy*t)**2;
+      nearest=Math.min(nearest,distance);
+    }
+    return nearest;
+  }
+  function groundAt(board,actor) {
+    const map=typeof board==='number'?CHAPTERS[board]:board;
+    const zone=map.zones.find(zone=>((actor.x-zone.x)/zone.rx)**2+((actor.y-zone.y)/zone.ry)**2<1);
+    if(zone) return zone.kind;
+    if(map.width&&distanceToPathSquared(actor,map.river)<34**2&&
+      !map.bridges.some(bridge=>Math.abs(actor.x-bridge.x)<51&&Math.abs(actor.y-bridge.y)<27)) return 'marsh';
+  }
+  function footing(map,actor,marsh) {
+    const ground=groundAt(map,actor);
+    return ground==='marsh'?marsh:ground==='rubble'?.86:1;
   }
   function random(g) {
     let v = g.rng | 0;
@@ -831,26 +969,27 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(signature) skills[signature]={level:1,cd:.65,evolved:false};
     return skills;
   }
-  function formation(p,{front,side}) {
-    const {x,y}=p.heading;
+  function formation(g,{front,side}) {
+    const p=g.heroPos, {x,y}=p.heading;
     return {
-      x:clamp(p.x+x*front-y*side,18,W-18),
-      y:clamp(p.y+y*front+x*side,18,H-18),
+      x:clamp(p.x+x*front-y*side,18,g.w-18),
+      y:clamp(p.y+y*front+x*side,18,g.h-18),
     };
   }
-  function squadMember(p,slot,returning=false) {
+  function squadMember(g,slot,returning=false) {
     const {kind}=slot, {hp,r}=ALLIES[kind];
-    return {...formation(p,slot),slot,kind,hp,maxHp:hp,r,look:p.look,cd:.45,
+    return {...formation(g,slot),slot,kind,hp,maxHp:hp,r,look:g.heroPos.look,cd:.45,
       ward:returning?.85:0,shield:null,flash:0,cold:0,returnAt:0};
   }
-  function create(hero='blade',seed=(Date.now() ^ Math.floor(Math.random()*4294967296))>>>0,chapter=0,faction=null,difficulty='standard') {
+  function create(hero='blade',seed=(Date.now() ^ Math.floor(Math.random()*4294967296))>>>0,chapter=0,faction=null,difficulty='standard',expanded=false) {
     if(!Object.hasOwn(HEROES,hero)) hero='blade';
     if(!Object.hasOwn(FACTIONS,faction)) faction=null;
     if(!Object.hasOwn(DIFFICULTIES,difficulty)) difficulty='standard';
     const {maxHp}=baseStats(hero,faction,difficulty);
-    const level=CHAPTERS[chapter]??CHAPTERS[0];
+    const index=CHAPTERS.indexOf(CHAPTERS[chapter]??CHAPTERS[0]);
+    const level=(expanded?CAMPAIGN_MAPS:CHAPTERS)[index];
     const g={
-      hero, faction, difficulty, chapter:CHAPTERS.indexOf(level), rng:seed||0x37a08f81,
+      hero, faction, difficulty, chapter:index, map:level, w:level.width??W, h:level.height??H, rng:seed||0x37a08f81,
       t:0, level:1, xp:0, kills:0, stage:'playing', enemies:[], drops:[], shots:[], meteors:[],
       hazards:[], clones:[], blades:[], vortices:[], fx:[], events:[{text:'The Duskiron army has reached '+level.name+'.',tone:'info'}],
       choices:[], draft:'', rerolls:2, queuedRelics:0, queuedArmories:0, spawnIn:.35, packIn:16, runeIn:26, eliteIndex:0,
@@ -866,7 +1005,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         guardTime:0,huntTime:0,focusReady:false,resolveUsed:false,regrowthKills:0,xpFragments:0,
         skills:starterSkills(hero,faction),gear:{},passives:{}},
     };
-    g.squad={units:SQUAD_ROSTER.map(slot=>squadMember(g.heroPos,slot)),rallyCooldown:0,rallyTime:0,kills:0};
+    g.squad={units:SQUAD_ROSTER.map(slot=>squadMember(g,slot)),rallyCooldown:0,rallyTime:0,kills:0};
     return g;
   }
   function createEndless(hero,seed,faction,difficulty) {
@@ -899,22 +1038,26 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function companyMember(g,slot,returning=false) {
     const {lane,row,rank}=slot, archer=slot.kind==='archer';
     const front=g.campaign.fronts[lane];
-    const x=(returning?112:front.flag.x-126)-row*33;
+    const x=(returning?(front.depot?.x??112):front.flag.x-126)-row*33;
     const post=lanePoint(front.route,x);
-    const unit=squadMember(g.heroPos,slot,returning);
+    const unit=squadMember(g,slot,returning);
     const maxHp=archer?42:65;
     return {...unit,x,y:post.y+rank*32,look:1,hp:maxHp,maxHp,lane,cd:.3+row*.23+Math.abs(rank)*.12};
   }
   function makeFronts(map) {
-    return map.lanes.map(route=>({route,flag:route[2],allies:0,enemies:0,pressure:'contested',pending:0,rank:0}));
+    return map.lanes.map((route,index)=>({
+      route,flag:route[2],depot:map.depots?.[index],flank:map.flanks?.[index],
+      allies:0,enemies:0,pressure:'contested',pending:0,rank:0,
+      stock:0,nextDispatch:18+index*5,nextIssue:0,wagon:null,
+    }));
   }
   function createCampaign(hero,seed,chapter,faction,difficulty) {
-    const g=create(hero,seed,chapter,faction,difficulty);
-    const map=CHAPTERS[g.chapter], size=campaignWaveSize(g.chapter,g.difficulty);
+    const g=create(hero,seed,chapter,faction,difficulty,true);
+    const map=g.map, size=campaignWaveSize(g.chapter,g.difficulty);
     const fronts=makeFronts(map);
     g.campaign={fronts,wave:1,nextWave:13*DIFFICULTIES[g.difficulty].spawnInterval,dispatchAt:0,
       schedule:campaignSchedule(map.limit),phaseIndex:0,focusLane:null,cacheLane:null,
-      friendly:0,hostile:0,fallen:0};
+      friendly:0,hostile:0,fallen:0,wagons:[]};
     for(const [lane,front] of fronts.entries()) {
       for(let i=0;i<COMPANY_SIZE;i+=1) {
         const row=Math.floor(i/4), rank=i%4-1.5, kind=row===2?'archer':'guard';
@@ -932,7 +1075,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const blood=p.hp<=p.maxHp*GEAR.blood.threshold?GEAR.blood.bonus*(gear.blood??0):0;
     const hunt=p.huntTime>0?PASSIVES.hunt.speed*p.passives.hunt:0;
     const guard=p.guardTime>0?PASSIVES.guard.armor*p.passives.guard:0;
-    const ground=groundAt(g.chapter,p)==='marsh'?.78:1;
+    const ground=footing(g.map,p,.78);
     return {
       power:base.power*(1+(gear.edge||0)*.12)*(1+blood),
       speed:base.speed*(1+(gear.boots||0)*.09)*(1+hunt)*(p.haste>0?1.28:1)*(p.cold>0?.73:1)*ground,
@@ -994,11 +1137,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function campaignTroop(g,front,rank,opening=false) {
     const lane=front.route, row=Math.floor(rank/4), depth=rank%4-1.5;
-    const x=(opening?front.flag.x+198:lane[4].x-15)+(opening?row*34:-row%4*31);
-    const entry=lanePoint(lane,x);
     const battle=g.campaign, phase=battle.schedule[battle.phaseIndex].id;
-    const pool=CHAPTERS[g.chapter].enemies;
-    const focus=front===battle.fronts[battle.focusLane];
+    const pool=g.map.enemies, focus=front===battle.fronts[battle.focusLane];
+    const flank=!opening&&phase==='flank'&&focus&&rank%3!==0;
+    const gate=flank?front.flank[0]:lane.at(-1);
+    const x=(opening?front.flag.x+198:gate.x-24)+(opening?row*34:-row%4*31);
+    const entry=flank?gate:lanePoint(lane,x);
     let kind;
     if(phase==='flank'&&focus&&rank%3===1) kind='vanguard';
     else if((phase==='siege'||phase==='commander')&&rank%9===4) kind='siege';
@@ -1008,8 +1152,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(kind==='siege'&&g.chapter===0&&(phase==='advance'||phase==='flank')) kind='vanguard';
     }
     const route=opening?[{x:front.flag.x+72,y:front.flag.y+depth*16},front.flag]:
+      flank?front.flank.slice(1,-1).map(point=>({x:point.x,y:point.y+depth*18})).concat(front.flag):
       [{x:lane[3].x,y:lane[3].y+depth*22},front.flag];
-    const unit=enemy(g,kind,clamp(x,8,W-8),clamp(entry.y+depth*34,22,H-22),route);
+    const unit=enemy(g,kind,clamp(x,8,g.w-8),clamp(entry.y+depth*34,22,g.h-22),route);
     unit.front=front;
     unit.look=-1;
     return unit;
@@ -1054,7 +1199,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     tutorial.focusLane=fronts.length-1;
     const flag=fronts[tutorial.focusLane].flag;
     tutorial.target={x:flag.x-24,y:flag.y};
-    g.squad.units=SQUAD_ROSTER.map(slot=>squadMember(p,slot));
+    g.squad.units=SQUAD_ROSTER.map(slot=>squadMember(g,slot));
     for(const [lane,front] of fronts.entries()) {
       const focus=lane===tutorial.focusLane, size=focus?2:4;
       for(let i=0;i<size;i+=1) {
@@ -1263,7 +1408,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
 
   function waveGate(g) {
-    const lane=sample(g,CHAPTERS[g.chapter].lanes);
+    const lane=sample(g,g.map.lanes);
     let right=random(g)<.5;
     if(Math.abs(lane[right?4:0].x-g.heroPos.x)<104) right=!right;
     return {lane,right};
@@ -1273,7 +1418,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const route=[lane[right?3:1],lane[2]];
     const stagger=rank%2?1:-1;
     const y=end.y+(random(g)-.5)*25+stagger*Math.floor((rank+1)/2)*17;
-    enemy(g,kind,clamp(end.x+(right?-1:1)*rank*9,8,W-8),clamp(y,22,H-22),route);
+    enemy(g,kind,clamp(end.x+(right?-1:1)*rank*9,8,g.w-8),clamp(y,22,g.h-22),route);
   }
   function assaults(g,dt,map) {
     const endless=g.endless;
@@ -1328,7 +1473,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.bossSpawned=true;
     endless.bossVisits+=1;
     endless.nextBoss=g.t+ENDLESS_BOSS_TIME;
-    const gate=map.lanes[1][g.heroPos.x>W/2?1:3];
+    const gate=map.lanes[1][g.heroPos.x>g.w/2?1:3];
     enemy(g,'boss',gate.x,gate.y);
     signal(g,map.boss,'Boss encounter '+endless.bossVisits,'danger',3);
     tell(g,map.boss+' has arrived. The fight continues after the boss falls.','gold');
@@ -1339,7 +1484,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const lanes=fronts.map((front,index)=>({front,index})).filter(({index})=>index!==previous);
     lanes.sort((a,b)=>b.front.power-a.front.power||d2(a.front.flag,g.heroPos)-d2(b.front.flag,g.heroPos));
     const {front,index}=lanes[0];
-    const point=lanePoint(front.route,front.flag.x-130);
+    const post=lanePoint(front.route,front.flag.x-130);
+    const point=near(g.heroPos,post,64)?lanePoint(front.route,post.x-86):post;
     g.chests.push({...point,kind:'field',opened:false,expires:until+8});
     g.campaign.cacheLane=index;
     signal(g,'Supply Break',LANE_NAMES[index]+' has a Field Cache. Recover HP and ready Rally.','elite',4);
@@ -1352,7 +1498,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(previous!==battle.phaseIndex) {
       battle.focusLane=null;
       for(const front of fronts) front.pending=0;
-      if(phase.id==='resupply') deployFieldCache(g,phase.until);
+      if(phase.id==='resupply') {
+        deployFieldCache(g,phase.until);
+        for(const [lane,front] of fronts.entries()) {
+          if(!front.wagon) front.nextDispatch=Math.min(front.nextDispatch,g.t+lane*.9);
+        }
+      }
       if(phase.id==='flank'||phase.id==='siege') {
         battle.nextWave=g.t+(phase.id==='siege'?3.8:1.25);
         battle.dispatchAt=battle.nextWave;
@@ -1388,6 +1539,86 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
   }
+  function supplyWagon(front,lane) {
+    const {depot,flag,route}=front;
+    const stop=flag.x-56, x=depot.x+16;
+    const waypoints=[...route.filter(point=>point.x>x&&point.x<stop),lanePoint(route,stop)];
+    return {kind:'wagon',lane,x,y:depot.y,hp:WAGON.hp,maxHp:WAGON.hp,r:16,
+      look:1,flash:0,ward:0,cold:0,waypoints,step:0};
+  }
+  function updateSupplyLines(g,dt) {
+    const battle=g.campaign;
+    for(const [lane,front] of battle.fronts.entries()) {
+      const wagon=front.wagon;
+      if(wagon?.hp>0) {
+        wagon.ward=Math.max(0,wagon.ward-dt);
+        wagon.cold=Math.max(0,wagon.cold-dt);
+        wagon.flash=Math.max(0,wagon.flash-dt);
+        const goal=wagon.waypoints[wagon.step];
+        const dx=goal.x-wagon.x, dy=goal.y-wagon.y, gap=Math.hypot(dx,dy);
+        const move=WAGON.speed*footing(g.map,wagon,.72)*(wagon.cold>0?.7:1)*dt;
+        if(gap<=move) {
+          Object.assign(wagon,goal);
+          wagon.step+=1;
+          if(wagon.step===wagon.waypoints.length) {
+            front.stock=Math.min(WAGON.capacity,front.stock+WAGON.payload);
+            front.wagon=null;
+            front.deliveredAt=g.t;
+            fx(g,'rally',wagon.x,wagon.y,.65,{size:52,color:'#9adfed'});
+            if(near(g.heroPos,wagon,320)) tell(g,LANE_NAMES[lane]+' received allied supplies.','info');
+          }
+        } else {
+          wagon.x+=dx/gap*move;
+          wagon.y+=dy/gap*move;
+          if(Math.abs(dx)>1) wagon.look=Math.sign(dx);
+        }
+      } else if(wagon) front.wagon=null;
+      if(!front.wagon&&g.t>=front.nextDispatch) {
+        front.wagon=supplyWagon(front,lane);
+        front.nextDispatch=g.t+WAGON.interval;
+      }
+      if(front.stock>0&&g.t>=front.nextIssue) {
+        let patient=null, worst=10;
+        for(const ally of g.squad.units) {
+          if(ally.hp<=0||(ally.lane!==undefined&&ally.lane!==lane)||
+            (ally.resupplyAt??0)>g.t||!near(ally,front.flag,175)) continue;
+          const missing=ally.maxHp-ally.hp;
+          if(missing>worst) {
+            patient=ally;
+            worst=missing;
+          }
+        }
+        if(patient) {
+          const healed=Math.min(worst,WAGON.heal);
+          patient.hp+=healed;
+          patient.resupplyAt=g.t+5;
+          front.stock-=1;
+          front.nextIssue=g.t+1.3;
+          fx(g,'text',patient.x,patient.y-24,.54,{text:'+'+healed,color:'#adf2e4'});
+        }
+      }
+    }
+    battle.wagons=battle.fronts.flatMap(front=>front.wagon?[front.wagon]:[]);
+  }
+  function friendlyUnits(g) {
+    const wagons=g.campaign?.wagons;
+    return wagons?.length?g.squad.units.concat(wagons):g.squad.units;
+  }
+  function hurtFriendly(g,unit,amount) {
+    if(unit.kind!=='wagon') {
+      hurtAlly(g,unit,amount);
+      return;
+    }
+    if(unit.hp<=0||unit.ward>0) return;
+    unit.hp=Math.max(0,unit.hp-amount);
+    unit.ward=.38;
+    unit.flash=.23;
+    if(unit.hp>0) return;
+    const front=g.campaign.fronts[unit.lane];
+    front.lostAt=g.t;
+    fx(g,'burst',unit.x,unit.y,.59,{size:49,color:'#f6b37e'});
+    tell(g,LANE_NAMES[unit.lane]+' lost a supply wagon.','gold');
+  }
   function campaignCensus(g) {
     const {fronts}=g.campaign;
     let friendly=0, hostile=0;
@@ -1418,7 +1649,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.campaign.hostile=hostile;
   }
   function spawns(g,dt) {
-    const level=CHAPTERS[g.chapter], endless=g.endless;
+    const level=g.map, endless=g.endless;
     const {spawnInterval}=DIFFICULTIES[g.difficulty];
     const phase=g.t*300/(endless?ENDLESS_RAMP_TIME:level.limit);
     const open=!!endless||g.t<level.limit;
@@ -1492,7 +1723,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     if(g.t>=level.limit && !g.bossSpawned) {
       g.bossSpawned=true;
-      const gate=level.lanes[1][!g.campaign&&g.heroPos.x>W/2?1:3];
+      const gate=level.lanes[1][!g.campaign&&g.heroPos.x>g.w/2?1:3];
       const boss=enemy(g,'boss',gate.x,gate.y);
       if(g.campaign) {
         const {fronts}=g.campaign;
@@ -1519,7 +1750,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function rejoin(g,index) {
     const {slot,lane}=g.squad.units[index];
-    const unit=lane===undefined?squadMember(g.heroPos,slot,true):companyMember(g,slot,true);
+    const unit=lane===undefined?squadMember(g,slot,true):companyMember(g,slot,true);
     g.squad.units[index]=unit;
     fx(g,'rally',unit.x,unit.y,.62,{size:38,color:ALLIES[unit.kind].color});
     if(lane===undefined) tell(g,slot.name+' has rejoined the squad.','info');
@@ -1560,14 +1791,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       let target=company||near(ally,p,218)?closest(g,ally,ranged?216:company?102:139):null;
       if(target&&!(company?near(post,target,205):near(p,target,250))) target=null;
       const ready=target&&near(ally,target,def.reach+target.r);
-      const order=target&&(company||!regrouping)&&(!ranged||!ready)?target:post??formation(p,ally.slot);
+      const order=target&&(company||!regrouping)&&(!ranged||!ready)?target:post??formation(g,ally.slot);
       const dx=order.x-ally.x,dy=order.y-ally.y,gap=Math.hypot(dx,dy);
       if(target&&Math.abs(target.x-ally.x)>1) ally.look=target.x>ally.x?1:-1;
       else if(Math.abs(dx)>3) ally.look=Math.sign(dx);
       if(gap>8&&(order!==target||!ready)) {
         const speed=company?def.speed*.66:rallied||!near(ally,p,126)?Math.max(def.speed,heroSpeed)*1.52:def.speed;
-        const marsh=groundAt(g.chapter,ally)==='marsh'?.82:1;
-        const step=Math.min(gap-7,speed*marsh*(ally.cold>0?.68:1)*dt);
+        const terrain=footing(g.map,ally,.82);
+        const step=Math.min(gap-7,speed*terrain*(ally.cold>0?.68:1)*dt);
         let vx=dx/gap, vy=dy/gap;
         if(company) for(const other of squad.units) {
           if(other===ally||other.lane!==ally.lane||other.hp<=0) continue;
@@ -1578,8 +1809,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
             vy+=oy/norm*push;
           }
         }
-        ally.x=clamp(ally.x+vx*step,18,W-18);
-        ally.y=clamp(ally.y+vy*step,18,H-18);
+        ally.x=clamp(ally.x+vx*step,18,g.w-18);
+        ally.y=clamp(ally.y+vy*step,18,g.h-18);
       }
       if(!ready||ally.cd>0) continue;
       ally.cd=def.delay;
@@ -1666,7 +1897,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const maxHp=SKILLS.clone.health(lv+1,evolved);
       for(const offset of evolved?[-.83,.83]:[.5]) {
         const a=angle+offset;
-        const x=clamp(p.x+Math.cos(a)*45,18,W-18), y=clamp(p.y+Math.sin(a)*45,18,H-18);
+        const x=clamp(p.x+Math.cos(a)*45,18,g.w-18), y=clamp(p.y+Math.sin(a)*45,18,g.h-18);
         g.clones.push({kind:'clone',x,y,life,look:Math.cos(a)<0?-1:1,tick:.12,
           delay:evolved?.40:.57,radius:70+lv*4,damage:force,color,
           hp:maxHp,maxHp,r:15,meleeCooldown:0,flash:0,cold:0});
@@ -1688,8 +1919,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         const angle=angleTo(p,target)+Math.PI/2;
         (evolved?[0,-76,76]:[0]).forEach((offset,i)=>{
           const duration=.49+i*.26;
-          g.hazards.push({x:clamp(target.x+Math.cos(angle)*offset,20,W-20),
-            y:clamp(target.y+Math.sin(angle)*offset,20,H-20),radius,time:duration,duration,
+          g.hazards.push({x:clamp(target.x+Math.cos(angle)*offset,20,g.w-20),
+            y:clamp(target.y+Math.sin(angle)*offset,20,g.h-20),radius,time:duration,duration,
             team:'hero',kind:'starBurst',damage:force*(i?.72:1),color});
         });
       } else {
@@ -1758,8 +1989,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         damage(g,e,force);
         if(evo) {
           const angle=angleTo(p,e);
-          e.x=clamp(e.x+Math.cos(angle)*21,8,W-8);
-          e.y=clamp(e.y+Math.sin(angle)*21,8,H-8);
+          e.x=clamp(e.x+Math.cos(angle)*21,8,g.w-8);
+          e.y=clamp(e.y+Math.sin(angle)*21,8,g.h-8);
           damage(g,e,force*.42);
         }
       }
@@ -1821,7 +2052,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const recovery=amount?{amount,used:false}:null;
       for(let i=0;i<count;i+=1) {
         const angle=start+i*2.4, offset=i?50+lv*4:0;
-        g.hazards.push({x:clamp(target.x+Math.cos(angle)*offset,18,W-18),y:clamp(target.y+Math.sin(angle)*offset,18,H-18),
+        g.hazards.push({x:clamp(target.x+Math.cos(angle)*offset,18,g.w-18),y:clamp(target.y+Math.sin(angle)*offset,18,g.h-18),
           radius:62+lv*5+(evo?21:0),time:.28+i*.235,team:'hero',damage:force,color,freeze:evo,recovery});
       }
     }
@@ -2007,8 +2238,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const direction=angle+(frost?Math.PI/2:0);
       const duration=forge?.72+i*.25:frost?.81+i*.14:.84+i*.2;
       g.hazards.push({
-        x:clamp(target.x+Math.cos(direction)*offset,20,W-20),
-        y:clamp(target.y+Math.sin(direction)*offset,20,H-20),
+        x:clamp(target.x+Math.cos(direction)*offset,20,g.w-20),
+        y:clamp(target.y+Math.sin(direction)*offset,20,g.h-20),
         radius:(forge?68:frost?63:boss?92:65)+(e.enraged?8:0),
         time:duration,duration,
         team:'enemy',damage:attack,
@@ -2017,12 +2248,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     });
   }
   function enemies(g,dt) {
-    const p=g.heroPos, living=g.enemies.filter(e=>e.hp>0);
+    const p=g.heroPos, living=g.enemies.filter(e=>e.hp>0), allies=friendlyUnits(g);
     const {enemyDamage}=DIFFICULTIES[g.difficulty];
     const pressure=(g.endless?.wave??1)-1;
     const damageScale=enemyDamage*(1+pressure*.066);
     const speedScale=1+Math.min(.38,pressure*.016);
-    const columns=g.campaign?Array.from({length:Math.ceil(W/64)},()=>[]):null;
+    const columns=g.campaign?Array.from({length:Math.ceil(g.w/64)},()=>[]):null;
     if(columns) for(const e of living) {
       const first=Math.max(0,Math.floor((e.x-72)/64));
       const last=Math.min(columns.length-1,Math.floor((e.x+72)/64));
@@ -2048,7 +2279,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const acquire=def.range??(big?200:146);
       if(!big||g.campaign) {
         let nearest=aimDist*.86;
-        for(const ally of g.squad.units) {
+        for(const ally of allies) {
           if(ally.hp<=0) continue;
           const gap=d2(e,ally);
           if(gap<acquire*acquire&&gap<(g.campaign?nearest:aimDist*.86)) {
@@ -2107,15 +2338,15 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           vy+=dy/len*shove;
         }
       }
-      const marsh=groundAt(g.chapter,e)==='marsh'?.82:1;
-      const speed=def.speed*(e.slow>0?.45:1)*(e.enraged?1.14:1)*(1+Math.min(g.t,300)*.00053)*marsh*speedScale;
-      e.x=clamp(e.x+vx*speed*dt,8,W-8);
-      e.y=clamp(e.y+vy*speed*dt,8,H-8);
+      const terrain=footing(g.map,e,.82);
+      const speed=def.speed*(e.slow>0?.45:1)*(e.enraged?1.14:1)*(1+Math.min(g.t,300)*.00053)*terrain*speedScale;
+      e.x=clamp(e.x+vx*speed*dt,8,g.w-8);
+      e.y=clamp(e.y+vy*speed*dt,8,g.h-8);
       if(aim.kind==='clone'&&near(aim,e,e.r+aim.r+1)) {
         if(aim.meleeCooldown===0&&hurtClone(g,aim,attack)) aim.meleeCooldown=.52;
-      } else if(aim.lane!==undefined&&near(aim,e,e.r+aim.r+1)) hurtAlly(g,aim,attack);
+      } else if(aim.lane!==undefined&&near(aim,e,e.r+aim.r+1)) hurtFriendly(g,aim,attack);
       else if(near(p,e,e.r+12)) hurt(g,attack);
-      else if(aim!==p&&near(aim,e,e.r+aim.r+1)) hurtAlly(g,aim,attack);
+      else if(aim!==p&&near(aim,e,e.r+aim.r+1)) hurtFriendly(g,aim,attack);
     }
     g.enemies=living.filter(e=>e.hp>0);
   }
@@ -2154,7 +2385,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         if(e.hp>0) e.burn={life:rock.burn,tick:.34,damage:rock.damage*.28};
       }
     }
-    g.meteors=g.meteors.filter(rock=>rock.life>0&&rock.x>-45&&rock.x<W+45&&rock.y>-45&&rock.y<H+45);
+    g.meteors=g.meteors.filter(rock=>rock.life>0&&rock.x>-45&&rock.x<g.w+45&&rock.y>-45&&rock.y<g.h+45);
   }
   function factionEffects(g,dt) {
     const p=g.heroPos;
@@ -2232,6 +2463,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.vortices=g.vortices.filter(field=>field.life>0);
   }
   function projectiles(g,dt) {
+    const allies=friendlyUnits(g);
     for(const shot of g.shots) {
       if(g.stage!=='playing') break;
       shot.life-=dt;
@@ -2276,12 +2508,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           hurtClone(g,clone,shot.damage);
           shot.life=0;
         } else {
-          const ally=g.squad.units.find(unit=>unit.hp>0&&near(shot,unit,unit.r+3));
-          if(ally) {hurtAlly(g,ally,shot.damage);shot.life=0;}
+          const ally=allies.find(unit=>unit.hp>0&&near(shot,unit,unit.r+3));
+          if(ally) {hurtFriendly(g,ally,shot.damage);shot.life=0;}
         }
       }
     }
-    g.shots=g.shots.filter(s=>s.life>0 && s.x>-15 && s.y>-15 && s.x<W+15 && s.y<H+15);
+    g.shots=g.shots.filter(s=>s.life>0 && s.x>-15 && s.y>-15 && s.x<g.w+15 && s.y<g.h+15);
     for(const hazard of g.hazards) {
       if(g.stage!=='playing') break;
       hazard.time-=dt;
@@ -2302,7 +2534,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         }
       } else {
         if(near(hazard,g.heroPos,hazard.radius)&&hurt(g,hazard.damage)&&hazard.chill) g.heroPos.cold=1.85;
-        for(const ally of g.squad.units) if(near(hazard,ally,hazard.radius)) hurtAlly(g,ally,hazard.damage);
+        for(const ally of allies) if(near(hazard,ally,hazard.radius)) hurtFriendly(g,ally,hazard.damage);
         for(const clone of g.clones) {
           if(near(hazard,clone,hazard.radius)&&hurtClone(g,clone,hazard.damage)&&hazard.chill) clone.cold=1.85;
         }
@@ -2322,9 +2554,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(near(trap,p,def.radius)) {
       if(hurt(g,def.hurt)&&frost) p.cold=Math.max(p.cold,2.2);
     }
-    for(const unit of g.squad.units) {
+    for(const unit of friendlyUnits(g)) {
       if(unit.hp<=0||!near(trap,unit,def.radius)) continue;
-      hurtAlly(g,unit,def.hurt);
+      hurtFriendly(g,unit,def.hurt);
       if(frost) unit.cold=Math.max(unit.cold,2.2);
     }
     for(const clone of g.clones) {
@@ -2358,7 +2590,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function movementOnTerrain(g,dt,movement) {
     const p=g.heroPos, glide=p.glide;
     if(p.dash) return p.dash;
-    const blend=groundAt(g.chapter,p)==='slick'?1-Math.exp(-dt*6):1;
+    const blend=groundAt(g.map,p)==='slick'?1-Math.exp(-dt*6):1;
     glide.x+=(movement.x-glide.x)*blend;
     glide.y+=(movement.y-glide.y)*blend;
     return glide;
@@ -2374,8 +2606,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(length>.012) {
       const step=activeDash?Math.min(dt,activeDash.time):dt;
       const speed=(activeDash?DASH_SPEED:stat.speed)*step/Math.max(1,length);
-      p.x=clamp(p.x+direction.x*speed,18,W-18);
-      p.y=clamp(p.y+direction.y*speed,18,H-18);
+      p.x=clamp(p.x+direction.x*speed,18,g.w-18);
+      p.y=clamp(p.y+direction.y*speed,18,g.h-18);
       if(direction.x) p.look=Math.sign(direction.x);
       if(length>.12) p.heading={x:direction.x/length,y:direction.y/length};
     }
@@ -2413,6 +2645,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(g.stage==='playing') movingSpells(g,dt);
       if(g.stage==='playing'&&g.faction) factionEffects(g,dt);
       if(g.stage==='playing') updateSquad(g,dt,stat.speed);
+      if(g.stage==='playing'&&g.campaign?.wagons) updateSupplyLines(g,dt);
       if(g.stage==='playing') enemies(g,dt);
       if(g.stage==='playing') projectiles(g,dt);
       if(g.stage==='playing') updateTraps(g);
@@ -2431,14 +2664,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(p.passives.focus) p.focusReady=true;
     }
   }
-  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,COMPANY_SIZE,LANE_NAMES,campaignWaveSize,create,createCampaign,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,need,clock};
+  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,CAMPAIGN_MAPS,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,COMPANY_SIZE,LANE_NAMES,WAGON,campaignWaveSize,create,createCampaign,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,distanceToPathSquared,need,clock};
 })();
 </script>
   <script>
 (() => {
   'use strict';
-  const {W,H,CHAPTERS,HEROES,ENEMIES,ALLIES,RUNES,TRAPS,CHESTS,groundAt}=globalThis.RiftEngine;
-  const maps=[];
+  const {W,H,CHAPTERS,HEROES,ENEMIES,ALLIES,RUNES,TRAPS,CHESTS,groundAt,distanceToPathSquared}=globalThis.RiftEngine;
+  const maps=new WeakMap();
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const terrain=[
     {land:['#395441','#2e4b3d','#514b31'],road:['#24392c','#69634a','#777156','#988666','#807457'],
@@ -2483,13 +2716,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(stroke) {c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
   }
   function distanceTo(point,route) {
-    let distance=Infinity;
-    for(let i=1;i<route.length;i+=1) {
-      const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y;
-      const t=Math.max(0,Math.min(1,((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy)));
-      distance=Math.min(distance,Math.hypot(point.x-a.x-dx*t,point.y-a.y-dy*t));
-    }
-    return distance;
+    return Math.sqrt(distanceToPathSquared(point,route));
   }
   function tree(c,x,y,s,r,palette,volcanic) {
     oval(c,x+3,y+7,s*.76,s*.38,'#14231c95');
@@ -2521,6 +2748,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     c.restore();
   }
   function groundFeature(c,{kind,x,y,rx,ry}) {
+    if(kind==='rubble') {
+      oval(c,x,y,rx,ry,'#706a5780');
+      oval(c,x,y,rx*.82,ry*.78,'#5e5b4b99');
+      for(let i=0;i<16;i+=1) {
+        const a=i*2.399, r=.22+.74*noise(i,37,x), size=5+noise(i,71,x)*11;
+        const px=x+Math.cos(a)*rx*r, py=y+Math.sin(a)*ry*r;
+        poly(c,[[px-size,py+4],[px-size*.67,py-2],[px+size*.51,py-6],[px+size*.78,py+3],[px+size*.18,py+7]],
+          '#99907e','#5b584c',1.4);
+      }
+      return;
+    }
     if(kind==='foundry') {
       const frame=[[-1,-.58],[-.75,-1],[.76,-1],[1,-.58],[1,.58],[.76,1],[-.75,1],[-1,.58]];
       poly(c,frame.map(([u,v])=>[x+u*(rx+5),y+v*(ry+5)]),'#281f26','#995d4b',2);
@@ -2555,20 +2793,22 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
   }
-  function buildMap(index) {
-    const {lanes,camps,runes,river,bridges,zones,traps,chests}=CHAPTERS[index];
-    const clearings=[...traps,...chests];
+  function buildMap(index,layout) {
+    const {lanes,camps,runes,river,bridges,zones,traps,chests,depots=[],links=[],flanks=[]}=layout;
+    const width=layout.width??W, height=layout.height??H;
+    const clearings=[...traps,...chests,...depots];
+    const roads=[...lanes,...links,...flanks];
     const palette=terrain[index];
     const map=document.createElement('canvas');
-    map.width=W;
-    map.height=H;
+    map.width=width;
+    map.height=height;
     const c=map.getContext('2d');
-    const fill=c.createLinearGradient(0,0,W,H);
+    const fill=c.createLinearGradient(0,0,width,height);
     fill.addColorStop(0,palette.land[0]);
     fill.addColorStop(.49,palette.land[1]);
     fill.addColorStop(1,palette.land[2]);
-    c.fillStyle=fill;c.fillRect(0,0,W,H);
-    for(let y=0;y<H;y+=12) for(let x=0;x<W;x+=12) {
+    c.fillStyle=fill;c.fillRect(0,0,width,height);
+    for(let y=0;y<height;y+=12) for(let x=0;x<width;x+=12) {
       const a=noise(x,y);
       c.fillStyle=a>.54?palette.fleck+'16':'#17232919';
       c.fillRect(x,y,12,12);
@@ -2576,8 +2816,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     }
     c.lineJoin='round';
     c.lineCap='round';
+    for(const path of [...links,...flanks]) {
+      line(c,path,palette.road[0],33);
+      line(c,path,palette.road[1],26);
+      line(c,path,palette.road[2],21);
+    }
     for(const lane of lanes) palette.road.forEach((color,i)=>line(c,lane,color,[58,47,42,36,31][i]));
-    for(let y=4;y<H;y+=8) for(let x=3;x<W;x+=10) {
+    for(let y=4;y<height;y+=8) for(let x=3;x<width;x+=10) {
       const n=noise(x,y,32);
       const p={x:x+n*6,y:y+noise(x,y,943)*6};
       if(n>.36&&lanes.some(lane=>distanceTo(p,lane)<18)) {
@@ -2586,12 +2831,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
     palette.river.forEach((color,i)=>line(c,river,color,[89,79,70,58,42][i]));
-    for(let y=4;y<H;y+=13) for(let x=3;x<W;x+=12) {
+    for(let y=4;y<height;y+=13) for(let x=3;x<width;x+=12) {
       const n=noise(x,y,42);
       if(n>.48&&distanceTo({x,y},river)<31) line(c,[{x:x-3,y},{x:x+5+n*8,y:y+1}],palette.fleck+'62',1);
     }
     for(const [i,center] of bridges.entries()) {
-      const b={...center,w:i===1?98:90,h:i===1?53:39};
+      const b={...center,w:layout.width?102:i===1?98:90,h:layout.width?54:i===1?53:39};
       c.fillStyle='#393b32';c.fillRect(b.x-b.w/2-3,b.y-b.h/2-4,b.w+6,b.h+8);
       c.fillStyle='#77735a';c.fillRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h);
       for(let y=b.y-b.h/2+2;y<b.y+b.h/2-1;y+=7) {
@@ -2614,11 +2859,11 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       line(c,[{x:camp.x+17,y:camp.y+8},{x:camp.x+17,y:camp.y-19}],'#b3a181',2);
       poly(c,[[camp.x+18,camp.y-18],[camp.x+34,camp.y-14],[camp.x+31,camp.y-4],[camp.x+18,camp.y-7]],'#784f43','#af8062');
     }
-    for(let y=13;y<H;y+=23) for(let x=8;x<W;x+=22) {
+    for(let y=13;y<height;y+=23) for(let x=8;x<width;x+=22) {
       const n=noise(x,y,66);
       const p={x:x+n*12,y:y+noise(x,y,766)*10};
-      if(n<.56||distanceTo(p,river)<48||lanes.some(lane=>distanceTo(p,lane)<37)||camps.some(camp=>Math.hypot(camp.x-p.x,camp.y-p.y)<54)||
-        groundAt(index,p)||clearings.some(mark=>Math.hypot(mark.x-p.x,mark.y-p.y)<41)) continue;
+      if(n<.56||distanceTo(p,river)<48||roads.some(lane=>distanceTo(p,lane)<37)||camps.some(camp=>Math.hypot(camp.x-p.x,camp.y-p.y)<54)||
+        groundAt(layout,p)||clearings.some(mark=>Math.hypot(mark.x-p.x,mark.y-p.y)<41)) continue;
       tree(c,p.x,p.y,14+n*17,noise(x,y,109),palette,index===2);
     }
     for(const r of runes) {
@@ -2626,12 +2871,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       poly(c,[[r.x,r.y-11],[r.x+15,r.y],[r.x,r.y+11],[r.x-15,r.y]],'#40706b','#74a494b0',1.5);
     }
     landmark(c,65,lanes[1][0].y,1.3,palette.fleck);
-    landmark(c,1027,lanes[1][4].y,1.3,'#d68559');
+    landmark(c,width-73,lanes[1][4].y,1.3,'#d68559');
     landmark(c,120,lanes[0][0].y,.75,palette.fleck);
-    landmark(c,955,lanes[2][4].y,.78,'#c58058');
-    const vignette=c.createRadialGradient(W/2,H/2,235,W/2,H/2,625);
+    landmark(c,width-145,lanes[2][4].y,.78,'#c58058');
+    const shade=width/W;
+    const vignette=c.createRadialGradient(width/2,height/2,235*shade,width/2,height/2,625*shade);
     vignette.addColorStop(0,'#09140f00');vignette.addColorStop(1,'#0e140ebf');
-    c.fillStyle=vignette;c.fillRect(0,0,W,H);
+    c.fillStyle=vignette;c.fillRect(0,0,width,height);
     return map;
   }
 
@@ -2926,11 +3172,89 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     line(c,[{x,y:y+1},{x,y:y-30}],'#d1b989',1.4);
     poly(c,[[x,y-30],[x+17,y-28],[x+22,y-20],[x+4,y-22],[x,y-19]],color,'#362b22',1.2);
   }
+  function supplyDepot(c,front) {
+    const {x,y}=front.depot;
+    c.save();
+    c.translate(x,y);
+    oval(c,0,12,24,9,'#17241cc4');
+    poly(c,[[-20,10],[-20,-12],[19,-12],[19,10],[13,15],[-15,15]],'#344d43','#83c8c5',1.8);
+    poly(c,[[-23,-10],[0,-25],[22,-10]],'#648e80','#c0e2cf',1.5);
+    c.fillStyle='#bce8db';c.fillRect(-8,-2,16,4);c.fillRect(-2,-8,4,16);
+    c.restore();
+  }
+  function supplyWagon(c,wagon) {
+    const {x,y,look,hp,maxHp}=wagon;
+    c.save();
+    c.translate(x,y);
+    oval(c,0,8,21,7,'#151f1ac5');
+    c.save();
+    c.scale(look,1);
+    const trim=wagon.flash>0?'#ffba92':'#91d9dc';
+    line(c,[{x:13,y:0},{x:25,y:-1}],'#ab9367',4);
+    for(const at of [-11,11]) {
+      oval(c,at,7,6,6,'#352a26');
+      ring(c,at,7,4,'#b5a27d',1.4);
+    }
+    poly(c,[[-17,-8],[-14,-14],[12,-14],[17,-8],[16,7],[-16,7]],'#456459',trim,2.1);
+    line(c,[{x:-13,y:-8},{x:13,y:-8}],'#c4ead7',1.4);
+    c.fillStyle='#c5eddb';c.fillRect(-6,-4,12,3);c.fillRect(-1,-8,3,11);
+    c.restore();
+    c.fillStyle='#1a302a';c.fillRect(-16,-21,32,4);
+    c.fillStyle=hp/maxHp<.33?'#f0a38d':'#92e2dd';c.fillRect(-16,-21,32*hp/maxHp,3);
+    c.restore();
+  }
+  function cameraFor(g) {
+    const {x,y}=g.heroPos;
+    return {x:Math.round(Math.max(0,Math.min(g.w-W,x-W/2))),
+      y:Math.round(Math.max(0,Math.min(g.h-H,y-H/2)))};
+  }
+  function withinView(view,point,padding=90) {
+    return point.x>=view.x-padding&&point.x<=view.x+W+padding&&
+      point.y>=view.y-padding&&point.y<=view.y+H+padding;
+  }
+  function miniMap(c,g,view) {
+    const {map,campaign}=g, left=20, top=H-132, width=187, height=110;
+    const place=(point)=>({x:left+point.x/g.w*width,y:top+point.y/g.h*height});
+    const dot=(point,color,size)=>{
+      const {x,y}=place(point);
+      c.fillStyle=color;c.fillRect(x-size/2,y-size/2,size,size);
+    };
+    c.save();
+    c.fillStyle='#10201aee';c.fillRect(left-6,top-6,width+12,height+12);
+    c.lineWidth=1.8;c.strokeStyle='#99bea4a8';c.strokeRect(left-6,top-6,width+12,height+12);
+    c.beginPath();c.rect(left,top,width,height);c.clip();
+    c.lineJoin='round';
+    line(c,map.river.map(place),'#527b83',6);
+    for(const path of map.links) line(c,path.map(place),'#798272',1.3);
+    for(const path of map.lanes) line(c,path.map(place),'#b0ac85',2.6);
+    for(const chest of g.chests) if(!chest.opened&&(!chest.expires||g.t<chest.expires)) dot(chest,chest.kind==='armory'?'#edc98c':'#afe6c8',3.1);
+    for(const foe of g.enemies) if(foe.hp>0) {
+      const boss=foe.kind==='boss';
+      dot(foe,boss?'#ffae97':'#cf7b6d',boss?6.4:2.25);
+    }
+    for(const ally of g.squad.units) if(ally.hp>0) dot(ally,'#89cfa2',2.2);
+    for(const [i,front] of campaign.fronts.entries()) {
+      dot(front.flag,campaign.focusLane===i?'#ff987f':'#efa96f',4.1);
+      dot(front.depot,'#8cf1ee',5);
+    }
+    for(const wagon of campaign.wagons) if(wagon.hp>0) dot(wagon,'#d2ffed',4.1);
+    const bounds=place(view), hero=place(g.heroPos);
+    c.strokeStyle='#d4e3c2b0';c.lineWidth=1.15;
+    c.strokeRect(bounds.x,bounds.y,width*W/g.w,height*H/g.h);
+    oval(c,hero.x,hero.y,4.1,4.1,'#fff1b1');
+    ring(c,hero.x,hero.y,4.8,'#172414',1.3);
+    c.restore();
+  }
   function render(c,g,preview=0) {
-    const index=g?.chapter??preview;
-    maps[index]??=buildMap(index);
-    c.drawImage(maps[index],0,0);
-    if(!g) return;
+    const index=g?.chapter??preview, layout=g?.map??CHAPTERS[index];
+    if(!maps.has(layout)) maps.set(layout,buildMap(index,layout));
+    const image=maps.get(layout);
+    if(!g) {
+      c.drawImage(image,0,0);
+      return;
+    }
+    const view=cameraFor(g), wide=Boolean(layout.width);
+    c.drawImage(image,view.x,view.y,W,H,0,0,W,H);
     const t=g.t;
     const p=g.heroPos;
     const lastHurt=g.fx.findLast(f=>f.type==='hurt');
@@ -2938,6 +3262,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     motes(c,t,index);
     c.save();
     if(pulse&&!reducedMotion.matches) c.translate(Math.sin(t*94)*pulse*4,Math.cos(t*81)*pulse*3);
+    c.translate(-view.x,-view.y);
     if(g.tutorial?.target) {
       const {x,y}=g.tutorial.target;
       const radius=reducedMotion.matches?26:26+Math.sin(t*4)*2.6;
@@ -2949,11 +3274,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
     if(g.campaign) for(const [index,front] of g.campaign.fronts.entries()) {
-      campaignFlag(c,front,g.campaign.focusLane===index);
+      if(withinView(view,front.flag)) campaignFlag(c,front,g.campaign.focusLane===index);
+      if(front.depot&&withinView(view,front.depot)) supplyDepot(c,front);
     }
-    for(const trap of g.traps) mapTrap(c,trap,t);
-    for(const chest of g.chests) if(!chest.expires||t<chest.expires) mapChest(c,chest,t);
-    for(const drop of g.drops) loot(c,drop,t);
+    for(const trap of g.traps) if(withinView(view,trap)) mapTrap(c,trap,t);
+    for(const chest of g.chests) if(withinView(view,chest)&&(!chest.expires||t<chest.expires)) mapChest(c,chest,t);
+    for(const drop of g.drops) if(withinView(view,drop)) loot(c,drop,t);
     if(g.rune) {
       const r=g.rune, color=RUNES[r.kind].color, y=r.y+Math.sin(t*4)*4;
       ring(c,r.x,r.y,17+3*Math.sin(t*3),color+'aa',2);
@@ -2986,8 +3312,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       oval(c,x,y,12,12,'#21183d');
       ring(c,x,y,14,'#d7b5f8',2);
     }
-    for(const e of g.enemies) if(e.hp>0) enemy(c,e,t);
-    for(const unit of g.squad.units) if(unit.hp>0) ally(c,unit,g.squad.rallyTime>0);
+    for(const e of g.enemies) if(e.hp>0&&withinView(view,e)) enemy(c,e,t);
+    for(const unit of g.squad.units) if(unit.hp>0&&withinView(view,unit)) ally(c,unit,g.squad.rallyTime>0);
+    if(wide) for(const wagon of g.campaign.wagons) if(wagon.hp>0&&withinView(view,wagon)) supplyWagon(c,wagon);
     for(const shot of g.shots) {
       if(shot.targetId!==undefined) {
         c.save();c.translate(shot.x,shot.y);c.rotate(shot.angle);
@@ -3142,6 +3469,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       c.globalAlpha=1;
     }
     c.restore();
+    if(wide) miniMap(c,g,view);
     const danger=Math.max(0,.32-p.hp/p.maxHp);
     if(pulse||danger) {
       const edge=c.createRadialGradient(W*.5,H*.5,H*.25,W*.5,H*.5,W*.57);
@@ -3306,9 +3634,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const title=document.createElement('strong');
     title.textContent=name;
     const state=document.createElement('span');
-    card.append(title,state);
+    const supply=document.createElement('small');
+    supply.className='front-supply';
+    supply.hidden=true;
+    card.append(title,state,supply);
     $('campaign-fronts').append(card);
-    return {card,name,state};
+    return {card,name,state,supply};
   });
   const campaignPhaseNames={advance:'Vanguard Advance',resupply:'Supply Break',flank:'Flanking Offensive',siege:'Siege Offensive',commander:'Commander Battle'};
   const frontStatus={held:'Held','under-fire':'Under pressure',contested:'Contested'};
@@ -3466,16 +3797,25 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const lanes=E.CHAPTERS[chapter].lanes.length;
       const friendly=lanes*E.COMPANY_SIZE+E.SQUAD_ROSTER.length;
       const hostile=lanes*E.campaignWaveSize(chapter,difficulty);
-      label('campaign-muster',friendly+' allies · '+hostile+' enemies at deployment');
+      label('campaign-muster',friendly+' allies · '+hostile+' enemies at deployment · 3 allied depots');
     }
     if(!battle) return;
     label('campaign-wave',drill?'Training Wave '+battle.wave+' / 2':game.bossSpawned?'Commander on the field':'Enemy Wave '+battle.wave);
     label('campaign-allies','Allies '+battle.friendly);
     label('campaign-enemies','Enemies '+battle.hostile);
     for(const [i,front] of battle.fronts.entries()) {
-      const {card,name,state}=campaignCards[i];
+      const {card,name,state,supply}=campaignCards[i];
       const status=frontStatus[front.pressure], count=front.allies+' / '+front.enemies;
-      const details=name+', '+status+', '+front.allies+' allies, '+front.enemies+' enemies';
+      let logistics='';
+      if(front.depot) {
+        const incoming=front.wagon?.hp>0;
+        const convoy=incoming?'Wagon en route':game.t<(front.lostAt??-Infinity)+5?'Wagon lost':
+          game.t<(front.deliveredAt??-Infinity)+4?'Delivered':'Wagon in '+Math.ceil(Math.max(0,front.nextDispatch-game.t))+'s';
+        logistics='Stock '+front.stock+' / '+E.WAGON.capacity+' · '+convoy;
+      }
+      supply.hidden=!logistics;
+      if(supply.textContent!==logistics) supply.textContent=logistics;
+      const details=name+', '+status+', '+front.allies+' allies, '+front.enemies+' enemies'+(logistics?', '+logistics:'');
       card.dataset.pressure=front.pressure;
       card.dataset.trainingTarget=drill&&i===game.tutorial.focusLane;
       card.dataset.assault=battle.focusLane===i;
@@ -3708,7 +4048,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
     label('build-hint',buildText());
-    const map=E.CHAPTERS[arenaIndex()];
+    const map=game?.map??(isEndless()?E.CHAPTERS:E.CAMPAIGN_MAPS)[arenaIndex()];
     const objective=game?.campaign&&!game.bossSpawned?'Support the three front lines until '+E.clock(map.limit)+', then defeat '+map.boss+'.':isEndless()?'Survive as long as you can and repel returning bosses.':game?.bossSpawned?'Defeat '+map.boss+'.':'Survive until '+E.clock(map.limit)+' and defeat '+map.boss+'.';
     label('goal',game?.tutorial?'Complete the field exercises.':objective);
     $('chapter-hint').hidden=!!game?.tutorial;
