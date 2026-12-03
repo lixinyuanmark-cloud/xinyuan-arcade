@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10110e">
-  <meta name="description" content="Choose a hero and command allied troops through six battles, including the Frostgate counterattack and the siege of the Ash Crown.">
+  <meta name="description" content="Join the Agility, Intelligence, or Strength faction and fight alongside its commanders across a six-battle action campaign.">
   <title>Rift Vanguard</title>
   <style>
 :root {
@@ -247,6 +247,32 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .dialog .hero-card .hero-traits { margin: 6px 0 0; color: #cfb78e; font-size: 12px; line-height: 1.4; }
 .dialog .hero-card .hero-description { margin: 7px 0 12px; color: #c8c2af; font-size: 13px; line-height: 1.55; }
 .hero-card button { margin-top: auto; width: 100%; min-height: 35px; justify-content: center; padding: 6px 8px; font-size: 13px; }
+.faction-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+.faction-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid color-mix(in srgb, var(--faction-color) 42%, #2a2f24); border-radius: 7px; background: #151912; }
+.faction-art { position: relative; isolation: isolate; min-height: clamp(123px, 20vh, 192px); overflow: hidden; background: radial-gradient(ellipse at 50% 96%, color-mix(in srgb, var(--faction-color) 32%, #222418), transparent 76%), #101711; }
+.faction-art::before, .faction-art::after { content: ""; position: absolute; inset: 0; filter: var(--faction-tint); background: var(--faction-wing) 11% 90% / auto 73% no-repeat; opacity: .48; z-index: -1; }
+.faction-art::after { background: var(--faction-lead) 65% 100% / auto 89% no-repeat; opacity: 1; }
+.faction-art span { position: absolute; inset: 9px 9px auto auto; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid currentColor; border-radius: 50%; color: var(--faction-color); background: #10170de3; font-size: 20px; }
+.faction-copy { display: flex; flex-direction: column; flex: 1; align-items: flex-start; gap: 7px; padding: 12px; }
+.faction-attribute { color: var(--faction-color); font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.faction-copy h3 { color: #f4e5c8; font: 800 clamp(18px, 2.6vw, 24px)/1.1 Georgia, serif; }
+.dialog .faction-copy p { font-size: 13px; line-height: 1.45; margin: 0; color: #d3d1bd; }
+.faction-order { color: var(--faction-color); }
+.faction-copy .faction-order { display: flex; flex-direction: column; gap: 5px; width: 100%; margin-top: auto; padding: 8px 0 2px; border-top: 1px solid #3c4131; font-size: 13px; }
+.faction-copy small { color: #c4c6b4; font-size: 12px; line-height: 1.4; }
+.faction-copy button { width: 100%; min-height: 37px; justify-content: center; padding: 6px 8px; font-size: 13px; }
+.faction-brief { margin: -4px 0 10px; color: var(--faction-color); font-size: 12px; font-weight: 750; }
+#ally-crest { color: var(--faction-color); }
+.order-tray > .faction-order { color: var(--faction-color); border-color: color-mix(in srgb, var(--faction-color) 45%, #2e3c2d); }
+.faction-order small:empty { display: none; }
+@media (max-width: 615px) {
+  .faction-grid { grid-template-columns: 1fr; }
+  .faction-card { display: grid; grid-template-columns: 27% minmax(0,1fr); }
+  .faction-art::before { background-position-x: 24%; }
+  .faction-art::after { background-position-x: 55%; }
+  .faction-art span { inset: 6px auto auto 6px; width: 26px; height: 26px; font-size: 16px; }
+  .order-tray { flex-wrap: wrap; }
+}
 .ultimate small { max-width: 100%; overflow: visible; }
 @media (max-width: 865px) {
   .intel .campaign-panel { grid-column: 1 / -1; }
@@ -667,9 +693,10 @@ button.minimap-wrap:hover { border-color: #b09663; }
     <div class="title-content">
       <p class="cover-kicker">Single-Player Action Campaign</p>
       <h2 id="title-main">Rift Vanguard</h2>
-      <p class="cover-intro">Lead the Brightwood Army through six battles, from Twilight Rift to the siege of the Ash Crown.</p>
+      <p class="cover-intro">Join one of three factions and fight beside its commanders in six battles, from Twilight Rift to the Ash Crown.</p>
       <div class="cover-actions">
         <button class="gold-button cover-start" id="title-start" type="button">Start Campaign</button>
+        <button class="plain cover-help" id="title-factions" type="button" hidden>Factions</button>
         <button class="plain cover-help cover-tutorial" id="title-tutorial" type="button">Tutorial</button>
         <button class="plain cover-help" id="title-skirmish" type="button">Custom Battle</button>
         <button class="plain cover-help" id="title-help" type="button">Controls</button>
@@ -721,7 +748,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
   <main class="shell" id="game-shell" hidden>
     <section class="combat" aria-label="Battle View">
       <div class="scoreboard">
-        <div class="team blue"><span class="crest" aria-hidden="true">◆</span><span><strong id="ally-name">Brightwood Army</strong><small>Allied Morale</small></span></div>
+        <div class="team blue"><span class="crest" id="ally-crest" aria-hidden="true">◆</span><span><strong id="ally-name">Brightwood Army</strong><small>Allied Morale</small></span></div>
         <div class="match-score" aria-label="Team morale and battle time">
           <b class="blue" id="ally-score">45</b><div class="match-time"><strong id="clock">00:00</strong><small>Time</small></div><b class="red" id="enemy-score">55</b>
         </div>
@@ -793,6 +820,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <button type="button" data-order="follow" title="The center force follows your hero."><kbd>Z</kbd>Follow</button>
         <button type="button" data-order="advance" title="The center force advances along the selected lane."><kbd>X</kbd>Advance</button>
         <button type="button" data-order="hold" title="The center force rallies and holds at your position."><kbd>C</kbd>Hold</button>
+        <button type="button" class="faction-order" id="faction-order" hidden><kbd>Q</kbd><span id="faction-order-name"></span><small id="faction-order-cooldown"></small></button>
       </div>
       </div>
       <div class="control-strip" aria-label="Control Hints"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>J</kbd> Light · <kbd>K</kbd> Heavy</span><span><kbd>E</kbd> Signature</span><span><kbd>Space</kbd> Dodge</span><span><kbd>Esc</kbd> Pause</span></div>
@@ -800,6 +828,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
     <aside class="intel" aria-label="Battlefield Intel">
       <section class="intel-panel campaign-panel" id="campaign-panel">
         <div class="campaign-heading"><h2><span aria-hidden="true">◈</span> Campaign Stages</h2><span id="progress" aria-label="Campaign Progress">0 / 6</span></div>
+        <p class="faction-brief" id="faction-brief" hidden></p>
         <div class="stage-grid" id="stage-grid" aria-label="Select a Stage"></div>
         <div class="difficulty" aria-label="Campaign Difficulty">
           <span>Difficulty</span>
@@ -815,7 +844,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <div class="army-strength" aria-label="Current Troop Strength"><span>Allies <strong id="ally-strength">0</strong></span><span>Enemies <strong id="enemy-strength">0</strong></span></div>
         <p class="terrain-note" id="terrain-note"></p>
         <p class="front-brief">Defeat the defenders, then enter the flag circle with your hero or a commander. Taking both flanks forces the outer tower to switch sides.</p>
-        <div class="map-legend"><span><i></i><span>Brightwood Army</span></span><span><i></i><span id="map-enemy-name">Shadowdeep Army</span></span><span><i></i>Hero</span><span class="legend-officer">Commander</span><span class="legend-view">View</span><span class="legend-supply">Supplies</span></div>
+        <div class="map-legend"><span><i></i><span id="map-ally-name">Brightwood Army</span></span><span><i></i><span id="map-enemy-name">Shadowdeep Army</span></span><span><i></i>Hero</span><span class="legend-officer">Commander</span><span class="legend-view">View</span><span class="legend-supply">Supplies</span></div>
       </section>
       <section class="intel-panel objectives">
         <h2><span aria-hidden="true">⚑</span> Battle Objectives</h2>
@@ -942,6 +971,33 @@ const HEROES = [
   }
 ];
 
+const FACTIONS = {
+  agility: {
+    attribute: "Agility", name: "Windward Pact", camp: "Windward Camp", emblem: "➶", color: "#9fdeb0",
+    tint: "hue-rotate(22deg) saturate(1.18)", infantryHp: 76, speed: 1.16, officerHealth: 1,
+    description: "Fast infantry and scouts reach bridges and flank camps ahead of the enemy.",
+    portraits: ["woodscout", "shieldguard"],
+    officers: ["Sable Swift", "Alderstep", "Kestrel Vale", "Briarwing", "Rook Fen", "Brookshot"],
+    order: { name: "Windrush", description: "You and nearby allies move 30% faster for 5 seconds.", speed: 1.3, duration: 5, cooldown: 15 }
+  },
+  intelligence: {
+    attribute: "Intelligence", name: "Runebound Circle", camp: "Runebound Camp", emblem: "✦", color: "#bfb5ff",
+    tint: "hue-rotate(77deg) saturate(1.25)", infantryHp: 76, speed: 1, officerHealth: 1,
+    description: "Battlemages slow enemies with arcane bolts while your infantry holds the line.",
+    portraits: ["ember-caster", "shieldguard"],
+    officers: ["Wardkeeper Voss", "Sera Lumen", "Flint Sigil", "Aster Quill", "Vale Warden", "Meridian"],
+    order: { name: "Mending Ward", description: "Restore 25% maximum health to yourself and nearby living allies.", healing: .25, cooldown: 19 }
+  },
+  strength: {
+    attribute: "Strength", name: "Ironwall Legion", camp: "Ironwall Camp", emblem: "⛨", color: "#f2c18c",
+    tint: "hue-rotate(-38deg) saturate(1.20)", infantryHp: 93, speed: 1, officerHealth: 1.16,
+    description: "Armored infantry and tougher commanders hold choke points and withstand sieges.",
+    portraits: ["shieldguard", "woodscout"],
+    officers: ["Granite Ward", "Kellan Bolt", "Bastion Knox", "Bronzewing", "Oren Stone", "Amberbolt"],
+    order: { name: "Shield Wall", description: "You and nearby allies take 40% less damage for 5 seconds.", armor: .6, duration: 5, cooldown: 18 }
+  }
+};
+
 const CAMPAIGN = [
   {
     id: "dusk", name: "Twilight Rift", image: "camp-dusk.jpg", caption: "Tower Assault",
@@ -1047,7 +1103,7 @@ const ORDERS = {
 
 const TACTICAL_MAPS = {
   dusk: {
-    note: "Use the two bridges at the central camp to change lanes. The northern high ground extends Reedshade's range.",
+    note: "Use the two bridges at the central camp to change lanes. The northern high ground extends ranged commanders' reach.",
     features: [
       { kind: "rock", x: 552, y: 323, rx: 31, ry: 17, label: "Broken Wall" },
       { kind: "ridge", x: 602, y: 127, rx: 69, ry: 25, label: "High Ground · Extended Bow Range" },
@@ -1063,7 +1119,7 @@ const TACTICAL_MAPS = {
     ]
   },
   thorn: {
-    note: "Ambushes lie along Oldroot Road and the mire. Have Reedshade follow you to reveal them early.",
+    note: "Ambushes lie along Oldroot Road and the mire. Bring your scout to reveal them early.",
     features: [
       { kind: "brush", x: 584, y: 327, rx: 63, ry: 29, label: "Suspicious Brambles" },
       { kind: "brush", x: 709, y: 527, rx: 51, ry: 24, label: "Suspicious Brambles" },
@@ -1134,7 +1190,7 @@ function advanceHeroMotion(dt) {
     return;
   }
   const ice = Boolean(terrainAt(p, "ice"));
-  const speed = hero.speed * (p.attack ? .52 : 1) * (ice ? 1.09 : 1) * (p.chill > 0 ? .73 : 1);
+  const speed = hero.speed * (p.attack ? .52 : 1) * (ice ? 1.09 : 1) * (p.chill > 0 ? .73 : 1) * factionOrderFactor(p, "speed");
   const dx = direction === null ? 0 : Math.cos(direction) * speed;
   const dy = direction === null ? 0 : Math.sin(direction) * speed * .78;
   const grip = ice ? 1 - Math.exp(-4.9 * dt) : 1;
@@ -1157,6 +1213,42 @@ function setOrder(order) {
   tone("start");
   updateTacticalHud();
   tutorialAction(order);
+}
+
+function factionOrderFactor(actor, effect) {
+  return actor.factionOrderUntil > state.elapsed ? state.faction.order[effect] ?? 1 : 1;
+}
+
+function issueFactionOrder() {
+  const { faction, player, elapsed } = state;
+  if (!faction || state.mode !== "playing" || ui.dialog.open || state.factionOrderAt > elapsed) return;
+  const { order, color } = faction;
+  const radius = 224;
+  const allies = state.units.filter((actor) => actor.team === "ally" && actor.hp > 0 && distance(actor, player) <= radius
+    && traversable(player, actor, state.navigation.spans, state.blockers));
+  const recipients = [player, ...allies];
+  for (const actor of recipients) {
+    if (order.healing) {
+      const amount = Math.min(actor.max - actor.hp, Math.ceil(actor.max * order.healing));
+      actor.hp += amount;
+      if (amount > 0 && (actor === player || actor.type === "officer")) impact(actor, "+" + Math.ceil(amount), color, true);
+    } else actor.factionOrderUntil = elapsed + order.duration;
+  }
+  state.factionOrderAt = elapsed + order.cooldown;
+  ripple(player, color, radius, .7);
+  log(order.name + " reached " + allies.length + (allies.length === 1 ? " ally." : " allies."));
+  announce(order.name, 1.6);
+  tone("start");
+  updateFactionOrder();
+}
+
+function updateFactionOrder() {
+  const button = ui["faction-order"];
+  const remaining = Math.max(0, Math.ceil(state.factionOrderAt - state.elapsed));
+  const indicator = ui["faction-order-cooldown"];
+  const text = remaining ? remaining + "s" : "";
+  if (indicator.textContent !== text) indicator.textContent = text;
+  button.disabled = !state.faction || state.mode !== "playing" || remaining > 0;
 }
 
 function formationPoint(actor) {
@@ -1208,7 +1300,8 @@ function commanderCombat(actor, enemies, dt) {
     actor.facing = target.x >= actor.x ? 1 : -1;
     if (ranged) {
       state.fx.push({ kind: "arrow", x: actor.x, y: actor.y - 54,
-        targetX: target.x, targetY: target.y - 24, color: extra ? "#d4f9a1" : "#91ffd7", life: .24, duration: .24 });
+        targetX: target.x, targetY: target.y - 24, color: actor.profile.arcane ? FACTIONS.intelligence.color : extra ? "#d4f9a1" : "#91ffd7", life: .24, duration: .24 });
+      if (actor.profile.arcane) target.slow = Math.max(target.slow, .7);
     } else {
       slash({ x: actor.x, y: actor.y, angle: directionTo(actor, target) },
         { reach: 59, arc: .87, color: colors.ally }, .31);
@@ -1275,6 +1368,7 @@ function renderOfficers() {
 }
 
 function updateTacticalHud() {
+  updateFactionOrder();
   for (const button of orderButtons) {
     button.disabled = state.mode !== "playing";
     const active = button.dataset.order === state.order;
@@ -1282,7 +1376,8 @@ function updateTacticalHud() {
   }
   const p = state.player;
   const tip = state.mode !== "playing" ? "" : terrainAt(p, "lava") ? "Lava Burn" : terrainAt(p, "ice") ? "Slippery Ice"
-    : p.chill > 0 ? "Chilled" : p.guard > 0 ? "Ironwall Active" : shieldSupport() ? "Shield Cover" : "";
+    : p.chill > 0 ? "Chilled" : p.factionOrderUntil > state.elapsed ? state.faction.order.name
+    : p.guard > 0 ? "Ironwall Active" : shieldSupport() ? "Shield Cover" : "";
   if (ui["terrain-status"].textContent !== tip) ui["terrain-status"].textContent = tip;
   for (const [index, { row, meter, status }] of officerReadouts.entries()) {
     const actor = state.officers[index];
@@ -1560,9 +1655,9 @@ const DIFFICULTIES = {
 };
 
 const MISSIONS = {
-  dusk: { advice: "Break through the first line with Thunder Ridge, then capture the tower to suppress the highland guard.", rankTime: 55, rankKills: 18, weather: "embers" },
+  dusk: { advice: "Break the first line with your center force, then capture the tower to suppress the highland guard.", rankTime: 55, rankKills: 18, weather: "embers" },
   snow: { advice: "Leave troops to hold Frostgate after capture. The Whitehoof Vanguard's icy thrust travels in a straight line.", rankTime: 66, rankKills: 22, weather: "snow" },
-  thorn: { advice: "Send Reedshade ahead to scout. Dodge clear when the twins' thrusts and poison rings overlap.", rankTime: 62, rankKills: 23, weather: "pollen" },
+  thorn: { advice: "Send your ranged scout ahead. Dodge clear when the twins' thrusts and poison rings overlap.", rankTime: 62, rankKills: 23, weather: "pollen" },
   ember: { advice: "Watch for molten fissures and the King's cross strike. Wait for the danger markers to clear before advancing.", rankTime: 72, rankKills: 26, weather: "ash" },
   counterattack: { advice: "After retaking Frostgate, check the map for the next assault. Hold your center force near the tower and intercept each charge.", rankTime: 105, rankKills: 39, weather: "snow" },
   ashcrown: { advice: "Keys 2 and 3 send the center force to the wards. An allied commander can take a ward while you fight on the other flank.", rankTime: 110, rankKills: 36, weather: "ash" }
@@ -1570,8 +1665,7 @@ const MISSIONS = {
 
 const RANKS = { B: 1, A: 2, S: 3 };
 
-function validSettings(raw) {
-  const data = raw && typeof raw === "object" ? raw : {};
+function validCampaignProgress(data) {
   const records = {};
   for (const [difficulty, levels] of Object.entries(data.records || {})) {
     if (!Object.hasOwn(DIFFICULTIES, difficulty) || !levels || typeof levels !== "object") continue;
@@ -1585,13 +1679,71 @@ function validSettings(raw) {
   }
   return {
     unlocked: Number.isInteger(data.unlocked) ? Math.min(CAMPAIGN.length, Math.max(0, data.unlocked)) : 0,
+    records
+  };
+}
+
+function validSettings(raw) {
+  const data = raw && typeof raw === "object" ? raw : {};
+  const faction = Object.hasOwn(FACTIONS, data.faction) ? data.faction : null;
+  const campaigns = {};
+  for (const id of Object.keys(FACTIONS)) {
+    const progress = data.campaigns?.[id];
+    if (id !== faction && progress && typeof progress === "object") campaigns[id] = validCampaignProgress(progress);
+  }
+  return {
+    ...validCampaignProgress(data),
+    faction,
+    campaigns,
     hero: typeof data.hero === "string" ? data.hero : null,
     difficulty: Object.hasOwn(DIFFICULTIES, data.difficulty) ? data.difficulty : "standard",
-    records,
     sound: data.sound === true,
     volume: Number.isFinite(data.volume) ? Math.min(1, Math.max(0, data.volume)) : .68,
     reducedEffects: data.reducedEffects === true
   };
+}
+
+function startCampaign() {
+  void enableAudio();
+  if (!save.faction) {
+    showDialog("factions");
+    return;
+  }
+  selectedBattle = Math.min(save.unlocked, CAMPAIGN.length - 1);
+  setView("battle");
+}
+
+function joinFaction(id) {
+  if (!Object.hasOwn(FACTIONS, id)) return;
+  if (save.faction && save.faction !== id) {
+    save.campaigns[save.faction] = { unlocked: save.unlocked, records: save.records };
+    Object.assign(save, save.campaigns[id] ?? { unlocked: 0, records: {} });
+    delete save.campaigns[id];
+  }
+  save.faction = id;
+  preferredFront = "main";
+  saveProgress();
+  closeDialog();
+  startCampaign();
+  ui.start.focus();
+}
+
+function factionPicker() {
+  const cards = Object.entries(FACTIONS).map(([id, faction]) => {
+    const progress = save.faction === id ? save : save.campaigns[id];
+    const label = progress ? "Continue" : "Join " + faction.name;
+    const status = progress ? progress.unlocked + " / " + CAMPAIGN.length + " battles cleared" : "";
+    return `<article class="faction-card" style="--faction-color:${faction.color}">
+      <div class="faction-art" aria-hidden="true" style="--faction-lead:url('${assetPath(faction.portraits[0] + ".png")}');--faction-wing:url('${assetPath(faction.portraits[1] + ".png")}');--faction-tint:${faction.tint}"><span>${faction.emblem}</span></div>
+      <div class="faction-copy"><div class="faction-attribute">${faction.attribute}</div><h3>${faction.name}</h3>
+        <p>${faction.description}</p><div class="faction-order"><strong>${faction.order.name} <kbd>Q</kbd></strong><small>${faction.order.description}</small></div>
+        ${status ? `<small class="faction-progress">${status}</small>` : ""}
+        <button type="button" class="gold-button" data-dialog-action="join-faction" data-faction="${id}" aria-label="${progress ? "Continue " + faction.name : label}">${label}</button>
+      </div></article>`;
+  });
+  const intro = !save.faction && save.unlocked > 0 ? "Your existing campaign progress will carry into the first faction you join."
+    : "Choose an army to fight alongside across six battles. Each faction saves its campaign separately.";
+  return `<h2 id="dialog-title">Choose Your Faction</h2><p>${intro}</p><div class="faction-grid">${cards.join("")}</div>`;
 }
 
 function rateBattle() {
@@ -1623,8 +1775,11 @@ function setView(view, tutorialHero = null, customSetup = null) {
   document.body.classList.toggle("app-skirmish", Boolean(customSetup));
   document.body.classList.toggle("app-editor", view === "skirmish");
   ui["title-return"].hidden = view !== "battle";
-  ui["title-start"].textContent = save.unlocked > 0 ? "Continue Campaign" : "Start Campaign";
-  ui["title-progress"].textContent = save.unlocked > 0 ? "Stages cleared: " + save.unlocked + " / " + CAMPAIGN.length : "";
+  ui["title-start"].textContent = save.faction ? "Continue Campaign" : "Start Campaign";
+  ui["title-factions"].hidden = !save.faction;
+  const army = FACTIONS[save.faction];
+  ui["title-progress"].textContent = army ? army.name + " · " + save.unlocked + " / " + CAMPAIGN.length + " battles cleared"
+    : save.unlocked > 0 ? "Stages cleared: " + save.unlocked + " / " + CAMPAIGN.length : "";
   window.scrollTo?.({ top: 0, behavior: "instant" });
   if (view === "battle") {
     reset(tutorialHero || customSetup ? "playing" : "ready", tutorialHero, customSetup);
@@ -2008,7 +2163,7 @@ function pollController() {
     else if (tap(1) || tap(9)) closeDialog();
   } else if (activeView === "title") {
     if (tap(0) && document.activeElement?.closest("#title-screen button")) document.activeElement.click();
-    else if (tap(0) || tap(9)) setView("battle");
+    else if (tap(0) || tap(9)) startCampaign();
   } else if (activeView === "skirmish") {
     if (tap(0) && document.activeElement?.closest("#skirmish-screen button")) document.activeElement.click();
   } else if (state.mode === "ready") {
@@ -2026,6 +2181,7 @@ function pollController() {
     if (tap(2)) use("heavy");
     if (tap(3)) use("signature");
     if (tap(5)) use("rage");
+    if (tap(6)) issueFactionOrder();
     if (tap(4)) commandFront(FRONT_IDS[(FRONT_IDS.indexOf(state.front) + 1) % FRONT_IDS.length]);
     if (tap(12)) setOrder("advance");
     if (tap(14)) setOrder("follow");
@@ -2601,10 +2757,10 @@ function paintOutposts() {
 
 const MAP_INK = { grid: "#8b979724", friendly: "#79cfc4", enemy: "#df8171", contest: "#e6b271" };
 
-function createLandmarks(battle) {
+function createLandmarks(battle, faction) {
   const { sites } = FRONT_LAYOUTS[battle.id];
   return {
-    rear: { x: sites[0][0], y: sites[0][1], label: "Brightwood Camp", radius: 81 },
+    rear: { x: sites[0][0], y: sites[0][1], label: faction?.camp ?? "Brightwood Camp", radius: 81 },
     crossroads: { x: sites[1][0], y: sites[1][1], label: battle.tower },
     throne: sites[2] ? { x: sites[2][0], y: sites[2][1], label: battle.core } : null
   };
@@ -2616,7 +2772,7 @@ function updateRearCamp(dt) {
   const threatened = raiders.length > 0;
   if (state.rearThreatened !== threatened) {
     state.rearThreatened = threatened;
-    log(threatened ? "Brightwood Camp is under attack. Allied reinforcements are suspended." : "Brightwood Camp is secure. Allied reinforcements have resumed.");
+    log(rear.label + (threatened ? " is under attack. Allied reinforcements are suspended." : " is secure. Allied reinforcements have resumed."));
     announce(threatened ? "Rear Camp Under Attack" : "Rear Camp Secured", 1.8);
   }
   if (!threatened && distance(rear, player) < rear.radius && state.elapsed - player.lastHit > 4) {
@@ -2633,7 +2789,7 @@ function updateRearCamp(dt) {
     actor.raider = true;
     actor.caster = false;
   }
-  log(state.battle.enemy + " sent troops down " + lane.name + " to raid Brightwood Camp.");
+  log(state.battle.enemy + " sent troops down " + lane.name + " to raid " + rear.label + ".");
   announce(lane.name + " · Enemy Flanking", 2.2);
 }
 
@@ -3520,7 +3676,8 @@ const ui = Object.fromEntries(
     "fury-text", "level", "knockouts", "chain", "feed", "hero-select", "hero-start", "hero-name", "hero-role",
     "portrait", "ally-name", "enemy-name", "map-title", "map-caption", "map-enemy-name", "progress", "stage-grid",
     "campaign-panel", "terrain-status", "terrain-note", "officer-roster", "ally-strength", "enemy-strength",
-    "title-screen", "title-start", "title-help", "title-progress", "title-return", "mission-status",
+    "title-screen", "title-start", "title-factions", "title-help", "title-progress", "title-return", "mission-status",
+    "faction-brief", "faction-order", "faction-order-name", "faction-order-cooldown", "map-ally-name", "ally-crest",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
     "title-tutorial", "lesson-count", "lesson-meter", "lesson-title", "lesson-instruction", "lesson-keys",
     "tutorial-cue", "tutorial-cue-title", "tutorial-cue-note", "title-skirmish", "skirmish-screen", "skirmish-start",
@@ -3618,7 +3775,7 @@ let hudTime = 0;
 let visualClock = 0;
 
 function unit(x, y, team, type = "soldier", officer = {}) {
-  const base = officer.hp ?? (team === "ally" ? 76 : state.battle.infantryHp);
+  const base = officer.hp ?? (team === "ally" ? state.faction?.infantryHp ?? 76 : state.battle.infantryHp);
   const max = Math.round(base * (team === "enemy" ? state.difficulty.enemyHp : 1));
   return {
     x, y, team, type, hp: max, max, home: { x, y }, name: officer.name, profile: officer, facing: team === "ally" ? 1 : -1,
@@ -3639,7 +3796,9 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   gesture = null;
   const training = Boolean(tutorialHero);
   const custom = Boolean(customSetup);
-  const battle = customSetup?.battle ?? (training ? TRAINING_BATTLE : CAMPAIGN[selectedBattle]);
+  const faction = training || custom ? null : FACTIONS[save.faction];
+  const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : CAMPAIGN[selectedBattle]);
+  const battle = faction ? { ...scenario, ally: faction.name } : scenario;
   const hero = customSetup?.hero ?? tutorialHero ?? HEROES[selectedHero];
   const difficultyId = training ? "story" : custom ? "standard" : save.difficulty;
   const difficulty = DIFFICULTIES[difficultyId];
@@ -3647,9 +3806,10 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   const startX = customSetup?.spawn.x ?? toField(training ? 280 : 426);
   const startY = customSetup?.spawn.y ?? roadY(startX, battle.id) + toField(18);
   const fronts = makeFronts(battle);
-  const { rear, crossroads, throne } = createLandmarks(battle);
+  const { rear, crossroads, throne } = createLandmarks(battle, faction);
   state = {
-    mode, battle, hero, terrain, difficulty, fronts, front: training || custom ? "main" : preferredFront, frontWaveAt: 10,
+    mode, battle, hero, faction, factionOrderAt: 0, terrain, difficulty, fronts,
+    front: training || custom ? "main" : preferredFront, frontWaveAt: 10,
     rear, rearThreatened: false, nextRaid: save.difficulty === "story" ? 31 : 19, raidCounter: 0,
     navigation: navigationFor(battle, fronts, terrain), difficultyId,
     casterAt: 0, damageTaken: 0, hitstop: 0, result: null, blockers: terrain.filter((feature) => feature.kind === "rock"),
@@ -3679,7 +3839,7 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
       log("Defeat all enemy commanders and destroy all enemy towers.");
     } else {
       populateCampaign(battle);
-      log(mode === "ready" ? battle.ally + " has rallied and is ready to march." : battle.objectives[0][1]);
+      log(mode === "ready" ? battle.ally + " has rallied and is ready to march." : battle.ally + " · " + battle.objectives[0][1]);
     }
   }
   ui["start-zone"].hidden = mode !== "ready";
@@ -3704,7 +3864,12 @@ function populateCampaign(battle) {
     actor.front = "main";
     return actor;
   });
-  state.officers = OFFICERS.map((profile) => {
+  state.officers = OFFICERS.map((base, index) => {
+    const faction = state.faction;
+    const profile = faction ? { ...base, name: faction.officers[index], hp: base.hp * faction.officerHealth, tint: faction.tint } : base;
+    if (faction === FACTIONS.intelligence && profile.ranged) {
+      Object.assign(profile, { role: index === 1 ? "Arcane Scout" : "Battlemage", sprite: "ember-caster", arcane: true });
+    }
     const front = state.fronts.find((entry) => entry.id === profile.front);
     const point = front ? freeFooting(lanePoint(front, front.points[1][0] + profile.advance, profile.dy))
       : freeFooting({ x: toField(profile.x), y: roadY(toField(profile.x)) + toField(profile.dy) });
@@ -3725,8 +3890,8 @@ function populateCampaign(battle) {
 }
 
 function configureHud() {
-  const { battle, hero } = state;
-  const controls = "WASD to move. J: light attack, K: heavy attack, E: signature, R: ultimate, Space: dodge. Z: follow, X: advance, C: hold.";
+  const { battle, hero, faction } = state;
+  const controls = "WASD to move. J: light attack, K: heavy attack, E: signature, R: ultimate, Space: dodge. Z: follow, X: advance, C: hold." + (faction ? " Q: " + faction.order.name + "." : "");
   canvas.setAttribute("aria-label", (state.drill ? "Playable training grounds. " : "Playable battlefield. ") +
     controls + (state.drill ? " Press M to open the training map." : state.custom ? " Press M to open the custom battle map." : " Press 1–3 to command a lane or M to open the battle map."));
   ui["map-title"].textContent = battle.name;
@@ -3734,6 +3899,15 @@ function configureHud() {
   ui.briefing.textContent = MISSIONS[battle.id]?.advice ?? "";
   refreshDifficulties();
   ui["ally-name"].textContent = battle.ally;
+  ui["ally-crest"].textContent = faction?.emblem ?? "◆";
+  ui["game-shell"].style.setProperty("--faction-color", faction?.color ?? colors.ally);
+  ui["map-ally-name"].textContent = battle.ally;
+  ui["faction-brief"].textContent = faction ? faction.name + " · " + faction.attribute : "";
+  ui["faction-brief"].hidden = !faction;
+  ui["faction-order"].hidden = !faction;
+  ui["faction-order-name"].textContent = faction?.order.name ?? "";
+  ui["faction-order"].title = faction ? faction.order.description + " Cooldown: " + faction.order.cooldown + "s (Q / LT)" : "";
+  ui["faction-order"].setAttribute("aria-label", faction ? faction.order.name + " (Q or LT). " + faction.order.description : "Faction order");
   ui["enemy-name"].textContent = battle.enemy;
   ui["map-enemy-name"].textContent = battle.enemy;
   ui["terrain-note"].textContent = battle.terrainNote ?? TACTICAL_MAPS[battle.id]?.note ?? "";
@@ -3987,6 +4161,7 @@ function registerHits(hits, charge) {
 
 function hitUnit(target, power, stun, heroKill, color) {
   if (target.hp <= 0 || power <= 0) return;
+  power *= factionOrderFactor(target, "armor");
   target.hp = Math.max(0, target.hp - power);
   target.flash = 0.16;
   target.stun = Math.max(target.stun, stun);
@@ -4044,7 +4219,8 @@ function hitUnit(target, power, stun, heroKill, color) {
 function hitPlayer(power, source) {
   const p = state.player;
   if (p.invulnerable > 0 || state.mode !== "playing") return;
-  power = Math.ceil(power * state.difficulty.offense * state.hero.armor * (source && shieldSupport() ? .76 : 1) * (p.guard > 0 ? .46 : 1));
+  power = Math.ceil(power * state.difficulty.offense * state.hero.armor * factionOrderFactor(p, "armor")
+    * (source && shieldSupport() ? .76 : 1) * (p.guard > 0 ? .46 : 1));
   state.damageTaken += Math.min(p.hp, power);
   p.hp = Math.max(state.drill ? 1 : 0, p.hp - power);
   p.flash = 0.17;
@@ -4078,7 +4254,8 @@ function moveUnit(actor, target, speed, dt) {
   const waypoint = routeToward(actor, target);
   const angle = directionTo(actor, waypoint);
   actor.facing = Math.cos(angle) < 0 ? -1 : 1;
-  move(actor, angle, Math.min(distance(actor, waypoint), speed * (actor.slow > 0 ? 0.52 : 1) * dt));
+  const factionSpeed = actor.team === "ally" ? state.faction?.speed ?? 1 : 1;
+  move(actor, angle, Math.min(distance(actor, waypoint), speed * factionSpeed * factionOrderFactor(actor, "speed") * (actor.slow > 0 ? 0.52 : 1) * dt));
   actor.walking = true;
 }
 
@@ -4401,7 +4578,7 @@ function finish(victory, failure = null) {
     configureHud();
   }
   updateHud();
-  log(victory ? state.battle.core + " has fallen." : failure ?? state.hero.name + " has fallen. The Brightwood Army is retreating.");
+  log(victory ? state.battle.core + " has fallen." : failure ?? state.hero.name + " has fallen. " + state.battle.ally + " is retreating.");
   if (victory) ripple(state.core, state.hero.color, 228, 0.8);
   tone(victory ? "victory" : "defeat");
   showDialog(victory ? "victory" : "defeat");
@@ -4583,7 +4760,7 @@ function paintBuilding(building) {
     ctx.restore();
     const showHealth = state.custom || (state.defense && state.stage === 1);
     if (showHealth) healthBar(x, y - 128, building.hp, building.max, 63, color);
-    const label = building.name ?? (occupied ? "Brightwood Army · " + battle.tower : battle.tower);
+    const label = building.name ?? (occupied ? battle.ally + " · " + battle.tower : battle.tower);
     fieldLabel(label, x, y - (showHealth ? 139 : 124), occupied ? colors.ally : "#f9ba96", 14);
   } else {
     ellipse(ctx, x, y, 74, 27, "#080904a9", state.stage === 2 ? "#ffab6a7a" : "#8e87ee94", 2);
@@ -4612,10 +4789,10 @@ function paintActor(actor) {
   const hero = state.hero;
   const name = p ? hero.id : actor.encounter ? actor.encounter.sprite
     : actor.profile.sprite ?? (actor.caster ? "ember-caster" : officer ? "boss" : actor.team);
-  const color = p ? hero.color : colors[actor.team];
+  const color = p ? hero.color : actor.team === "ally" && state.faction ? state.faction.color : colors[actor.team];
   const height = p ? hero.height : actor.type === "boss" ? 117 : officer ? (actor.team === "ally" ? 91 : 86) : actor.caster ? 64 : actor.team === "ally" ? 47 : 52;
   const tint = actor.slow > 0 ? "saturate(0.64) hue-rotate(142deg) brightness(1.22)"
-    : actor.profile?.tint ?? (actor.team === "enemy" && !actor.encounter ? state.battle.enemyFilter : "none");
+    : actor.profile?.tint ?? (actor.team === "ally" ? state.faction?.tint ?? "none" : !actor.encounter ? state.battle.enemyFilter : "none");
   const facing = p ? actor.facing * hero.mirror : actor.facing;
   const fall = actor.hp <= 0 && !p ? 1 - actor.fall / 0.52 : 0;
   const bob = actor.walking ? Math.abs(Math.sin(visualClock * 17 + (actor.phase || 0))) * 5 : Math.sin(visualClock * 3 + (actor.phase || 0)) * 1;
@@ -4624,6 +4801,9 @@ function paintActor(actor) {
   ctx.save();
   ctx.globalAlpha = 1 - fall;
   ellipse(ctx, actor.x + 2, actor.y + 2, ringWidth, ringWidth * 0.46, "#0b0b078e", p || officer ? color + "da" : color + "5e", p ? 2.8 : officer ? 2.2 : 1.3);
+  if (actor.hp > 0 && actor.factionOrderUntil > state.elapsed) {
+    ellipse(ctx, actor.x, actor.y, ringWidth + 5, (ringWidth + 5) * .46, null, state.faction.color + "ad", 2.2);
+  }
   if (p) {
     ctx.save();
     ctx.translate(actor.x, actor.y);
@@ -4650,7 +4830,7 @@ function paintActor(actor) {
   if (actor.hp > 0 && (!p || state.mode !== "ready")) {
     const hpY = actor.y - height - 5;
     if (p || officer || actor.hp < actor.max) healthBar(actor.x, hpY, actor.hp, actor.max, p ? 54 : officer ? 67 : 27, color, p || officer ? 6 : 4);
-    if (officer) fieldLabel(actor.name, actor.x, hpY - 7, actor.team === "ally" ? "#c2fbdf" : "#ffe0aa", 14);
+    if (officer) fieldLabel(actor.name, actor.x, hpY - 7, actor.team === "ally" ? state.faction?.color ?? "#c2fbdf" : "#ffe0aa", 14);
   }
   if (p && state.mode === "ready") fieldLabel(hero.name, actor.x, actor.y - height - 5, hero.color, 15);
   ctx.restore();
@@ -4929,7 +5109,7 @@ function showDialog(type) {
   gesture = null;
   if (dialogType === "pause" && (type === "help" || type === "settings")) dialogBack = "pause";
   dialogType = type;
-  ui.dialog.classList.toggle("wide", type === "heroes" || type === "tutorial-heroes");
+  ui.dialog.classList.toggle("wide", type === "heroes" || type === "tutorial-heroes" || type === "factions");
   ui.dialog.classList.toggle("map-dialog", type === "map");
   const help = `
     <h2 id="dialog-title">How to Play</h2>
@@ -4942,6 +5122,7 @@ function showDialog(type) {
       <div><dt><kbd>E</kbd></dt><dd>Use your hero's signature ability. It has its own cooldown.</dd></div>
       <div><dt><kbd>R</kbd></dt><dd>At full Fury, unleash your ultimate to strike groups of enemies and restore health.</dd></div>
       <div><dt><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></dt><dd>Order the center force to follow, advance, or hold your position. Both wings advance independently.</dd></div>
+      <div><dt><kbd>Q</kbd></dt><dd>Use your faction's order on yourself and allies nearby during the campaign. Press LT on a gamepad.</dd></div>
       <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>Send the center force down the main lane or reinforce either flank. Capture both flanks to rout the outer tower guard.</dd></div>
       <div><dt><kbd>M</kbd></dt><dd>Open the battle map to check camp ownership and troop locations.</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Pause.</dd></div>
@@ -4952,6 +5133,8 @@ function showDialog(type) {
     ui["dialog-content"].innerHTML = atlasPanel();
   } else if (type === "settings") {
     ui["dialog-content"].innerHTML = settingsPanel();
+  } else if (type === "factions") {
+    ui["dialog-content"].innerHTML = factionPicker();
   } else if (type === "heroes") {
     ui["dialog-content"].innerHTML = heroPicker();
   } else if (type === "tutorial-heroes") {
@@ -4986,7 +5169,8 @@ function showDialog(type) {
     const win = type === "victory";
     const canAdvance = win && selectedBattle + 1 < CAMPAIGN.length;
     const title = win ? canAdvance ? "Battle Won" : "Campaign Complete" : "Battle Lost";
-    const message = canAdvance ? "Next battle: " + CAMPAIGN[selectedBattle + 1].name + "." : win ? "All " + CAMPAIGN.length + " battles are complete." : state.failure ?? state.hero.name + " fell at " + state.battle.name + ".";
+    const message = canAdvance ? "Next battle: " + CAMPAIGN[selectedBattle + 1].name + "." : win
+      ? state.battle.ally + " has won all " + CAMPAIGN.length + " battles." : state.failure ?? state.hero.name + " fell at " + state.battle.name + ".";
     const record = state.result;
     const badge = record ? `<div class="result-medal"><strong>${record.rank}</strong><div><span>${state.difficulty.name} Difficulty · Battle Rank</span>
       <small>${record.fastest ? "New best time · " : ""}Allied commanders surviving: ${record.survivors} / ${state.officers.length}</small></div></div>` : "";
@@ -4995,7 +5179,8 @@ function showDialog(type) {
       <div class="dialog-actions">
       ${canAdvance ? '<button type="button" class="gold-button" data-dialog-action="next">Next Battle</button>' : ""}
       <button type="button" class="${canAdvance ? "plain" : "gold-button"}" data-dialog-action="restart">Retry Battle</button>
-      <button type="button" class="plain" data-dialog-action="home">Back to Campaign</button></div>`;
+      <button type="button" class="plain" data-dialog-action="home">Back to Campaign</button>
+      ${win && !canAdvance && state.faction ? '<button type="button" class="plain" data-dialog-action="campaign-menu">Main Menu</button>' : ""}</div>`;
   }
   ui["close-dialog"].hidden = resultDialogs.has(type);
   if (!ui.dialog.open) ui.dialog.showModal();
@@ -5069,10 +5254,8 @@ function canvasPoint(event, world = true) {
   return world ? { x: x + state.camera.x, y: y + state.camera.y } : { x, y };
 }
 
-ui["title-start"].addEventListener("click", () => {
-  void enableAudio();
-  setView("battle");
-});
+ui["title-start"].addEventListener("click", startCampaign);
+ui["title-factions"].addEventListener("click", () => showDialog("factions"));
 ui["title-return"].addEventListener("click", () => setView("title"));
 ui["title-help"].addEventListener("click", () => showDialog("help"));
 ui["title-tutorial"].addEventListener("click", () => showDialog("tutorial-heroes"));
@@ -5083,6 +5266,7 @@ document.addEventListener("fullscreenchange", syncFullscreen);
 for (const button of difficultyButtons) button.addEventListener("click", () => setDifficulty(button.dataset.difficulty));
 
 ui.start.addEventListener("click", begin);
+ui["faction-order"].addEventListener("click", issueFactionOrder);
 ui.pause.addEventListener("click", pause);
 for (const button of [ui["hero-select"], ui["hero-start"]]) {
   button.addEventListener("click", () => {
@@ -5103,6 +5287,10 @@ ui["dialog-content"].addEventListener("click", (event) => {
   if (action === "settings") showDialog("settings");
   if (action === "front") commandFront(button.dataset.front);
   if (action === "close") closeDialog();
+  if (action === "join-faction") {
+    if (dialogType === "factions") joinFaction(button.dataset.faction);
+    return;
+  }
   if (action === "skirmish-edit" || action === "skirmish-restart") {
     ui.dialog.close();
     dialogType = "";
@@ -5117,7 +5305,10 @@ ui["dialog-content"].addEventListener("click", (event) => {
     dialogType = "";
     dialogBack = "";
     applySoundVolume();
-    if (action === "tutorial-campaign") setView("battle");
+    if (action === "tutorial-campaign") {
+      setView("title");
+      startCampaign();
+    }
     else if (action === "tutorial-menu") setView("title");
     else beginTutorial(action === "tutorial-hero" ? HEROES[Number(button.dataset.hero)] : state.hero);
     return;
@@ -5129,13 +5320,14 @@ ui["dialog-content"].addEventListener("click", (event) => {
     closeDialog();
     reset();
   }
-  if (action === "restart" || action === "home" || action === "next") {
+  if (action === "restart" || action === "home" || action === "next" || action === "campaign-menu") {
     ui.dialog.close();
     dialogType = "";
     dialogBack = "";
     applySoundVolume();
     if (action === "next") selectedBattle = Math.min(selectedBattle + 1, save.unlocked, CAMPAIGN.length - 1);
-    if (action === "restart") begin();
+    if (action === "campaign-menu") setView("title");
+    else if (action === "restart") begin();
     else reset();
   }
 });
@@ -5180,10 +5372,8 @@ window.addEventListener("keydown", (event) => {
   if (event.code === "Enter" && (activeView === "title" || activeView === "battle" && state.mode === "ready")
     && !event.repeat && !event.target.closest?.("button")) {
     event.preventDefault();
-    if (activeView === "title") {
-      void enableAudio();
-      setView("battle");
-    } else begin();
+    if (activeView === "title") startCampaign();
+    else begin();
     return;
   }
   if (activeView === "battle" && event.code === "KeyF" && fullscreenAvailable() && !event.repeat) {
@@ -5205,6 +5395,11 @@ window.addEventListener("keydown", (event) => {
   if (orderKeys[event.code]) {
     event.preventDefault();
     if (!event.repeat) setOrder(orderKeys[event.code]);
+    return;
+  }
+  if (event.code === "KeyQ" && state.faction) {
+    event.preventDefault();
+    if (!event.repeat) issueFactionOrder();
     return;
   }
   if (actions[event.code] || movementKeys.includes(event.code)) {
