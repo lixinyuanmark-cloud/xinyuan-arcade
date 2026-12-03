@@ -669,7 +669,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     frost: {name:'Ice Barrage', mark:'I', hue:'#8ad7f1', desc:'Trigger a series of ice blasts near enemy groups. Hits slow enemies.', gear:'boots', evolve:'Deep Freeze', evolved:'More ice blasts cover a wider area and briefly immobilize enemies.', delay:3.35, damage:19},
     hammer:{name:'Seismic Hammer',mark:'E',hue:'#f3bb75',faction:'iron',desc:'Slam the ground to damage and briefly stun nearby enemies.',gear:'ward',alternate:'slayer',evolve:'Siegebreaker',evolved:'The slam hits a wider area and stuns enemies for longer.',delay:2.9,damage:21},
     bastion:{name:'Iron Bulwark',mark:'S',hue:'#edcf88',faction:'iron',desc:'Gain a shield when enemies approach. It damages nearby enemies when broken or when it expires.',gear:'heart',alternate:'veil',evolve:'Unbroken Bulwark',evolved:'Gain a stronger shield. The blast covers a wider area and slows enemies.',delay:5.4,damage:19},
-    clone:{name:'Gale Clone',mark:'C',hue:'#9ae6c6',faction:'gale',desc:'Summon a clone that chases enemies for 3.6 seconds.',gear:'lens',alternate:'casket',evolve:'Twin Gales',evolved:'Summon two clones that attack faster and last longer.',delay:4.6,damage:11},
+    clone:{name:'Gale Clone',mark:'C',hue:'#9ae6c6',faction:'gale',gear:'lens',alternate:'casket',delay:4.6,damage:11,
+      health:(rank,evolved=false)=>44+(rank-1)*8+(evolved?14:0),
+      describe(rank){return 'Summon a clone with '+this.health(rank)+' HP that chases enemies for up to 3.6 seconds. Enemies can attack it.';},
+      evolve:'Twin Gales',evolved:'Summon two clones with 90 HP each. They attack faster and last up to 4.4 seconds.'},
     boomerang:{name:'Gale Boomerang',mark:'G',hue:'#a9eadc',faction:'gale',desc:'Throw a returning blade that pierces enemies in both directions.',gear:'tempo',alternate:'sandglass',evolve:'Crosswind Blades',evolved:'Throw two returning blades along different paths. They fly faster and farther.',delay:2.8,damage:20},
     nova:{name:'Starfall',mark:'N',hue:'#d4abf9',faction:'star',desc:'Target a group of enemies and detonate a marked area after a short delay.',gear:'edge',alternate:'blood',evolve:'Triple Starfall',evolved:'After the central blast, trigger an extra explosion on each side.',delay:3.25,damage:29},
     vortex:{name:'Astral Vortex',mark:'V',hue:'#bcb7ff',faction:'star',desc:'Create a vortex that pulls in nearby enemies, then explodes.',gear:'boots',alternate:'compass',evolve:'Falling Star Tide',evolved:'The vortex lasts longer and pulls in and blasts enemies over a wider area.',delay:4.6,damage:25},
@@ -1298,6 +1301,16 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     fx(g,'burst',ally.x,ally.y,.44,{size:30,color:ALLIES[ally.kind].color});
     tell(g,ally.slot.name+' fell and will return in '+REINFORCE_DELAY+' seconds.');
   }
+  function liveClone(clone) {
+    return clone.hp>0&&clone.life>0;
+  }
+  function hurtClone(g,clone,amount) {
+    if(!liveClone(clone)) return false;
+    clone.hp=Math.max(0,clone.hp-amount);
+    clone.flash=.16;
+    if(!clone.hp) fx(g,'burst',clone.x,clone.y,.35,{size:28,color:clone.color});
+    return true;
+  }
   function cluster(g,origin,range,radius) {
     const candidates=g.enemies.filter(enemy=>enemy.hp>0&&near(origin,enemy,range));
     let best=null, bestScore=-Infinity;
@@ -1328,11 +1341,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const target=closest(g,p,390);
       if(!target||g.clones.length) return false;
       const angle=angleTo(p,target), life=evolved?4.4:3.6;
+      const maxHp=SKILLS.clone.health(lv+1,evolved);
       for(const offset of evolved?[-.83,.83]:[.5]) {
         const a=angle+offset;
         const x=clamp(p.x+Math.cos(a)*45,18,W-18), y=clamp(p.y+Math.sin(a)*45,18,H-18);
-        g.clones.push({x,y,life,look:Math.cos(a)<0?-1:1,tick:.12,
-          delay:evolved?.40:.57,radius:70+lv*4,damage:force,color});
+        g.clones.push({kind:'clone',x,y,life,look:Math.cos(a)<0?-1:1,tick:.12,
+          delay:evolved?.40:.57,radius:70+lv*4,damage:force,color,
+          hp:maxHp,maxHp,r:15,meleeCooldown:0,flash:0,cold:0});
         fx(g,'cloneSpawn',x,y,.46,{size:37,color});
       }
     } else if(key==='boomerang') {
@@ -1657,18 +1672,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
   }
-  function heavyStrike(g,e,attack) {
-    const p=g.heroPos, boss=e.kind==='boss';
+  function heavyStrike(g,e,attack,target) {
+    const boss=e.kind==='boss';
     const frost=boss&&g.chapter===1;
     const forge=boss&&g.chapter===2;
-    const angle=angleTo(e,p);
+    const angle=angleTo(e,target);
     const offsets=forge?[0,78,151]:frost?[-73,0,73]:e.enraged?[0,82]:[0];
     offsets.forEach((offset,i)=>{
       const direction=angle+(frost?Math.PI/2:0);
       const duration=forge?.72+i*.25:frost?.81+i*.14:.84+i*.2;
       g.hazards.push({
-        x:clamp(p.x+Math.cos(direction)*offset,20,W-20),
-        y:clamp(p.y+Math.sin(direction)*offset,20,H-20),
+        x:clamp(target.x+Math.cos(direction)*offset,20,W-20),
+        y:clamp(target.y+Math.sin(direction)*offset,20,H-20),
         radius:(forge?68:frost?63:boss?92:65)+(e.enraged?8:0),
         time:duration,duration,
         team:'enemy',damage:attack,
@@ -1699,11 +1714,16 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
       const big=e.kind==='elite'||e.kind==='boss';
       let aim=p, aimDist=d2(e,p);
+      const acquire=def.range??(big?200:146);
       if(!big) for(const ally of g.squad.units) {
         if(ally.hp<=0) continue;
         const gap=d2(e,ally);
-        const acquire=def.range??146;
         if(gap<acquire*acquire&&gap<aimDist*.86) {aim=ally;aimDist=gap;}
+      }
+      for(const clone of g.clones) {
+        if(!liveClone(clone)) continue;
+        const gap=d2(e,clone);
+        if(gap<acquire*acquire&&gap<aimDist*.9) {aim=clone;aimDist=gap;}
       }
       const dist=Math.sqrt(aimDist)||1;
       e.stun=Math.max(0,e.stun-dt);
@@ -1724,7 +1744,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         }
       }
       if(big&&canCast&&dist<225) {
-        heavyStrike(g,e,attack);
+        heavyStrike(g,e,attack,aim);
         e.charge=e.kind==='boss'?(e.enraged?2.5:3.4):4.85;
       }
       if(e.stun>0) continue;
@@ -1753,7 +1773,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const speed=def.speed*(e.slow>0?.45:1)*(e.enraged?1.14:1)*(1+Math.min(g.t,300)*.00053)*marsh*speedScale;
       e.x=clamp(e.x+vx*speed*dt,8,W-8);
       e.y=clamp(e.y+vy*speed*dt,8,H-8);
-      if(near(p,e,e.r+12)) hurt(g,attack);
+      if(aim.kind==='clone'&&near(aim,e,e.r+aim.r+1)) {
+        if(aim.meleeCooldown===0&&hurtClone(g,aim,attack)) aim.meleeCooldown=.52;
+      } else if(near(p,e,e.r+12)) hurt(g,attack);
       else if(aim!==p&&near(aim,e,e.r+aim.r+1)) hurtAlly(g,aim,attack);
     }
     g.enemies=living.filter(e=>e.hp>0);
@@ -1804,13 +1826,16 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     for(const clone of g.clones) {
       if(g.stage!=='playing') break;
       clone.life-=dt;
-      if(clone.life<=0) continue;
+      if(!liveClone(clone)) continue;
+      clone.meleeCooldown=Math.max(0,clone.meleeCooldown-dt);
+      clone.flash=Math.max(0,clone.flash-dt);
+      clone.cold=Math.max(0,clone.cold-dt);
       const target=near(p,clone,300)?closest(g,clone,275):null;
       const destination=target||p;
       const gap=Math.sqrt(d2(clone,destination));
       const stop=target?clone.radius*.72:38;
       if(gap>stop) {
-        const step=Math.min(240*dt,gap-stop);
+        const step=Math.min(240*(clone.cold>0?.68:1)*dt,gap-stop);
         const dx=(destination.x-clone.x)/gap, dy=(destination.y-clone.y)/gap;
         clone.x+=dx*step;
         clone.y+=dy*step;
@@ -1824,7 +1849,6 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         damage(g,target,clone.damage);
       }
     }
-    g.clones=g.clones.filter(clone=>clone.life>0);
     for(const blade of g.blades) {
       if(g.stage!=='playing') break;
       blade.age+=dt;
@@ -1908,8 +1932,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       shot.y+=shot.vy*dt;
       if(near(shot,g.heroPos,17)) {hurt(g,shot.damage);shot.life=0;}
       else {
-        const ally=g.squad.units.find(ally=>ally.hp>0&&near(shot,ally,ally.r+3));
-        if(ally) {hurtAlly(g,ally,shot.damage);shot.life=0;}
+        const clone=g.clones.find(unit=>liveClone(unit)&&near(shot,unit,unit.r+3));
+        if(clone) {
+          hurtClone(g,clone,shot.damage);
+          shot.life=0;
+        } else {
+          const ally=g.squad.units.find(unit=>unit.hp>0&&near(shot,unit,unit.r+3));
+          if(ally) {hurtAlly(g,ally,shot.damage);shot.life=0;}
+        }
       }
     }
     g.shots=g.shots.filter(s=>s.life>0 && s.x>-15 && s.y>-15 && s.x<W+15 && s.y<H+15);
@@ -1934,6 +1964,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       } else {
         if(near(hazard,g.heroPos,hazard.radius)&&hurt(g,hazard.damage)&&hazard.chill) g.heroPos.cold=1.85;
         for(const ally of g.squad.units) if(near(hazard,ally,hazard.radius)) hurtAlly(g,ally,hazard.damage);
+        for(const clone of g.clones) {
+          if(near(hazard,clone,hazard.radius)&&hurtClone(g,clone,hazard.damage)&&hazard.chill) clone.cold=1.85;
+        }
       }
     }
     g.hazards=g.hazards.filter(h=>h.time>0);
@@ -1954,6 +1987,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(unit.hp<=0||!near(trap,unit,def.radius)) continue;
       hurtAlly(g,unit,def.hurt);
       if(frost) unit.cold=Math.max(unit.cold,2.2);
+    }
+    for(const clone of g.clones) {
+      if(near(trap,clone,def.radius)&&hurtClone(g,clone,def.hurt)&&frost) clone.cold=Math.max(clone.cold,2.2);
     }
   }
   function updateTraps(g) {
@@ -2040,6 +2076,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(g.stage==='playing') enemies(g,dt);
     if(g.stage==='playing') projectiles(g,dt);
     if(g.stage==='playing') updateTraps(g);
+    if(g.clones.length) g.clones=g.clones.filter(liveClone);
     if(g.stage==='playing') handleDrops(g,dt,stat);
     nextDraft(g);
     if(g.tutorial&&g.stage==='playing') updateTutorial(g);
@@ -2629,6 +2666,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       c.globalAlpha=.32+.42*Math.min(1,clone.life/.55);
       champion(c,g,clone);
       c.restore();
+      const fill=clone.hp/clone.maxHp;
+      if(clone.flash>0) ring(c,clone.x,clone.y,21,'#fff0d1',2.2);
+      const x=clone.x-17,y=clone.y-33;
+      c.fillStyle='#13231fe8';c.fillRect(x-1,y-1,36,6);
+      c.fillStyle='#43534e';c.fillRect(x,y,34,4);
+      c.fillStyle=fill<=.3?'#ec927d':'#96edcb';c.fillRect(x,y,34*fill,4);
     }
     champion(c,g);
     if(g.heroPos.whirl) {
