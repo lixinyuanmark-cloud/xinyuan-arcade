@@ -1,17 +1,5 @@
 [
   {
-    "slug": "rift-vanguard-zh",
-    "title": "裂谷无双（简体中文）",
-    "description": "加入三大阵营，在 28 个地区布阵作战。战役教学带你从征兵、选地、布阵一路练到攻下第一块领地。",
-    "emoji": "🎮",
-    "tags": [
-      "动作",
-      "战役",
-      "策略"
-    ],
-    "updatedAt": "2026-12-04"
-  },
-  {
     "slug": "rift-vanguard",
     "title": "Rift Vanguard",
     "description": "Fight across 28 regions with three factions. Learn to muster troops, deploy towers and commanders, and capture your first region in Campaign Training.",
@@ -20,6 +8,18 @@
       "Action",
       "Campaign",
       "Strategy"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
+    "slug": "rift-vanguard-zh",
+    "title": "裂谷无双（简体中文）",
+    "description": "加入三大阵营，在 28 个地区布阵作战。战役教学带你从征兵、选地、布阵一路练到攻下第一块领地。",
+    "emoji": "🎮",
+    "tags": [
+      "动作",
+      "战役",
+      "策略"
     ],
     "updatedAt": "2026-12-04"
   },
