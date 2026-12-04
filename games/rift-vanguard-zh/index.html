@@ -2105,28 +2105,28 @@ const OFFICER_SLOTS = ["main-forward", "main-rear", "north-forward", "south-forw
 
 const COMMANDER_STYLES = {
   agility: [
-    { role: "疾剑手", trait: "快速连击", speed: 132, tempo: .72, hp: 390 },
-    { role: "开路斥候", trait: "远程侦察", ranged: true, speed: 139, range: 171, tempo: .84 },
-    { role: "风舞者", trait: "高速追击", speed: 152, tempo: .8, hp: 335 },
-    { role: "烈风弓手", trait: "快速射箭", ranged: true, speed: 130, tempo: .67, damage: 30 },
-    { role: "桥头决斗士", trait: "快攻造成硬直", speed: 125, tempo: .79, stagger: .38, hp: 370 },
-    { role: "沼泽游猎手", trait: "机动远程攻击", ranged: true, speed: 148, tempo: .75, range: 150 }
+    { role: "疾剑手", trait: "快速连击", speed: 132, tempo: .66, hp: 390 },
+    { role: "开路斥候", trait: "远程侦察", ranged: true, speed: 139, range: 171, tempo: .8 },
+    { role: "风舞者", trait: "高速追击", speed: 152, tempo: .74, hp: 335 },
+    { role: "烈风弓手", trait: "快速射箭", ranged: true, speed: 130, tempo: .63, damage: 30 },
+    { role: "桥头决斗士", trait: "快攻造成硬直", speed: 125, tempo: .74, stagger: .38, hp: 370 },
+    { role: "沼泽游猎手", trait: "机动远程攻击", ranged: true, speed: 148, tempo: .69, range: 150 }
   ],
   intelligence: [
-    { role: "符文守印者", trait: "治疗受伤部队", mend: 52, armor: .87, hp: 450 },
-    { role: "奥术斥候", trait: "减速法弹与侦察", ranged: true, arcane: .9, damage: 31 },
-    { role: "刻印卫士", trait: "治疗前线友军", mend: 43, hp: 395, damage: 33 },
-    { role: "织咒者", trait: "减速咒弹", ranged: true, arcane: 1.25, range: 144 },
-    { role: "战地医师", trait: "远程治疗友军", ranged: true, mend: 68, range: 139, hp: 292 },
-    { role: "缚霜术士", trait: "强力寒冰弹", ranged: true, arcane: 1.55, range: 142, tempo: 1.1 }
+    { role: "符文守印者", trait: "治疗受伤部队", mend: 65, armor: .87, hp: 450 },
+    { role: "奥术斥候", trait: "减速法弹与侦察", ranged: true, arcane: 1.05, damage: 31 },
+    { role: "刻印卫士", trait: "治疗前线友军", mend: 55, hp: 395, damage: 33 },
+    { role: "织咒者", trait: "减速咒弹", ranged: true, arcane: 1.45, range: 144 },
+    { role: "战地医师", trait: "远程治疗友军", ranged: true, mend: 84, range: 139, hp: 292 },
+    { role: "缚霜术士", trait: "强力寒冰弹", ranged: true, arcane: 1.75, range: 142, tempo: 1.1 }
   ],
   strength: [
-    { role: "塔盾手", trait: "重甲护卫英雄", armor: .76, cover: true, speed: 91, hp: 540 },
-    { role: "重弩手", trait: "重弩造成硬直", ranged: true, stagger: .30, range: 155, tempo: 1.12, damage: 41 },
-    { role: "铁甲先锋", trait: "压制前线敌兵", stagger: .52, armor: .85, hp: 430, speed: 94 },
+    { role: "塔盾手", trait: "重甲护卫英雄", armor: .72, cover: true, speed: 91, hp: 540 },
+    { role: "重弩手", trait: "重弩造成硬直", ranged: true, stagger: .36, range: 155, tempo: 1.12, damage: 41 },
+    { role: "铁甲先锋", trait: "压制前线敌兵", stagger: .57, armor: .81, hp: 430, speed: 94 },
     { role: "长弓队长", trait: "远程重箭", ranged: true, range: 171, damage: 37, tempo: 1.12 },
-    { role: "壁垒守卫", trait: "重甲护卫英雄", armor: .72, cover: true, hp: 470, speed: 84 },
-    { role: "战锤队长", trait: "强力近战攻击", stagger: .58, damage: 48, tempo: 1.15, hp: 430, speed: 91 }
+    { role: "壁垒守卫", trait: "重甲护卫英雄", armor: .68, cover: true, hp: 470, speed: 84 },
+    { role: "战锤队长", trait: "强力近战攻击", stagger: .64, damage: 48, tempo: 1.15, hp: 430, speed: 91 }
   ]
 };
 
@@ -2288,6 +2288,8 @@ function paintDeploymentSlots(context, compact, large) {
 }
 
 "use strict";
+
+const COMMANDER_BALANCE = { health: 1.25, damage: 1.2 };
 
 const OFFICERS = [
   { name: "雷冈", role: "重盾掩护", sprite: "shieldguard", hp: 505, x: 390, dy: -20, range: 63, speed: 104, damage: 40 },
@@ -2522,8 +2524,9 @@ function commanderCombat(actor, enemies, dt) {
       slash({ x: actor.x, y: actor.y, angle: directionTo(actor, target) },
         { reach: 59, arc: .87, color: allied ? colors.ally : colors.enemy }, .31);
     }
-    const damage = target.type === "boss" ? (extra ? 16 : 12)
+    const rawDamage = target.type === "boss" ? (extra ? 16 : 12)
       : target.type === "captain" ? extra ? 18 : 13 : baseDamage + (extra ? 9 : 0);
+    const damage = Math.round(rawDamage * COMMANDER_BALANCE.damage);
     const slow = arcane === true ? .7 : arcane;
     if (target === state.player) {
       const before = target.hp;
@@ -3159,9 +3162,10 @@ function beginCasterAttack(actor, target) {
   if (state.elapsed < state.casterAt) return;
   state.casterAt = state.elapsed + .42;
   const time = .64 * state.difficulty.castTime;
-  actor.attack = time + 1.75;
+  const commander = actor.type === "field-officer";
+  actor.attack = time + (commander ? 1.5 : 1.75);
   actor.hazard = { shape: "circle", radius: 51, x: target.x, y: target.y, duration: time, time,
-    damage: 41, source: actor, caster: true };
+    damage: commander ? Math.round(41 * COMMANDER_BALANCE.damage) : 41, source: actor, caster: true };
 }
 
 function inStrike(point, hazard) {
@@ -5146,7 +5150,8 @@ let visualClock = 0;
 function unit(x, y, team, type = "soldier", officer = {}) {
   const infantryHp = state.defenderFaction ? Math.round((state.battle.infantryHp + state.defenderFaction.infantryHp) * .5) : state.battle.infantryHp;
   const base = officer.hp ?? (team === "ally" ? state.faction?.infantryHp ?? 76 : infantryHp);
-  const max = Math.round(base * (team === "enemy" ? state.difficulty.enemyHp : 1));
+  const commanderHealth = type === "officer" || type === "field-officer" ? COMMANDER_BALANCE.health : 1;
+  const max = Math.round(base * commanderHealth * (team === "enemy" ? state.difficulty.enemyHp : 1));
   return {
     x, y, team, type, hp: max, max, home: { x, y }, name: officer.name, profile: officer, facing: team === "ally" ? 1 : -1,
     attack: Math.random() * 0.9, phase: Math.random() * TAU, stun: 0, flash: 0, fall: 0, slow: 0,
@@ -5279,7 +5284,7 @@ function populateCampaign(battle) {
     const faction = state.faction;
     const profile = faction ? { ...base, name: faction.officers[index], hp: base.hp * faction.officerHealth, tint: faction.tint } : base;
     if (faction === FACTIONS.intelligence && profile.ranged) {
-      Object.assign(profile, { role: index === 1 ? "奥术斥候" : "战斗法师", sprite: "ember-caster", arcane: true });
+      Object.assign(profile, { role: index === 1 ? "奥术斥候" : "战斗法师", sprite: "ember-caster", arcane: .85 });
     }
     const front = state.fronts.find((entry) => entry.id === profile.front);
     const point = front ? freeFooting(lanePoint(front, front.points[1][0] + profile.advance, profile.dy))
@@ -5784,8 +5789,9 @@ function advanceSoldiers(dt) {
         } else if (boss) beginBossAttack(actor, target);
         else if (actor.caster) beginCasterAttack(actor, target);
         else {
-          actor.attack = champion || fieldOfficer ? 1.75 : 1.06 + Math.random() * .51;
-          const damage = champion ? 36 : fieldOfficer ? 29 : ally ? 18 + Math.floor(state.stage * 3) : state.battle.soldierDamage;
+          actor.attack = champion ? 1.75 : fieldOfficer ? 1.52 : 1.06 + Math.random() * .51;
+          const damage = champion ? 36 : fieldOfficer ? Math.round(29 * COMMANDER_BALANCE.damage)
+            : ally ? 18 + Math.floor(state.stage * 3) : state.battle.soldierDamage;
           actor.flash = .12;
           if (target === p) hitPlayer(damage, actor);
           else if (target.type === "boss") hitUnit(target, 4, 0, false);
