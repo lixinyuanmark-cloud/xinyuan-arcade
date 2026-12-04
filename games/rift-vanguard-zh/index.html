@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10110e">
-  <meta name="description" content="加入三大阵营之一，在桥梁、山口和补给线连接的 37 个地区争夺灰烬王城。">
+  <meta name="description" content="在 37 个地区争夺灰烬王城，保卫补给线并亲自迎击敌军反攻。">
   <title>裂谷无双 · Rift Vanguard</title>
   <style>
 :root {
@@ -274,6 +274,13 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-header-actions { display: flex; align-items: center; justify-content: end; gap: 10px; flex-shrink: 0; }
 #world-turn { border: 1px solid #524b37; border-radius: 4px; padding: 8px 10px; color: #f0d397; font: 750 12px/1.2 ui-monospace, monospace; white-space: nowrap; }
 .world-header-actions button { padding: 7px 12px; min-height: 35px; }
+.world-assault { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 13px; padding: 11px 14px;
+  border: 1px solid #9c5c47; border-radius: 6px; background: linear-gradient(100deg,#462b23,#241c17); }
+.world-assault[hidden] { display: none; }
+.world-assault h3 { color: #ffd0b4; font-size: 15px; }
+.world-assault p, .world-assault small { color: #e4bbaa; margin-top: 4px; font-size: 12px; }
+.world-assault small { display: block; }
+.world-assault button { min-height: 34px; padding-inline: 11px; }
 .world-layout { display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(260px, 1fr); gap: clamp(10px, 2vw, 25px); align-items: start; }
 .world-atlas, .world-region-card, .world-dispatch, .world-objectives, .world-settings { border: 1px solid #4f4b36; border-radius: 7px; background: #141b16; }
 .world-atlas { overflow: hidden; }
@@ -313,6 +320,8 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-tile.world-keep .tile-emblem { color: #ffe0a0; }
 .world-tile.world-depot .tile-emblem { color: #b9e6a5; }
 .world-tile.world-low-supply { background: #b77858; }
+.world-tile.world-threatened, .world-tile.world-threatened:hover { background: #ffa486; }
+.world-tile.world-threatened::before { inset: 4px; }
 #world-routes-overlay { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 .tile-emblem { color: var(--region-color); font-size: clamp(9px, 1.5vw, 19px); line-height: 1; white-space: nowrap; }
 .tile-name { max-width: 100%; font-size: clamp(8px, .9vw, 13px); font-weight: 800; line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
@@ -855,6 +864,11 @@ button.minimap-wrap:hover { border-color: #b09663; }
       <h3 id="practice-world-title"></h3><p id="practice-world-description" role="status"></p>
       <button type="button" class="gold-button" id="practice-complete" hidden>开始正式战役</button>
     </section>
+    <section class="world-assault" id="world-assault" hidden aria-labelledby="world-assault-title">
+      <div><h3 id="world-assault-title"></h3><p id="world-assault-brief"></p>
+        <small>可亲自守城，或调兵增援。若未能阻止反攻，敌军可能夺走该地区。</small></div>
+      <button type="button" class="plain" id="world-assault-inspect">查看威胁</button>
+    </section>
     <div class="world-layout">
       <section class="world-atlas" aria-label="领地地图与阵营总兵力">
         <ul class="world-summary" id="world-summary" aria-label="领地归属与军队规模"></ul>
@@ -871,7 +885,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <div class="world-legend" id="world-map-legend"><span><b class="world-key-attack"></b>可以进攻</span><span><b class="world-key-friendly"></b>己方领地</span><span>♜ 要塞</span><span>◆ 补给站</span><span>═ 河桥</span><span>△ 山口</span><span>× 封闭边界</span><span class="world-supply-key">补给沿己方路线输送，接入补给站可延伸补给线。</span></div>
       </section>
       <aside class="world-sidebar" aria-label="地区指挥">
-        <div class="world-objectives"><strong id="world-strongholds"></strong><small>敌军每回合增兵，并会占领中立地区。</small></div>
+        <div class="world-objectives"><strong id="world-strongholds"></strong><small>敌军会增兵、争夺中立领地，也会反攻防守薄弱的据点。</small></div>
         <section class="world-region-card" id="world-region-card" aria-labelledby="world-region-name">
           <p class="world-region-owner" id="world-region-owner"></p>
           <h3 id="world-region-name"></h3><p class="world-region-type" id="world-region-type"></p>
@@ -886,6 +900,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
             <small id="world-support-preview"></small>
           </div>
           <button type="button" id="world-attack" class="gold-button" hidden>进攻</button>
+          <button type="button" id="world-defend" class="gold-button" hidden>进入守城战</button>
           <button type="button" id="world-muster" class="plain" hidden>征召步兵</button>
           <small id="world-muster-label" class="world-muster-label" hidden>在此招募最多 14 名步兵，消耗一回合。</small>
           <details id="world-transfer" class="world-transfer" hidden>
@@ -1342,6 +1357,8 @@ const WORLD_MIN_FORCE = 16;
 const WORLD_MAX_GARRISON = 76;
 const WORLD_SUPPLY_RANGE = 4;
 const WORLD_TRANSFER_LIMIT = 18;
+const WORLD_ASSAULT_INTERVAL = 4;
+const WORLD_ASSAULT_WARNING = 2;
 const WORLD_TERRAINS = [
   { name: "边境平原", art: "dusk", emblem: "✧" },
   { name: "高地关隘", art: "snow", emblem: "❄" },
@@ -1465,7 +1482,7 @@ function createWorld(faction, cleared = 0) {
     owner: region.owner ?? "neutral",
     troops: region.troops + (region.stronghold && region.owner === faction ? Math.min(12, cleared * 2) : 0)
   }]));
-  return { turn: 1, regions, reports: cleared ? [{ kind: "veterans" }] : [] };
+  return { turn: 1, regions, assault: null, reports: cleared ? [{ kind: "veterans" }] : [] };
 }
 
 function worldReportText(report) {
@@ -1475,6 +1492,10 @@ function worldReportText(report) {
   if (report.kind === "raid") return worldOwner(report.faction).name + " 占领了 " + name + "。";
   if (report.kind === "muster") return name + " 征召了 " + report.count + " 名步兵。";
   if (report.kind === "transfer") return WORLD_BY_ID[report.origin].name + " 派出 " + report.count + " 名步兵前往 " + name + "。";
+  if (report.kind === "assault-warning") return worldOwner(report.faction).name + " 正在集结军队，准备反攻 " + name + "。";
+  if (report.kind === "assault-canceled") return "敌军取消反攻： " + name + "。";
+  if (report.kind === "defense-held") return name + " 击退敌军反攻，守住了领地。";
+  if (report.kind === "defense-lost") return name + " 已失守，占领方为 " + worldOwner(report.faction).name + "。";
   const result = report.kind === "victory" ? name + " 已占领。" : "从此处撤退： " + name + "。";
   return result + " " + report.count + " 名步兵阵亡。";
 }
@@ -1487,7 +1508,8 @@ function validWorldReports(raw) {
     else if (report?.kind === "veterans") reports.push({ kind: "veterans" });
     else if (report && Object.hasOwn(WORLD_BY_ID, report.region)) {
       const { kind, region, faction, count, origin } = report;
-      if (kind === "raid" && Object.hasOwn(FACTIONS, faction)) reports.push({ kind, region, faction });
+      if (["raid", "assault-warning", "defense-lost"].includes(kind) && Object.hasOwn(FACTIONS, faction)) reports.push({ kind, region, faction });
+      if (kind === "assault-canceled" || kind === "defense-held") reports.push({ kind, region });
       if ((kind === "muster" || kind === "victory" || kind === "retreat") && Number.isInteger(count) && count >= 0 && count <= WORLD_MAX_GARRISON) {
         reports.push({ kind, region, count });
       }
@@ -1510,7 +1532,14 @@ function validWorld(raw, faction) {
   }
   const home = WORLD_STRONGHOLDS.find((region) => region.owner === faction);
   if (!home || regions[home.id].owner !== faction) return null;
-  return { turn: raw.turn, regions, reports: validWorldReports(raw.reports) };
+  const world = { turn: raw.turn, regions, assault: null, reports: validWorldReports(raw.reports) };
+  const assault = raw.assault;
+  if (assault && Number.isSafeInteger(assault.deadline) && assault.deadline > world.turn && assault.deadline <= world.turn + WORLD_ASSAULT_WARNING
+    && worldAssaultStrength(world, faction, assault)) {
+    const { origin, target, faction: enemy, deadline } = assault;
+    world.assault = { origin, target, faction: enemy, deadline };
+  }
+  return world;
 }
 
 function worldRivalStrongholds(world, faction) {
@@ -1545,6 +1574,87 @@ function createWorldOrder(world, faction, originId, targetId) {
   };
 }
 
+function worldAssaultStrength(world, defender, assault) {
+  if (!assault || assault.faction === defender || !Object.hasOwn(FACTIONS, assault.faction)
+    || !Object.hasOwn(WORLD_ROUTES, assault.origin)
+    || !WORLD_ROUTES[assault.origin]?.some((region) => region.id === assault.target)) return 0;
+  const target = WORLD_BY_ID[assault.target];
+  if (target.stronghold || target.crownhold || world.regions[target.id].owner !== defender) return 0;
+  const home = WORLD_STRONGHOLDS.find((region) => region.owner === assault.faction);
+  const source = world.regions[assault.origin];
+  if (source.owner !== assault.faction || world.regions[home.id].owner !== assault.faction) return 0;
+  return Math.max(0, Math.min(Math.floor(source.troops * .67), source.troops - worldReserve(assault.origin, assault.target)));
+}
+
+function createWorldDefense(world, faction, targetId) {
+  const assault = world.assault;
+  if (assault?.target !== targetId) return null;
+  const force = worldAssaultStrength(world, faction, assault);
+  if (force < 12) return null;
+  return {
+    turn: world.turn, faction, originId: assault.origin, targetId, defensive: true,
+    attackers: world.regions[targetId].troops, defender: assault.faction, defenders: force,
+    battleIndex: WORLD_BY_ID[targetId].battle
+  };
+}
+
+function scheduleWorldAssault(world, faction) {
+  let choice = null;
+  let priority = -Infinity;
+  for (const target of WORLD_REGIONS) {
+    if (world.regions[target.id].owner !== faction || target.stronghold || target.crownhold) continue;
+    for (const origin of WORLD_ROUTES[target.id]) {
+      const rival = world.regions[origin.id].owner;
+      if (rival === faction || rival === "neutral") continue;
+      const assault = { origin: origin.id, target: target.id, faction: rival, deadline: world.turn + WORLD_ASSAULT_WARNING };
+      const force = worldAssaultStrength(world, faction, assault);
+      const advantage = force - world.regions[target.id].troops;
+      const score = advantage + (target.depot ? 7 : 0);
+      if (force >= 18 && advantage >= 6 && score > priority) {
+        choice = assault;
+        priority = score;
+      }
+    }
+  }
+  return choice;
+}
+
+function settleWorldAssault(world, defender, assault, force, victory, alliedSurvivors, enemySurvivors) {
+  const from = world.regions[assault.origin];
+  const target = world.regions[assault.target];
+  from.troops -= force;
+  world.assault = null;
+  if (victory) {
+    target.troops = Math.max(1, alliedSurvivors);
+    return { kind: "defense-held", region: assault.target };
+  }
+  const refuge = worldAdjacentAllies(world, defender, assault.target).find(({ id }) => world.regions[id].troops < WORLD_MAX_GARRISON);
+  if (refuge) {
+    const garrison = world.regions[refuge.id];
+    garrison.troops = Math.min(WORLD_MAX_GARRISON, garrison.troops + alliedSurvivors);
+  }
+  target.owner = assault.faction;
+  target.troops = Math.max(1, enemySurvivors);
+  return { kind: "defense-lost", region: assault.target, faction: assault.faction };
+}
+
+function advanceWorldAssault(world, faction, reports) {
+  const assault = world.assault;
+  if (assault) {
+    const force = worldAssaultStrength(world, faction, assault);
+    const defenders = world.regions[assault.target].troops;
+    if (force < 12 || force <= defenders) {
+      world.assault = null;
+      reports.push({ kind: "assault-canceled", region: assault.target });
+    } else if (world.turn >= assault.deadline) {
+      reports.push(settleWorldAssault(world, faction, assault, force, false, Math.floor(defenders * .5), Math.max(1, force - defenders)));
+    }
+  } else if (world.turn % WORLD_ASSAULT_INTERVAL === 0) {
+    world.assault = scheduleWorldAssault(world, faction);
+    if (world.assault) reports.push({ kind: "assault-warning", region: world.assault.target, faction: world.assault.faction });
+  }
+}
+
 function worldAdvanceTurn(world, faction, report) {
   world.turn++;
   const messages = [report];
@@ -1555,6 +1665,7 @@ function worldAdvanceTurn(world, faction, report) {
     const troops = worldRecruitment(region, supply[garrison.owner].has(region.id), garrison.owner === faction);
     garrison.troops = Math.min(WORLD_MAX_GARRISON, garrison.troops + troops);
   }
+  advanceWorldAssault(world, faction, messages);
   if (world.turn % 2 === 0) {
     for (const stronghold of worldRivalStrongholds(world, faction)) {
       const rival = stronghold.owner;
@@ -1563,6 +1674,7 @@ function worldAdvanceTurn(world, faction, report) {
       let raid = null;
       for (const target of neutralTargets) {
         for (const origin of WORLD_ROUTES[target.id]) {
+          if (origin.id === world.assault?.origin) continue;
           const source = world.regions[origin.id];
           const force = Math.min(Math.floor(source.troops * .53), source.troops - worldReserve(origin.id, target.id));
           const advantage = force + 4 - world.regions[target.id].troops;
@@ -1581,6 +1693,15 @@ function worldAdvanceTurn(world, faction, report) {
 
 function resolveWorldOrder(world, order, victory, alliedSurvivors, enemySurvivors) {
   if (order.resolved || world.turn !== order.turn) return null;
+  if (order.defensive) {
+    const current = createWorldDefense(world, order.faction, order.targetId);
+    if (!current || current.originId !== order.originId || current.attackers !== order.attackers || current.defenders !== order.defenders) return null;
+    order.resolved = true;
+    const report = settleWorldAssault(world, order.faction, world.assault, order.defenders, victory,
+      clamp(alliedSurvivors, 0, order.attackers), clamp(enemySurvivors, 0, order.defenders));
+    worldAdvanceTurn(world, order.faction, report);
+    return worldReportText(report);
+  }
   const source = world.regions[order.originId];
   const destination = world.regions[order.targetId];
   if (source.owner !== order.faction || source.troops !== order.attackers + order.reserve
@@ -1691,7 +1812,16 @@ function initializeWorldMap() {
   new ResizeObserver(() => {
     if (activeView === "world") drawWorldRoutes();
   }).observe(board);
-  ui["world-attack"].addEventListener("click", launchWorldBattle);
+  ui["world-attack"].addEventListener("click", () => launchWorldBattle());
+  ui["world-defend"].addEventListener("click", () => launchWorldBattle(true));
+  ui["world-assault-inspect"].addEventListener("click", () => {
+    const assault = worldContext().world?.assault;
+    if (!assault || activeView !== "world") return;
+    selectWorldRegion(assault.target);
+    const defend = ui["world-defend"];
+    defend.focus({ preventScroll: true });
+    ui["world-region-card"].scrollIntoView?.({ block: "nearest" });
+  });
   ui["practice-complete"].addEventListener("click", () => {
     if (campaignLesson?.phase !== "recap") return;
     setView("title");
@@ -1755,12 +1885,15 @@ function renderWorldMap() {
     tile.button.style.setProperty("--region-color", owner.color);
     tile.button.setAttribute("aria-pressed", String(id === selectedRegionId));
     const attackable = worldAttackOrigins(world, faction, id).length > 0;
-    const label = region.name + "，" + owner.name + "，" + garrison.troops + " 名步兵" + (attackable ? "，可以进攻" : "");
+    const threatened = world.assault?.target === id;
+    const label = region.name + "，" + owner.name + "，" + garrison.troops + " 名步兵"
+      + (threatened ? "，受到反攻威胁" : attackable ? "，可以进攻" : "");
     tile.button.setAttribute("aria-label", label);
     tile.button.title = label;
     tile.button.classList.toggle("attackable", attackable);
     tile.button.classList.toggle("world-depot", Boolean(region.depot));
     tile.button.classList.toggle("world-low-supply", worldLayer === "supply" && garrison.owner === faction && !supply.has(id));
+    tile.button.classList.toggle("world-threatened", threatened);
   }
   ui["world-screen"].style.setProperty("--army-color", army.color);
   ui["world-name"].textContent = army.emblem + " " + army.name;
@@ -1783,6 +1916,13 @@ function renderWorldMap() {
   });
   ui["world-reports"].replaceChildren(...reports);
   ui["world-dispatch"].hidden = reports.length === 0;
+  const assault = world.assault;
+  ui["world-assault"].hidden = !assault || Boolean(campaignLesson);
+  if (assault) {
+    ui["world-assault-title"].textContent = WORLD_BY_ID[assault.target].name + " · 敌军反攻预警";
+    ui["world-assault-brief"].textContent = worldOwner(assault.faction).name + " · " + worldAssaultStrength(world, faction, assault)
+      + " 名步兵从此处进军： " + WORLD_BY_ID[assault.origin].name + " · 抵达回合 " + assault.deadline;
+  }
   renderWorldDetails();
   renderCampaignLesson();
 }
@@ -1819,6 +1959,7 @@ function renderWorldDetails() {
   if (allied) supplyLabel.textContent = (supplied ? "补给充足" : "补给不足") + " · +" + worldRecruitment(region, supplied) + " 名步兵／回合";
   ui["world-deployment"].hidden = !origins.length;
   ui["world-attack"].hidden = !origins.length;
+  ui["world-defend"].hidden = Boolean(campaignLesson) || world.assault?.target !== region.id;
   ui["world-attack"].disabled = Boolean(campaignLesson && (campaignLesson.phase !== "deploy" || region.id !== "twilight"));
   ui["world-muster"].hidden = !allied;
   ui["world-muster"].disabled = garrison.troops >= WORLD_MAX_GARRISON || Boolean(campaignLesson && (campaignLesson.phase !== "muster" || region.id !== "windward"));
@@ -1921,6 +2062,7 @@ function drawWorldRoutes() {
   }
   const source = selectedOriginId ?? (worldLayer === "supply" ? selectedTransferOrigin : null);
   if (source) segment(project(source), project(selectedRegionId), selectedOriginId ? "#fff0b5" : "#aff2c4", 4);
+  if (world.assault) segment(project(world.assault.origin), project(world.assault.target), "#f69a84", 4, true);
   const radius = width < 560 ? 5.5 : 8;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
@@ -1940,11 +2082,11 @@ function drawWorldRoutes() {
   }
 }
 
-function launchWorldBattle() {
+function launchWorldBattle(defensive = false) {
   if (activeView !== "world" || ui.dialog.open) return;
   if (campaignLesson && (campaignLesson.phase !== "deploy" || selectedRegionId !== "twilight")) return;
   const { world, faction } = worldContext();
-  worldOrder = createWorldOrder(world, faction, selectedOriginId, selectedRegionId);
+  worldOrder = defensive ? createWorldDefense(world, faction, selectedRegionId) : createWorldOrder(world, faction, selectedOriginId, selectedRegionId);
   if (!worldOrder) return;
   if (campaignLesson) {
     worldOrder.training = true;
@@ -3280,7 +3422,7 @@ function pollController() {
     if (tap(14)) moveWorldSelection("Left");
     if (tap(15)) moveWorldSelection("Right");
     if (tap(0) && document.activeElement?.closest("#world-screen button")) document.activeElement.click();
-    if (tap(2)) launchWorldBattle();
+    if (tap(2)) launchWorldBattle(worldContext().world?.assault?.target === selectedRegionId);
     if (tap(1)) setView("title");
   } else if (activeView === "skirmish") {
     if (tap(0) && document.activeElement?.closest("#skirmish-screen button")) document.activeElement.click();
@@ -3997,7 +4139,7 @@ function drawTacticalMap(context, surface, { large = false, compact = false } = 
   const rearInk = state.rearThreatened ? MAP_INK.contest : MAP_INK.friendly;
   if (!state.drill && !state.custom) {
     ellipse(context, state.rear.x, state.rear.y, size(77), size(57), rearInk + "60", rearInk + "99", size(3));
-    ellipse(context, state.core.x, state.core.y, size(83), size(57), MAP_INK.enemy + "4a", MAP_INK.enemy + "88", size(3));
+    if (!state.operation?.defensive) ellipse(context, state.core.x, state.core.y, size(83), size(57), MAP_INK.enemy + "4a", MAP_INK.enemy + "88", size(3));
   }
 
   for (const front of state.fronts) stroke(front.points, "#88938750", front.width * 1.48);
@@ -4098,8 +4240,8 @@ function drawTacticalMap(context, surface, { large = false, compact = false } = 
     ...state.fronts.slice(1).map((front) => [front.outpost, front.outpost.label, MAP_INK[mapFrontStatus(front).team]])
   ];
   if (!state.drill && !state.custom) {
-    pins.push([state.rear, state.rearThreatened ? "争夺中" : state.rear.label, rearInk],
-      [state.core, state.battle.core, MAP_INK.enemy]);
+    pins.push([state.rear, state.rearThreatened ? "争夺中" : state.rear.label, rearInk]);
+    if (!state.operation?.defensive) pins.push([state.core, state.battle.core, MAP_INK.enemy]);
     if (state.operation) {
       for (const tower of state.towers.filter((entry) => entry.support && entry.hp > 0)) {
         pins.push([tower, tower.name, MAP_INK[tower.team === "ally" ? "friendly" : "enemy"]]);
@@ -4902,6 +5044,7 @@ const ui = Object.fromEntries(
     "world-support-preview", "deployment-open", "deployment-controls", "deployment-pieces", "deployment-slots", "deployment-opponents",
     "world-routes-overlay", "world-map-legend", "world-layer-routes", "world-layer-supply", "world-supply-status", "world-route-description",
     "world-transfer", "world-transfer-origin", "world-transfer-route", "world-transfer-count", "world-transfer-summary", "world-transfer-button",
+    "world-assault", "world-assault-title", "world-assault-brief", "world-assault-inspect", "world-defend",
     "world-settings", "practice-complete", "practice-world", "practice-world-progress", "practice-world-title", "practice-world-description",
     "practice-battle", "practice-battle-progress", "practice-battle-title", "practice-battle-description",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
@@ -5018,6 +5161,23 @@ function battleTerrain(battle) {
   }));
 }
 
+function regionalDefense(scenario, operation) {
+  const direction = WORLD_BY_ID[operation.originId].r - WORLD_BY_ID[operation.targetId].r;
+  const firstLane = direction < 0 ? "north" : direction > 0 ? "south" : "main";
+  const fronts = [firstLane, ...FRONT_IDS.filter((lane) => lane !== firstLane)];
+  const squad = Math.floor(operation.defenders / fronts.length);
+  const offsets = { main: 255, north: 135, south: 235 };
+  return {
+    ...scenario, caption: "边境防御", mid: "counterattack", bosses: [], towerIntegrity: 370 + operation.attackers * 3,
+    assaults: fronts.map((lane, index) => ({ lane, offset: offsets[lane], troops: index < 2 ? squad : operation.defenders - 2 * squad })),
+    objectives: [
+      ["集结守军", "中央防御塔由我方控制。"],
+      ["击退敌军反攻", "在防御塔倒下前击退三波敌军。"],
+      ["守住边境", "幸存步兵将在战后留守这块领地。"]
+    ]
+  };
+}
+
 function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   keys.clear();
   gesture = null;
@@ -5027,16 +5187,17 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   const faction = training || custom ? null : FACTIONS[operation?.faction ?? save.faction];
   const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : operation?.training ? PRACTICE_BATTLE
     : operation ? OPERATION_BATTLES[operation.battleIndex] : CAMPAIGN[selectedBattle]);
-  const battle = operation ? { ...scenario, ally: faction.name, name: WORLD_BY_ID[operation.targetId].name, enemy: worldOwner(operation.defender).name }
+  const battle = operation ? { ...(operation.defensive ? regionalDefense(scenario, operation) : scenario),
+    ally: faction.name, name: WORLD_BY_ID[operation.targetId].name, enemy: worldOwner(operation.defender).name }
     : faction ? { ...scenario, ally: faction.name } : scenario;
   const hero = customSetup?.hero ?? tutorialHero ?? (operation?.training ? campaignLesson.hero : HEROES[selectedHero]);
   const difficultyId = training || operation?.training ? "story" : custom ? "standard" : save.difficulty;
   const difficulty = DIFFICULTIES[difficultyId];
   const terrain = battleTerrain(battle);
-  const startX = customSetup?.spawn.x ?? toField(training ? 280 : 426);
+  const { rear, crossroads, throne } = createLandmarks(battle, faction);
+  const startX = customSetup?.spawn.x ?? (operation?.defensive ? crossroads.x - 143 : toField(training ? 280 : 426));
   const startY = customSetup?.spawn.y ?? roadY(startX, battle.id) + toField(18);
   const fronts = makeFronts(battle);
-  const { rear, crossroads, throne } = createLandmarks(battle, faction);
   state = {
     mode, battle, hero, faction, factionOrderAt: 0, operation, defenderFaction: FACTIONS[operation?.defender],
     deployedInfantry: [], worldReport: null, terrain, difficulty, fronts,
@@ -5045,9 +5206,9 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
     navigation: navigationFor(battle, fronts, terrain), difficultyId,
     casterAt: 0, damageTaken: 0, hitstop: 0, result: null, blockers: terrain.filter((feature) => feature.kind === "rock"),
     avoidance: terrain.filter((feature) => feature.kind === "rock" || feature.kind === "lava"),
-    order: "advance", rally: null, lavaAt: 0, allyHolding: false, iceField: null, elapsed: 0, stage: custom ? 1 : 0, capture: 0, hold: 0, reinforcements: 5, alliedReinforcements: 5,
-    fissure: null, nextFissure: 0, knockouts: 0, fury: 0, chain: 0, bestChain: 0, chainTimer: 0, level: 1,
-    defense: !custom && battle.assaults ? { index: 0, nextAt: 0, units: [] } : null, failure: null,
+    order: "advance", rally: null, lavaAt: 0, allyHolding: false, iceField: null, elapsed: 0, stage: custom || operation?.defensive ? 1 : 0, capture: 0, hold: 0, reinforcements: 5, alliedReinforcements: 5,
+    fissure: null, nextFissure: operation?.defensive ? 8 : 0, knockouts: 0, fury: 0, chain: 0, bestChain: 0, chainTimer: 0, level: 1,
+    defense: !custom && battle.assaults ? { index: 0, nextAt: operation?.defensive ? 5 : 0, units: [] } : null, failure: null,
     fx: [], drops: [], bannerTime: 0, dormantNotice: -10, shake: 0,
     camera: cameraTarget({ x: startX, y: startY }, training),
     player: { x: startX, y: startY, hp: hero.max, max: hero.max, facing: 1, angle: -0.33, combo: 0, vx: 0, vy: 0,
@@ -5080,8 +5241,10 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   ui["title-return"].textContent = faction ? "战役地图" : "返回主菜单";
   if (operation) {
     ui["world-operation-route"].textContent = WORLD_BY_ID[operation.originId].name + " → " + WORLD_BY_ID[operation.targetId].name;
-    ui["world-operation-forces"].textContent = operation.attackers + " 名进攻步兵（" + supportSummary(operation.attackers) + ") · "
-      + operation.defenders + " 名防守步兵（" + supportSummary(operation.defenders) + ")";
+    const friendly = operation.defensive ? " 名守城步兵（" : " 名进攻步兵（";
+    const opposing = operation.defensive ? " 名来袭步兵（" : " 名防守步兵（";
+    ui["world-operation-forces"].textContent = operation.attackers + friendly + supportSummary(operation.attackers) + ") · "
+      + operation.defenders + opposing + supportSummary(operation.defenders) + ")";
   }
   ui.arena.classList.toggle("live", mode === "playing");
   ui.pause.disabled = mode !== "playing";
@@ -5096,9 +5259,13 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
 }
 
 function populateCampaign(battle) {
-  const captainX = state.tower.x - toField(56);
-  state.captain = unit(captainX, roadY(captainX) + toField(15), "enemy", "captain", { hp: battle.captainHp, name: battle.captain });
-  state.captain.front = "main";
+  const op = state.operation;
+  if (!op?.defensive) {
+    const captainX = state.tower.x - toField(56);
+    state.captain = unit(captainX, roadY(captainX) + toField(15), "enemy", "captain", { hp: battle.captainHp, name: battle.captain });
+    state.captain.front = "main";
+    state.units.push(state.captain);
+  }
   state.bosses = battle.bosses.map((boss, index) => {
     const x = toField(boss.x);
     const actor = unit(x, roadY(x) + toField(boss.flank ?? 21), "enemy", "boss", boss);
@@ -5106,8 +5273,7 @@ function populateCampaign(battle) {
     actor.front = "main";
     return actor;
   });
-  state.units.push(state.captain, ...state.bosses);
-  const op = state.operation;
+  state.units.push(...state.bosses);
   if (op) populateWorldSupport(op);
   else state.officers = OFFICERS.map((base, index) => {
     const faction = state.faction;
@@ -5135,11 +5301,13 @@ function populateCampaign(battle) {
     initFronts();
     return;
   }
-  const wings = { attackers: Math.floor(op.attackers / 4), defenders: Math.floor(op.defenders / 5) };
-  const center = op.defenders - 2 * wings.defenders;
-  const outer = Math.ceil(center * .58);
-  spawnGroup("enemy", toField(570), outer, 175);
-  spawnGroup("enemy", toField(850), center - outer, 151);
+  const wings = { attackers: Math.floor(op.attackers / 4), defenders: op.defensive ? 0 : Math.floor(op.defenders / 5) };
+  if (!op.defensive) {
+    const center = op.defenders - 2 * wings.defenders;
+    const outer = Math.ceil(center * .58);
+    spawnGroup("enemy", toField(570), outer, 175);
+    spawnGroup("enemy", toField(850), center - outer, 151);
+  }
   spawnGroup("ally", toField(369), op.attackers - 2 * wings.attackers, 171);
   initFronts(wings);
   state.deployedInfantry = state.units.filter((actor) => actor.type === "soldier");
@@ -5152,7 +5320,9 @@ function configureHud() {
     controls + (state.drill ? "M 打开训练地图。" : state.custom ? "M 打开自定战场地图。" : "1 至 3 指挥分路，M 打开战场地图。"));
   ui["map-title"].textContent = battle.name;
   ui["map-caption"].textContent = state.custom ? "自定战斗" : state.drill ? battle.caption : battle.caption + " · " + state.difficulty.name;
-  ui.briefing.textContent = MISSIONS[battle.id]?.advice ?? "";
+  ui.briefing.textContent = state.operation?.defensive
+    ? "看战场地图确认每波敌军的来向，用炮塔和侧翼将领拦截，别让敌军冲到中央防御塔。"
+    : MISSIONS[battle.id]?.advice ?? "";
   refreshDifficulties();
   ui["ally-name"].textContent = battle.ally;
   ui["ally-crest"].textContent = faction?.emblem ?? "◆";
@@ -5269,7 +5439,7 @@ function begin() {
   }
   void enableAudio();
   reset("playing");
-  announce("进军 · " + state.battle.objectives[0][0], 2.5);
+  announce(state.operation?.defensive ? state.battle.objectives[1][0] : "进军 · " + state.battle.objectives[0][0], 2.5);
   tone("start");
 }
 
@@ -5389,7 +5559,7 @@ function use(action, target) {
     if (hero.id === "shade") strike.charge += 1;
   }
   const targets = state.custom ? skirmishTargets("enemy") : campaignTargets("enemy");
-  if (state.core?.hp > 0) targets.push(state.core);
+  if (state.core?.hp > 0 && !state.operation?.defensive) targets.push(state.core);
   let hits = 0;
   let won = false;
   for (const target of targets) {
@@ -5734,7 +5904,10 @@ function advance(dt) {
     state.hold = clamp(state.hold + dt * (inZone ? 1 : state.allyHolding ? .7 : -.6), 0, battle.holdSeconds);
     if (state.hold >= battle.holdSeconds) unlockCore(battle.tower + " held. " + battle.core + "的护盾已解除。");
   }
-  if (state.stage === 1 && state.defense) updateCounterattack();
+  if (state.stage === 1 && state.defense) {
+    updateCounterattack();
+    if (state.mode !== "playing") return;
+  }
   if (battle.volcanic && state.stage >= 1) {
     updateFissure(dt);
     if (state.mode !== "playing") return;
@@ -5797,7 +5970,10 @@ function updateCounterattack() {
     defense.units = [];
     defense.index++;
     if (defense.index === battle.assaults.length) {
-      unlockCore(battle.tower + " 撑过了三波围攻。 " + battle.core + "的护盾已解除。");
+      if (state.operation?.defensive) {
+        state.stage = 3;
+        finish(true);
+      } else unlockCore(battle.tower + " 撑过了三波围攻。 " + battle.core + "的护盾已解除。");
       return;
     }
     defense.nextAt = state.elapsed + 6;
@@ -5811,6 +5987,7 @@ function updateCounterattack() {
   if (state.elapsed < defense.nextAt) return;
   const { front, x, troops } = assaultMuster();
   defense.units = spawnFrontSquad(front, "enemy", x, troops);
+  if (state.operation?.defensive) state.deployedInfantry.push(...defense.units);
   if (defense.index === battle.assaults.length - 1) defense.units.push(...state.bosses);
   for (const actor of defense.units) {
     actor.assault = true;
@@ -5874,17 +6051,18 @@ function finish(victory, failure = null) {
   if (state.operation) {
     const troops = state.deployedInfantry.filter((actor) => actor.hp > 0);
     const allies = troops.filter((actor) => actor.team === "ally").length;
+    const uncommitted = state.operation.defensive ? state.operation.defenders - state.deployedInfantry.filter((actor) => actor.team === "enemy").length : 0;
     if (state.operation.training) {
       if (victory) state.worldReport = resolveWorldOrder(campaignLesson.world, state.operation, true, allies, troops.length - allies);
       campaignLesson.phase = victory ? "recap" : "deploy";
     } else {
-      state.worldReport = resolveWorldOrder(save.world, state.operation, victory, allies, troops.length - allies);
+      state.worldReport = resolveWorldOrder(save.world, state.operation, victory, allies, troops.length - allies + uncommitted);
       if (state.worldReport) saveProgress();
     }
     if (victory) state.result = rateBattle(false);
     updateHud();
     if (state.worldReport) log(state.worldReport);
-    if (victory) ripple(state.operation.training ? state.tower : state.core, state.hero.color, 228, .8);
+    if (victory) ripple(state.operation.training || state.operation.defensive ? state.tower : state.core, state.hero.color, 228, .8);
     tone(victory ? "victory" : "defeat");
     showDialog(victory ? "world-win" : "world-loss");
     return;
@@ -6286,7 +6464,7 @@ function draw() {
   for (const tower of state.towers) paintTowerThreat(tower);
   paintSignature();
   const actors = [...state.units, state.player, ...state.towers, ...state.blockers];
-  if (state.core) actors.push(state.core);
+  if (state.core && !state.operation?.defensive) actors.push(state.core);
   actors.sort((a, b) => a.y - b.y);
   const { x: viewX, y: viewY } = state.camera;
   for (const actor of actors) {
@@ -6485,9 +6663,10 @@ function showDialog(type) {
     const win = type === "world-win";
     const practice = state.operation.training;
     const campaignWon = win && !practice && worldWon(save.world, save.faction);
-    const title = campaignWon ? "战役胜利" : win ? "已占领地区" : "军队已撤退";
+    const title = state.operation.defensive ? (win ? "守城胜利" : "守城失利") : campaignWon ? "战役胜利" : win ? "已占领地区" : "军队已撤退";
     const summary = state.worldReport ?? (practice ? "回到演练地图，可以再次进攻。" : "战役地图已进入下一回合。");
-    const next = practice && !win ? "演练军队已准备好再次出击。" : campaignWon ? "你已占领两座敌方要塞和灰烬王城。" : win
+    const next = state.operation.defensive ? (win ? "守军保住了领地和补给通路。" : "该地区已被敌军占领，补给路线可能发生变化。")
+      : practice && !win ? "演练军队已准备好再次出击。" : campaignWon ? "你已占领两座敌方要塞和灰烬王城。" : win
       ? "幸存步兵留在本地驻守，可以从这里进攻相邻地区。" : "幸存步兵已返回原驻地。";
     ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${title}</h2><p>${summary}</p><p>${next}</p>
       <div class="results"><span><strong>${state.knockouts}</strong>击破</span><span><strong>${formatTime(state.elapsed)}</strong>战斗时间</span>${state.result ? `<span><strong>${state.result.rank}</strong>战斗评级</span>` : ""}</div>
