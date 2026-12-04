@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-survivors-zh",
+    "title": "裂隙战场（中文版）",
+    "description": "率领三路友军，在更大的战场上护送补给车、抢过桥梁、应对侧翼突袭。击败三个关卡的首领，或在无尽模式挑战生存与击杀纪录。",
+    "emoji": "⚔️",
+    "tags": [
+      "动作",
+      "生存",
+      "肉鸽"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
     "slug": "rift-vanguard",
     "title": "Rift Vanguard",
     "description": "Fight across 28 regions with three distinct faction rosters. Deploy towers and commanders based on each army's strength, then break through to the Ash Crown.",
