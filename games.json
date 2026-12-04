@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-survivors",
+    "title": "Rift Survivors",
+    "description": "Lead three companies through six campaign maps. Defend supply wagons, read traps and attack markings, and master six distinct commander fights. Choose any map in Endless Mode and set new records.",
+    "emoji": "⚔️",
+    "tags": [
+      "Action",
+      "Survival",
+      "Roguelite"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
     "slug": "rift-survivors-zh",
     "title": "裂隙战场（中文版）",
     "description": "率领三路友军打通六张战役地图。护送补给、躲避机关，挑战拥有独特招式的六位首领。无尽模式可直选任意地图，挑战各自的生存和击杀纪录。",
@@ -32,18 +44,6 @@
       "动作",
       "战役",
       "策略"
-    ],
-    "updatedAt": "2026-12-04"
-  },
-  {
-    "slug": "rift-survivors",
-    "title": "Rift Survivors",
-    "description": "Lead three companies through six campaign maps. Defend supply wagons, dodge thorn snares and astral pulses, and defeat each commander. Choose any map in Endless Mode and set new records.",
-    "emoji": "⚔️",
-    "tags": [
-      "Action",
-      "Survival",
-      "Roguelite"
     ],
     "updatedAt": "2026-12-04"
   }
