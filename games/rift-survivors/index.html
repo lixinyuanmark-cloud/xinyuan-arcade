@@ -67,7 +67,7 @@ h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; le
 .chapter { min-width:0; display:flex; align-items:center; gap:7px; text-align:left; padding:5px 8px; border:1px solid #505743; border-radius:4px; background:#232e23; }
 .chapter > i { flex:none; width:7px; height:7px; background:var(--chapter); transform:rotate(45deg); }
 .chapter > span { min-width:0; }
-.chapter strong { display:block; font-size:.86rem; line-height:1.2; }
+.chapter strong { display:block; font-size:.86rem; line-height:1.2; overflow-wrap:anywhere; }
 .chapter small { display:block; font:.7rem/1.3 var(--mono); color:#bec1a7; }
 .chapter[aria-pressed="true"] { background:#313b2b; border-color:var(--chapter); }
 .chapter:hover { background:#3b4432; }
@@ -593,7 +593,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     <dl>
       <div><dt>Factions and Heroes</dt><dd>Choose a faction, then a hero. You start with a hero skill and a faction signature skill. A second faction skill appears at level 2.</dd></div>
       <div><dt>Difficulty and Records</dt><dd>Choose Relaxed, Standard, or Challenge before battle. Records are tracked separately. Clearing a stage on any difficulty unlocks the next one.</dd></div>
-      <div><dt>Endless Mode</dt><dd>Survive as long as you can at Graybridge Front. Enemy waves advance every 30 seconds and bosses keep returning. Survival and kill records are tracked by difficulty.</dd></div>
+      <div><dt>Endless Mode</dt><dd>Choose any of the six maps and survive as long as you can. Enemy waves advance every 30 seconds and bosses keep returning. Survival and kill records are tracked by map and difficulty.</dd></div>
       <div><dt>Moving and Dashing</dt><dd>Use WASD, the arrow keys, or drag on the battlefield to move. Skills fire automatically. Press Space or tap Dash to dash and avoid damage.</dd></div>
       <div><dt>Enemy Units</dt><dd>Shield soldiers advance up close and ranged soldiers fire orbs. Siege engines mark their impact zones with red circles. Vanguards flank from the jungle.</dd></div>
       <div><dt>Chests and Traps</dt><dd>Walk up to open a chest. Supply Chests restore HP and grant XP. Armory Chests offer gear or upgrades. You or an enemy can trigger spike plates and frost traps. Steam vents fire on a timer. Trap blasts affect every unit inside the warning circle.</dd></div>
@@ -645,13 +645,16 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     spikes:{name:'Spike Plate',color:'#f1bf75',trigger:24,radius:58,warning:.92,cooldown:9.5,pulses:1,hurt:17,damage:32},
     frost:{name:'Frost Trap',color:'#9af1ff',trigger:27,radius:64,warning:1.12,cooldown:11,pulses:1,hurt:13,damage:25},
     steam:{name:'Steam Vent',color:'#ffab71',radius:61,warning:1.3,cooldown:11.6,pulses:3,interval:.68,hurt:17,damage:24},
+    bramble:{name:'Thorn Snare',color:'#cde27f',trigger:30,radius:64,warning:.88,cooldown:10.6,pulses:1,hurt:15,damage:30,snare:1.65},
+    rockfall:{name:'Rockfall',color:'#ffc489',trigger:34,radius:76,warning:1.22,cooldown:12,pulses:1,hurt:23,damage:45,stagger:.64},
+    arc:{name:'Astral Node',color:'#d8aaff',radius:68,warning:1.16,cooldown:13,pulses:2,interval:.62,hurt:16,damage:28,snare:1.15},
   };
   const CHESTS={
     supply:{name:'Supply Chest',short:'Supply',color:'#bce3aa',heal:24,xp:6},
     field:{name:'Field Cache',short:'Field Cache',color:'#a9e8ee',heal:32,xp:12},
     armory:{name:'Armory Chest',short:'Armory',color:'#f4ce84'},
   };
-  const CHAPTERS = [
+  const CLASSIC_MAPS = [
     {
       name:'Graybridge Front', limit:240, boss:'Grayshield Commander', hp:1320, rhythm:1, campsEvery:17.5,
       hint:'The shallows slow you down. Retreat across bridges or dry ground and lure pursuers onto spike plates.',
@@ -808,12 +811,139 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         {kind:'supply',x:668,y:686},{kind:'armory',x:1127,y:808},
       ],
     },
+    {
+      name:'Briar Basin', limit:285, boss:'Bramble Warden', hp:4450, rhythm:.93, campsEvery:17,
+      bossPattern:'briar',enemies:['melee','vanguard','vanguard','ranged','siege'],
+      hint:'Briars slow movement. Use the dry island paths, and lure pursuing troops into the thorn snares.',
+      lanes:[
+        [[12,191],[385,106],[735,173],[1161,215],[1547,122]],
+        [[14,436],[342,432],[802,449],[1200,434],[1546,460]],
+        [[12,745],[360,797],[824,716],[1170,708],[1548,759]],
+      ],
+      links:[
+        [[385,106],[435,286],[400,430],[451,627],[360,797]],
+        [[435,286],[604,283],[730,323],[898,304],[1161,215]],
+        [[451,627],[619,586],[845,585],[1030,612],[1170,708]],
+        [[898,304],[956,425],[934,514],[1030,612]],
+      ],
+      flanks:[
+        [[1544,53],[1378,62],[1251,102],[1114,133],[946,157],[735,173]],
+        [[1544,331],[1392,325],[1284,350],[1118,380],[1003,435],[802,449]],
+        [[1542,858],[1401,851],[1284,825],[1135,765],[981,737],[824,716]],
+      ],
+      river:[[662,-20],[680,94],[735,173],[707,240],[730,323],[802,449],[846,544],[845,585],[824,716],[748,852],[766,922]],
+      bridges:[[735,173],[730,323],[802,449],[845,585],[824,716]],
+      depots:[[487,124],[511,438],[518,769]],
+      camps:[[315,301],[999,288],[337,610],[1113,577],[1282,743]],
+      runes:[[569,278],[919,514],[1060,665]],
+      start:{x:681,y:444},
+      zones:[
+        {kind:'briar',x:525,y:354,rx:112,ry:51},{kind:'briar',x:654,y:639,rx:106,ry:51},
+        {kind:'briar',x:1064,y:323,rx:121,ry:50},{kind:'briar',x:1178,y:791,rx:98,ry:48},
+      ],
+      traps:[
+        {kind:'bramble',x:554,y:383},{kind:'bramble',x:916,y:365},{kind:'bramble',x:1128,y:581},
+        {kind:'bramble',x:766,y:610},{kind:'bramble',x:1188,y:165},
+      ],
+      chests:[
+        {kind:'supply',x:395,y:297},{kind:'armory',x:998,y:268},
+        {kind:'supply',x:664,y:556},{kind:'armory',x:1053,y:770},
+      ],
+    },
+    {
+      name:'Sunscar Quarry', limit:345, boss:'Quarry Colossus', hp:5150, rhythm:.91, campsEvery:18,
+      bossPattern:'quarry',enemies:['melee','ranged','vanguard','siege','siege'],
+      hint:'Cross the ravine on stone ramps. Watch the rockfall circles and fight from the terraced roads.',
+      lanes:[
+        [[12,115],[364,161],[784,235],[1183,150],[1549,190]],
+        [[12,468],[328,473],[765,446],[1169,514],[1546,439]],
+        [[13,826],[346,701],[848,681],[1210,776],[1547,704]],
+      ],
+      links:[
+        [[364,161],[428,278],[382,365],[328,473],[431,595],[346,701]],
+        [[382,365],[590,330],[734,343],[932,351],[1169,514]],
+        [[431,595],[625,582],[818,572],[1001,576],[1210,776]],
+        [[932,351],[1027,444],[1001,576],[968,657],[1210,776]],
+      ],
+      flanks:[
+        [[1541,62],[1398,62],[1254,79],[1148,127],[978,195],[784,235]],
+        [[1541,337],[1394,333],[1234,358],[1106,405],[934,486],[765,446]],
+        [[1542,871],[1412,859],[1284,827],[1148,777],[1017,710],[848,681]],
+      ],
+      river:[[827,-25],[861,91],[784,235],[734,343],[765,446],[818,572],[848,681],[804,787],[894,921]],
+      bridges:[[784,235],[734,343],[765,446],[818,572],[848,681]],
+      depots:[[529,190],[482,464],[514,695]],
+      camps:[[294,300],[1047,260],[322,603],[1108,653],[1392,579]],
+      runes:[[589,330],[946,566],[1134,259]],
+      start:{x:651,y:452},
+      zones:[
+        {kind:'dust',x:497,y:370,rx:111,ry:57},{kind:'dust',x:983,y:282,rx:116,ry:62},
+        {kind:'dust',x:1051,y:626,rx:107,ry:58},{kind:'rubble',x:1284,y:734,rx:119,ry:53},
+      ],
+      traps:[
+        {kind:'rockfall',x:588,y:350},{kind:'rockfall',x:822,y:472},{kind:'rockfall',x:1086,y:601},
+        {kind:'rockfall',x:1245,y:230},{kind:'rockfall',x:1157,y:758},
+      ],
+      chests:[
+        {kind:'supply',x:401,y:328},{kind:'armory',x:1067,y:280},
+        {kind:'supply',x:649,y:633},{kind:'armory',x:1196,y:659},
+      ],
+    },
+    {
+      name:'Sundered Observatory', limit:390, boss:'Astral Custodian', hp:5720, rhythm:.88, campsEvery:18,
+      bossPattern:'astral',enemies:['ranged','ranged','vanguard','melee','siege'],
+      hint:'Astral nodes discharge twice. Circle the observatory and cross the ring roads after the second pulse.',
+      lanes:[
+        [[12,180],[375,182],[814,161],[1200,171],[1546,237]],
+        [[13,467],[349,432],[780,454],[1191,454],[1547,441]],
+        [[13,743],[384,754],[808,751],[1182,700],[1548,747]],
+      ],
+      links:[
+        [[375,182],[509,293],[510,612],[384,754]],
+        [[509,293],[683,262],[825,291],[1008,279],[1181,405],[1137,582],[997,641]],
+        [[510,612],[669,664],[818,620],[997,641],[1182,700]],
+        [[683,262],[690,394],[690,526],[669,664]],
+      ],
+      flanks:[
+        [[1541,62],[1397,75],[1266,90],[1127,116],[986,147],[814,161]],
+        [[1542,341],[1388,324],[1251,293],[1123,338],[968,401],[780,454]],
+        [[1541,864],[1382,858],[1250,810],[1120,766],[964,731],[808,751]],
+      ],
+      river:[[883,-27],[878,76],[814,161],[825,291],[762,369],[780,454],[805,553],[818,620],[808,751],[859,922]],
+      bridges:[[814,161],[825,291],[780,454],[818,620],[808,751]],
+      depots:[[495,172],[510,440],[530,747]],
+      camps:[[307,291],[1034,249],[320,608],[1085,653],[1358,652]],
+      runes:[[683,263],[995,641],[1127,302]],
+      start:{x:645,y:446},
+      zones:[
+        {kind:'sigil',x:825,y:352,rx:93,ry:54},{kind:'sigil',x:934,y:572,rx:109,ry:59},
+        {kind:'sigil',x:599,y:600,rx:103,ry:57},{kind:'sigil',x:1165,y:321,rx:99,ry:52},
+      ],
+      traps:[
+        {kind:'arc',x:825,y:352,first:8},{kind:'arc',x:934,y:572,first:13},{kind:'arc',x:599,y:600,first:6},
+        {kind:'arc',x:1165,y:321,first:10},{kind:'arc',x:859,y:708,first:15},
+      ],
+      chests:[
+        {kind:'supply',x:417,y:333},{kind:'armory',x:1043,y:245},
+        {kind:'supply',x:678,y:683},{kind:'armory',x:1123,y:746},
+      ],
+    },
   ].map((spec,index)=>({
-    ...CHAPTERS[index],...spec,width:1560,height:900,
+    ...CLASSIC_MAPS[index],...spec,width:1560,height:900,
     lanes:spec.lanes.map(points),links:spec.links.map(points),flanks:spec.flanks.map(points),
     river:points(spec.river),bridges:points(spec.bridges),depots:points(spec.depots),
     camps:points(spec.camps),runes:points(spec.runes),
   }));
+  function compactBattlefield({width,height,depots,...map}) {
+    const scale=(point)=>({...point,x:Math.round(point.x*W/width),y:Math.round(point.y*H/height)});
+    const paths=routes=>routes.map(route=>route.map(scale));
+    return {...map,start:scale(map.start),lanes:paths(map.lanes),links:paths(map.links),flanks:paths(map.flanks),
+      river:map.river.map(scale),bridges:map.bridges.map(scale),camps:map.camps.map(scale),runes:map.runes.map(scale),
+      traps:map.traps.map(scale),chests:map.chests.map(scale),
+      zones:map.zones.map(zone=>({...scale(zone),rx:zone.rx*W/width,ry:zone.ry*H/height})),
+    };
+  }
+  const CHAPTERS=[...CLASSIC_MAPS,...CAMPAIGN_MAPS.slice(CLASSIC_MAPS.length).map(compactBattlefield)];
   const HEROES = {
     blade: {name:'Crimson Axebearer', role:'Strength', skill:'cleave', hp:136, speed:150, power:1.05, color:'#ed855f', pitch:0,
       desc:'Weather the first hits. Taking damage triggers a spinning axe counterattack.'},
@@ -937,7 +1067,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function footing(map,actor,marsh) {
     const ground=groundAt(map,actor);
-    return ground==='marsh'?marsh:ground==='rubble'?.86:1;
+    if(ground==='marsh') return marsh;
+    if(ground==='briar') return .73;
+    if(ground==='rubble'||ground==='dust') return .86;
+    return 1;
   }
   function random(g) {
     let v = g.rng | 0;
@@ -1012,8 +1145,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.squad={units:SQUAD_ROSTER.map(slot=>squadMember(g,slot)),rallyCooldown:0,rallyTime:0,kills:0};
     return g;
   }
-  function createEndless(hero,seed,faction,difficulty) {
-    const g=create(hero,seed,ENDLESS_MAP,faction,difficulty);
+  function createEndless(hero,seed,faction,difficulty,chapter=ENDLESS_MAP) {
+    const g=create(hero,seed,chapter,faction,difficulty);
     g.endless={wave:1,nextAssault:44,nextElite:33,nextBoss:ENDLESS_BOSS_TIME,bossVisits:0,bosses:0};
     g.signal={title:'Endless Mode',body:'Reinforcements keep coming. A new wave starts every 30 seconds.',tone:'start',until:2.8};
     return g;
@@ -1130,12 +1263,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const d=ENEMIES[kind];
     const profile=DIFFICULTIES[g.difficulty];
     const endless=g.endless, boss=kind==='boss';
-    const hp=boss?CHAPTERS[g.chapter].hp*profile.bossHp:d.hp*(1+g.t*.0036)*profile.enemyHp;
+    const bossHp=(endless?CHAPTERS[ENDLESS_MAP]:g.map).hp;
+    const hp=boss?bossHp*profile.bossHp:d.hp*(1+g.t*.0036)*profile.enemyHp;
     const pressure=!endless?1:boss?1+(endless.bossVisits-1)*.61+Math.max(0,g.t-ENDLESS_BOSS_TIME)*.0014:
       1+Math.max(0,g.t-30)*.0029;
     const maxHp=Math.round(hp*pressure);
     const unit={id:g.nextId++,kind,x,y,hp:maxHp,maxHp,r:d.r,route,routeIndex:0,
       look:x<g.heroPos.x?1:-1,stun:0,slow:0,charge:1+random(g)*1.8,flash:0};
+    if(boss&&g.map.bossPattern) unit.pattern=g.map.bossPattern;
     g.enemies.push(unit);
     return unit;
   }
@@ -1518,7 +1653,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(!interval) return;
     if(g.t>=battle.nextWave&&g.t+8<phase.until) {
       battle.wave+=1;
-      battle.nextWave=g.t+(interval-g.chapter*.7)*profile.spawnInterval;
+      battle.nextWave=g.t+Math.max(10,interval-g.chapter*.7)*profile.spawnInterval;
       battle.dispatchAt=g.t;
       const focus=phase.id==='flank'?(battle.wave+g.chapter)%fronts.length:null;
       battle.focusLane=focus;
@@ -2232,22 +2367,29 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
   }
+  const BOSS_PATTERNS={
+    briar:{offsets:[-84,0,84],turn:Math.PI/2,fan:0,delay:.81,step:.18,radius:59,color:'#dce888'},
+    quarry:{offsets:[0,88,176],turn:0,fan:0,delay:.9,step:.22,radius:69,color:'#ffc182'},
+    astral:{offsets:[0,94,94,94],turn:0,fan:Math.PI*2/3,delay:.89,step:.17,radius:56,color:'#e4b4ff'},
+  };
   function heavyStrike(g,e,attack,target) {
     const boss=e.kind==='boss';
     const frost=boss&&g.chapter===1;
     const forge=boss&&g.chapter===2;
     const angle=angleTo(e,target);
-    const offsets=forge?[0,78,151]:frost?[-73,0,73]:e.enraged?[0,82]:[0];
+    const pattern=boss?BOSS_PATTERNS[g.map.bossPattern]:null;
+    const offsets=pattern?.offsets??(forge?[0,78,151]:frost?[-73,0,73]:e.enraged?[0,82]:[0]);
+    const radius=pattern?.radius??(forge?68:frost?63:boss?92:65);
     offsets.forEach((offset,i)=>{
-      const direction=angle+(frost?Math.PI/2:0);
-      const duration=forge?.72+i*.25:frost?.81+i*.14:.84+i*.2;
+      const direction=angle+(pattern?pattern.turn+i*pattern.fan:frost?Math.PI/2:0);
+      const duration=pattern?pattern.delay+i*pattern.step:forge?.72+i*.25:frost?.81+i*.14:.84+i*.2;
       g.hazards.push({
         x:clamp(target.x+Math.cos(direction)*offset,20,g.w-20),
         y:clamp(target.y+Math.sin(direction)*offset,20,g.h-20),
-        radius:(forge?68:frost?63:boss?92:65)+(e.enraged?8:0),
+        radius:radius+(e.enraged?8:0),
         time:duration,duration,
         team:'enemy',damage:attack,
-        color:forge?'#ff9a67':'#ea7056',chill:frost,
+        color:pattern?.color??(forge?'#ff9a67':'#ea7056'),chill:frost,
       });
     });
   }
@@ -2548,23 +2690,24 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function trapBurst(g,trap,def) {
     const frost=trap.kind==='frost', p=g.heroPos;
+    const snare=frost?2.2:def.snare, stun=trap.kind==='spikes'?.48:def.stagger;
     fx(g,'trapBurst',trap.x,trap.y,.48,{size:def.radius,color:def.color,kind:trap.kind});
     for(const enemy of g.enemies) {
       if(enemy.hp<=0||!near(trap,enemy,def.radius+enemy.r*.36)) continue;
       damage(g,enemy,def.damage,false,'trap');
-      if(frost) enemy.slow=Math.max(enemy.slow,enemy.kind==='boss'?.85:2.25);
-      if(trap.kind==='spikes'&&enemy.kind!=='boss') enemy.stun=Math.max(enemy.stun,.48);
+      if(snare) enemy.slow=Math.max(enemy.slow,enemy.kind==='boss'?Math.min(.85,snare):frost?2.25:snare);
+      if(stun&&enemy.kind!=='boss') enemy.stun=Math.max(enemy.stun,stun);
     }
     if(near(trap,p,def.radius)) {
-      if(hurt(g,def.hurt)&&frost) p.cold=Math.max(p.cold,2.2);
+      if(hurt(g,def.hurt)&&snare) p.cold=Math.max(p.cold,snare);
     }
     for(const unit of friendlyUnits(g)) {
       if(unit.hp<=0||!near(trap,unit,def.radius)) continue;
       hurtFriendly(g,unit,def.hurt);
-      if(frost) unit.cold=Math.max(unit.cold,2.2);
+      if(snare) unit.cold=Math.max(unit.cold,snare);
     }
     for(const clone of g.clones) {
-      if(near(trap,clone,def.radius)&&hurtClone(g,clone,def.hurt)&&frost) clone.cold=Math.max(clone.cold,2.2);
+      if(near(trap,clone,def.radius)&&hurtClone(g,clone,def.hurt)&&snare) clone.cold=Math.max(clone.cold,snare);
     }
   }
   function updateTraps(g) {
@@ -2684,6 +2827,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       river:['#3d576c','#b0d3dd','#78afc7','#5892b0','#406e9b'],trees:['#284253','#56758e','#a8c5d0'],fleck:'#daeef7'},
     {land:['#613c32','#341f29','#754233'],road:['#301e28','#503d3b','#755b4e','#a77e65','#886653'],
       river:['#48212b','#7e4135','#ad4d29','#cb5c2e','#e77c3f'],trees:['#733e37','#95604b','#d09366'],fleck:'#f6b87c'},
+    {land:['#465531','#334c38','#65572e'],road:['#2d3c27','#6a6842','#85804c','#a1965f','#958158'],
+      river:['#263b27','#70805b','#557a60','#486e56','#406450'],trees:['#283c2a','#4b6235','#6e8344'],fleck:'#c7cf85'},
+    {land:['#906541','#65462f','#ab754c'],road:['#4a362a','#755443','#9b7656','#c49b70','#ae835d'],
+      river:['#462d2a','#835946','#6e4a3a','#624037','#55332f'],trees:['#633f32','#a77b5b','#d5aa81'],fleck:'#ffe0a2'},
+    {land:['#463b61','#302b4e','#514364'],road:['#292642','#544968','#70617d','#9c8bad','#80718b'],
+      river:['#272441','#696883','#555a91','#485489','#394773'],trees:['#373252','#6c5f83','#ac9acc'],fleck:'#e2c5ff'},
   ];
   function noise(x,y,seed=1) {
     let n=Math.imul(x+81,374761393)^Math.imul(y+719,668265263)^seed;
@@ -2752,14 +2901,41 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     c.restore();
   }
   function groundFeature(c,{kind,x,y,rx,ry}) {
-    if(kind==='rubble') {
-      oval(c,x,y,rx,ry,'#706a5780');
+    if(kind==='briar') {
+      oval(c,x,y,rx,ry,'#273e28a3');
+      oval(c,x,y,rx*.87,ry*.76,'#435135b8');
+      for(let i=0;i<22;i+=1) {
+        const angle=i*2.399, r=.15+.8*noise(i,13,x);
+        const bx=x+Math.cos(angle)*rx*r, by=y+Math.sin(angle)*ry*r;
+        const tip={x:bx+5*Math.cos(angle),y:by-11-7*r};
+        line(c,[{x:bx-8,y:by+2},{x:bx,y:by-5},tip],'#9fb260a8',1.6);
+        poly(c,[[bx,by-5],[bx+9,by-9],[bx+4,by-1]],'#ad8d61a6');
+      }
+      return;
+    }
+    if(kind==='sigil') {
+      c.save();
+      c.translate(x,y);c.scale(1,ry/rx);
+      oval(c,0,0,rx,rx,'#17192dbb');
+      ring(c,0,0,rx-2,'#ad93bf',2.4);
+      ring(c,0,0,rx*.72,'#77638c',4);
+      ring(c,0,0,rx*.46,'#ad86d286',2);
+      for(let i=0;i<8;i+=1) {
+        const a=i*Math.PI/4;
+        const spoke=d=>({x:Math.cos(a)*rx*d,y:Math.sin(a)*rx*d});
+        line(c,[spoke(.55),spoke(.97)],i%2?'#755d89':'#c098de',2.4);
+      }
+      c.restore();
+      return;
+    }
+    if(kind==='rubble'||kind==='dust') {
+      oval(c,x,y,rx,ry,kind==='dust'?'#c58f5890':'#706a5780');
       oval(c,x,y,rx*.82,ry*.78,'#5e5b4b99');
       for(let i=0;i<16;i+=1) {
         const a=i*2.399, r=.22+.74*noise(i,37,x), size=5+noise(i,71,x)*11;
         const px=x+Math.cos(a)*rx*r, py=y+Math.sin(a)*ry*r;
         poly(c,[[px-size,py+4],[px-size*.67,py-2],[px+size*.51,py-6],[px+size*.78,py+3],[px+size*.18,py+7]],
-          '#99907e','#5b584c',1.4);
+          kind==='dust'?'#cfa783':'#99907e','#5b584c',1.4);
       }
       return;
     }
@@ -2868,7 +3044,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const p={x:x+n*12,y:y+noise(x,y,766)*10};
       if(n<.56||distanceTo(p,river)<48||roads.some(lane=>distanceTo(p,lane)<37)||camps.some(camp=>Math.hypot(camp.x-p.x,camp.y-p.y)<54)||
         groundAt(layout,p)||clearings.some(mark=>Math.hypot(mark.x-p.x,mark.y-p.y)<41)) continue;
-      tree(c,p.x,p.y,14+n*17,noise(x,y,109),palette,index===2);
+      tree(c,p.x,p.y,14+n*17,noise(x,y,109),palette,index===2||index>=4);
     }
     for(const r of runes) {
       oval(c,r.x,r.y,19,12,'#213e3e');
@@ -2934,14 +3110,15 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(!clone) poly(c,[[x,y-32],[x+4,y-27],[x,y-22],[x-4,y-27]],'#f8e8a8','#364737',1);
     if(p.dash) ring(c,x,y,23,'#d3fbe4',2,Math.PI*.22,Math.PI*1.19);
   }
+  const bossCoats={briar:'#98a65e',quarry:'#cc9b70',astral:'#a889d5'};
   function enemy(c,e,t) {
-    const d=ENEMIES[e.kind], r=e.r;
+    const d=ENEMIES[e.kind], r=e.r, coatColor=bossCoats[e.pattern]??d.color;
     c.save();
     c.translate(e.x,e.y);
     oval(c,1,r*.67,r*.94,r*.42,'#171c17b0');
-    const coat=e.flash>0?'#f2b28c':d.color;
+    const coat=e.flash>0?'#f2b28c':coatColor;
     const big=e.kind==='elite'||e.kind==='boss';
-    if(big) ring(c,0,0,r+6,e.kind==='boss'?'#ed8669a5':'#d3a16f86',2);
+    if(big) ring(c,0,0,r+6,e.pattern?coatColor+'cf':e.kind==='boss'?'#ed8669a5':'#d3a16f86',2);
     if(e.enraged) ring(c,0,0,r+10+(reducedMotion.matches?0:Math.sin(t*6)*2),'#fac693a6',2.5);
     c.save();
     c.scale(e.look,1);
@@ -3105,6 +3282,24 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       for(const offset of [-9,0,9]) {
         poly(c,[[offset-3,5],[offset,-7],[offset+3,5]],def.color,'#362f29',1);
       }
+    } else if(kind==='bramble') {
+      oval(c,0,0,18,15,'#34452a');
+      ring(c,0,0,14,def.color,1.5);
+      for(let i=0;i<6;i+=1) {
+        const a=i*Math.PI/3;
+        c.save();c.rotate(a);
+        poly(c,[[7,5],[17,0],[8,-5],[10,0]],def.color,'#40412b',1);
+        c.restore();
+      }
+    } else if(kind==='rockfall') {
+      poly(c,[[-19,11],[-13,-8],[-5,-16],[6,-12],[17,-7],[19,10],[2,15]],
+        '#785444',def.color,1.9);
+      line(c,[{x:-13,y:-8},{x:-4,y:0},{x:4,y:-6},{x:13,y:0}], '#edd4a8',1.55);
+    } else if(kind==='arc') {
+      ring(c,0,0,17,'#21192d',5);
+      ring(c,0,0,15,def.color,1.7);
+      poly(c,[[0,-14],[10,0],[0,14],[-10,0]],fire?'#d8aaff':'#845eac','#e7c7ff',1.4);
+      line(c,[{x:3,y:-10},{x:-4,y:0},{x:4,y:0},{x:-2,y:10}], '#f2dfff',1.55);
     } else {
       poly(c,[[-19,-14],[19,-14],[19,14],[-19,14]],'#392e31','#b98163',2);
       for(const offset of [-11,0,11]) {
@@ -3116,7 +3311,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function motes(c,t,index) {
     if(reducedMotion.matches) return;
-    const colors=['#ecdc8e75','#c1edff88','#faa37392'];
+    const colors=['#ecdc8e75','#c1edff88','#faa37392','#c2d37385','#ffdc9a88','#d2b0f990'];
     for(let i=0;i<16;i+=1) {
       const x=(noise(i,51,index)*W+t*(7+i%5))%W;
       const y=(noise(92,i,index)*H+t*(8+i%3))%H;
@@ -3653,9 +3848,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const difficultyKey='rift-survivors-difficulty-v1', tutorialKey='rift-survivors-tutorial-v2';
   const difficultyModes=Object.keys(E.DIFFICULTIES);
   const chapterRecordKey=(index,mode)=>'rift-survivors-chapter-v1-'+index+(mode==='standard'?'':'-'+mode);
-  const endlessRecordKey=mode=>'rift-survivors-endless-v1-'+mode;
+  const endlessRecordKey=(mode,index)=>'rift-survivors-endless-v1-'+mode+(index===E.ENDLESS_MAP?'':'-map-'+index);
   let selected='blade', faction=null, chapter=0, game=null, paused=false, resumeFromGuide=false;
-  let playMode='campaign';
+  let playMode='campaign', endlessMap=E.ENDLESS_MAP;
   let difficulty=read(difficultyKey);
   if(!Object.hasOwn(E.DIFFICULTIES,difficulty)) difficulty='standard';
   let tutorialSeen=Boolean(read(tutorialKey)), lastLesson=-1;
@@ -3686,28 +3881,29 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function readRecords() {
     return Object.fromEntries(difficultyModes.map(mode=>[mode,E.CHAPTERS.map((_,i)=>getBest(chapterRecordKey(i,mode)))]));
   }
-  function getEndlessRecord(mode) {
+  function getEndlessRecord(mode,index) {
     try {
-      const data=JSON.parse(read(endlessRecordKey(mode)));
+      const data=JSON.parse(read(endlessRecordKey(mode,index)));
       return data&&Number.isSafeInteger(data.time)&&data.time>=0&&Number.isSafeInteger(data.kills)&&data.kills>=0?data:null;
     } catch {return null;}
   }
   function readEndlessRecords() {
-    return Object.fromEntries(difficultyModes.map(mode=>[mode,getEndlessRecord(mode)]));
+    return Object.fromEntries(difficultyModes.map(mode=>[mode,E.CHAPTERS.map((_,i)=>getEndlessRecord(mode,i))]));
   }
   function saveEndlessRecord() {
-    const mode=game.difficulty, previous=endlessRecords[mode], stored=getEndlessRecord(mode);
+    const mode=game.difficulty, index=game.chapter, key=endlessRecordKey(mode,index);
+    const previous=endlessRecords[mode][index], stored=getEndlessRecord(mode,index);
     const record={
       time:Math.max(Math.floor(game.t),previous?.time??0,stored?.time??0),
       kills:Math.max(game.kills,previous?.kills??0,stored?.kills??0),
     };
-    endlessRecords[mode]=record;
+    endlessRecords[mode][index]=record;
     if((record.time||record.kills)&&(record.time!==stored?.time||record.kills!==stored?.kills)) {
-      write(endlessRecordKey(mode),JSON.stringify(record));
+      write(key,JSON.stringify(record));
     }
   }
   function isEndless() {return game?Boolean(game.endless):playMode==='endless';}
-  function arenaIndex() {return game?.chapter??(isEndless()?E.ENDLESS_MAP:chapter);}
+  function arenaIndex() {return game?.chapter??(isEndless()?endlessMap:chapter);}
   function title(lv) {
     return lv.evolved?'✦':String(lv.level||lv);
   }
@@ -3749,7 +3945,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     return E.CHAPTERS.slice(0,index).every((_,chapterIndex)=>difficultyModes.some(mode=>records[mode][chapterIndex]?.win));
   }
   function chapterButtons() {
-    const colors=['#b1c58f','#9ed8ea','#ef9d76'];
+    const colors=['#b1c58f','#9ed8ea','#ef9d76','#c3d887','#f0bf84','#d5b3f7'];
     E.CHAPTERS.forEach((map,i)=>{
       const button=document.createElement('button');
       button.type='button';
@@ -3757,8 +3953,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       button.style.setProperty('--chapter',colors[i]);
       button.innerHTML='<i aria-hidden="true"></i><span><strong>'+map.name+'</strong><small></small></span>';
       button.addEventListener('click',()=>{
-        chapter=i;
-        announce(map.name+(unlocked(i)?', available':'. Clear the previous stage first.'));
+        if(isEndless()) {
+          endlessMap=i;
+          announce(map.name+' selected for Endless Mode.');
+        } else {
+          chapter=i;
+          announce(map.name+(unlocked(i)?', available':'. Clear the previous stage first.'));
+        }
         draw();
         tone('select');
       });
@@ -3766,19 +3967,22 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     });
   }
   function chaptersUI() {
-    $('chapters').hidden=!!game||isEndless();
-    for(const [i,button] of Array.from($('chapters').children).entries()) {
-      const locked=!unlocked(i);
+    const selector=$('chapters'), endless=isEndless();
+    selector.hidden=!!game;
+    selector.setAttribute('aria-label',endless?'Select an Endless map':'Select a campaign stage');
+    for(const [i,button] of Array.from(selector.children).entries()) {
+      const map=E.CHAPTERS[i];
+      const locked=!endless&&!unlocked(i);
       button.dataset.locked=locked;
-      button.setAttribute('aria-pressed',i===chapter);
+      button.setAttribute('aria-pressed',i===(endless?endlessMap:chapter));
       const record=records[difficulty][i];
-      const duration=E.clock(E.CHAPTERS[i].limit);
+      const duration=E.clock(map.limit);
       const state=locked?'Locked':record?.win?(record.rank?record.rank+' rank':'Cleared'):'';
-      const status=state?state+' · '+duration:duration;
+      const status=endless?E.TRAPS[map.traps[0].kind].name:state?state+' · '+duration:duration;
       button.querySelector('small').textContent=status;
-      button.setAttribute('aria-label','Stage '+(i+1)+': '+E.CHAPTERS[i].name+' '+status);
+      button.setAttribute('aria-label',(endless?'':'Stage '+(i+1)+': ')+map.name+' '+status);
     }
-    const endless=isEndless(), ready=endless||unlocked(chapter);
+    const ready=endless||unlocked(chapter);
     $('start').disabled=!faction||!ready;
     $('start').textContent=endless?'Start Endless':ready?'Start Battle':'Clear Previous Stage';
   }
@@ -3852,9 +4056,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const active=isEndless(), run=game?.endless;
     $('endless-summary').hidden=!active;
     if(!active) return;
-    const record=endlessRecords[game?.difficulty??difficulty];
+    const record=endlessRecords[game?.difficulty??difficulty][arenaIndex()];
     const next=run?Math.ceil(E.ENDLESS_WAVE_TIME-game.t%E.ENDLESS_WAVE_TIME):0;
-    label('endless-detail',run?'Next wave in '+next+'s':'Graybridge Front');
+    label('endless-detail',run?'Next wave in '+next+'s':E.CHAPTERS[endlessMap].name);
     label('endless-wave',run?'Wave '+run.wave:'No time limit');
     label('endless-best-time',record?E.clock(record.time):'—');
     label('endless-best-kills',record?record.kills:'—');
@@ -4245,7 +4449,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       announce('Tutorial complete.');
     } else if(mode==='lost'&&game.endless) {
       saveEndlessRecord();
-      const record=endlessRecords[game.difficulty];
+      const record=endlessRecords[game.difficulty][game.chapter];
       const results=[['Survival Time',E.clock(game.t)],['Kills This Run',game.kills],['Wave Reached',game.endless.wave],
         ['Longest Survival',E.clock(record.time)],['Most Kills',record.kills],['Bosses Defeated',game.endless.bosses]];
       const scores=results.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
@@ -4313,7 +4517,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function focusArena() {canvas.focus({preventScroll:true});}
   function start() {
     if(!faction) return;
-    if(playMode==='endless') begin(E.createEndless(selected,undefined,faction,difficulty));
+    if(playMode==='endless') begin(E.createEndless(selected,undefined,faction,difficulty,endlessMap));
     else if(unlocked(chapter)) begin(E.createCampaign(selected,undefined,chapter,faction,difficulty));
   }
   function endEndless() {
@@ -4518,7 +4722,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   document.addEventListener('keyup',event=>down.delete(event.key.toLowerCase()));
   window.addEventListener('blur',clearInput);
   window.addEventListener('storage',event=>{
-    if(event.key&&!difficultyModes.some(mode=>event.key===endlessRecordKey(mode)||E.CHAPTERS.some((_,i)=>event.key===chapterRecordKey(i,mode)))) return;
+    if(event.key&&!difficultyModes.some(mode=>E.CHAPTERS.some((_,i)=>
+      event.key===chapterRecordKey(i,mode)||event.key===endlessRecordKey(mode,i)))) return;
     records=readRecords();
     endlessRecords=readEndlessRecords();
     if(!game) draw();
