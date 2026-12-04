@@ -44,6 +44,9 @@ button:focus-visible { outline:2px solid #f9d8a5; outline-offset:3px; }
 .shell { padding-top:20px; padding-bottom:19px; }
 .arena-head { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:16px; }
 .kicker { display:flex; align-items:center; gap:8px; color:var(--gold); font-size:.85rem; letter-spacing:.12em; font-weight:680; }
+.arcade-language { border-left:1px solid #617055; padding-left:8px; color:#b7d8bd; font:650 .76rem/1.4 var(--ui); letter-spacing:normal; white-space:nowrap; }
+.arcade-language:hover { color:#e7f3d9; }
+.arcade-language:focus-visible { outline:2px solid #f9d8a5; outline-offset:3px; }
 .kicker i { width:6px; height:6px; background:#e9c282; transform:rotate(45deg); box-shadow:0 0 10px #e4a85199; }
 h1 { font:900 clamp(2.15rem,4vw,3.05rem)/1.12 var(--display); margin-top:3px; letter-spacing:.06em; }
 .field-controls { display:flex; align-items:center; gap:9px; }
@@ -463,7 +466,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   </header>
   <main class="shell" id="game-ui">
     <div class="arena-head">
-      <div><div class="kicker"><i></i><span id="mode-caption">Campaign</span></div><h1>Rift Survivors</h1></div>
+      <div><div class="kicker"><i></i><span id="mode-caption">Campaign</span><a id="arcade-language" class="arcade-language" href="/games/rift-survivors-zh/" lang="zh-CN" hreflang="zh-CN">简体中文</a></div><h1>Rift Survivors</h1></div>
       <div class="field-controls">
         <span id="run-difficulty" class="run-difficulty" hidden></span>
         <div id="record" class="record" hidden><span id="record-label">Stage best</span> <strong id="record-text"></strong></div>
@@ -3779,6 +3782,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     $('start').textContent=endless?'Start Endless':ready?'Start Battle':'Clear Previous Stage';
   }
   function modeUI() {
+    $('arcade-language').hidden=Boolean(game);
     const picker=$('mode-picker');
     picker.hidden=!!game;
     for(const button of picker.children) button.setAttribute('aria-pressed',button.dataset.mode===playMode);
