@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-survivors-zh",
+    "title": "裂隙战场（中文版）",
+    "description": "带领三路友军挑战六张战役地图和不同首领，或在无尽模式刷新纪录。支持战局续玩、专注视图和独立音画设置。",
+    "emoji": "⚔️",
+    "tags": [
+      "动作",
+      "生存",
+      "肉鸽"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
     "slug": "rift-survivors",
     "title": "Rift Survivors",
     "description": "Lead three companies through six maps and their commander fights, or chase records in Endless. Resume your run between sessions, switch to Focus View, and tune the audio and visuals.",
@@ -32,18 +44,6 @@
       "动作",
       "战役",
       "策略"
-    ],
-    "updatedAt": "2026-12-04"
-  },
-  {
-    "slug": "rift-survivors-zh",
-    "title": "裂隙战场（中文版）",
-    "description": "率领三路友军打通六张战役地图。护送补给、躲避机关，挑战拥有独特招式的六位首领。无尽模式可直选任意地图，挑战各自的生存和击杀纪录。",
-    "emoji": "⚔️",
-    "tags": [
-      "动作",
-      "生存",
-      "肉鸽"
     ],
     "updatedAt": "2026-12-04"
   }
