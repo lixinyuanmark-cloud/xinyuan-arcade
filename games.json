@@ -1,17 +1,5 @@
 [
   {
-    "slug": "rift-vanguard",
-    "title": "Rift Vanguard",
-    "description": "Fight for the Ash Crown across 37 regions. Link your supply depots and deploy armies across bridges and passes. Defend your garrisons when rivals counterattack.",
-    "emoji": "🎮",
-    "tags": [
-      "Action",
-      "Campaign",
-      "Strategy"
-    ],
-    "updatedAt": "2026-12-04"
-  },
-  {
     "slug": "rift-vanguard-zh",
     "title": "裂谷无双（简体中文）",
     "description": "在 37 个地区争夺灰烬王城。打通山口、河桥与补给站，调动军队，亲自守塔抵御敌军反攻。",
@@ -20,6 +8,18 @@
       "动作",
       "战役",
       "策略"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
+    "slug": "rift-vanguard",
+    "title": "Rift Vanguard",
+    "description": "Fight for the Ash Crown across 37 regions. Link your supply depots and deploy armies across bridges and passes. Defend your garrisons when rivals counterattack.",
+    "emoji": "🎮",
+    "tags": [
+      "Action",
+      "Campaign",
+      "Strategy"
     ],
     "updatedAt": "2026-12-04"
   },

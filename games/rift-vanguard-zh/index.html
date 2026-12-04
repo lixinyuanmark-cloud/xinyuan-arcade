@@ -5131,6 +5131,7 @@ function makeStageButtons() {
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const roadY = (x, battleId = state.battle.id) => mainLaneY(x, battleId);
 const distance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / 0.78);
+const SUPPLY_REACH = 37;
 const formatTime = (time) => String(Math.floor(time / 60)).padStart(2, "0") + ":" + String(Math.floor(time % 60)).padStart(2, "0");
 let state;
 let preferredFront = "main";
@@ -5711,6 +5712,51 @@ function nearest(actor, candidates, limit) {
   return chosen;
 }
 
+function collectSupplies() {
+  if (!state.drops.length) return;
+  const { player, units, navigation, blockers } = state;
+  const allies = units.filter((actor) => actor.team === "ally" && actor.hp > 0 && actor.hp <= actor.max * .75);
+  for (const drop of state.drops) {
+    if (drop.heal <= 0) continue;
+    let recipient;
+    if (player.hp > 0 && player.hp < player.max - 10 && distance(player, drop) <= SUPPLY_REACH) {
+      recipient = player;
+    } else {
+      let closest = SUPPLY_REACH;
+      for (const ally of allies) {
+        if (ally.hp > ally.max * .75) continue;
+        const gap = distance(ally, drop);
+        if (gap > closest || !traversable(ally, drop, navigation.spans, blockers)) continue;
+        closest = gap;
+        recipient = ally;
+      }
+    }
+    if (!recipient) continue;
+    const healed = Math.min(recipient.max - recipient.hp, drop.heal);
+    recipient.hp += healed;
+    ripple(drop, "#87f4ac", 72, .5);
+    impact(recipient, "+" + Math.ceil(healed), "#9dfbc1", true);
+    drop.heal = 0;
+    if (recipient === player) tone("start");
+  }
+  state.drops = state.drops.filter((drop) => drop.heal > 0);
+}
+
+function nearbySupply(actor) {
+  if (!state.drops.length || actor.team !== "ally" || actor.hp > actor.max * .5
+    || state.order !== "advance" || actor.squad === "reserve") return;
+  let closest = 90;
+  let target;
+  for (const drop of state.drops) {
+    const gap = distance(actor, drop);
+    if (drop.heal <= 0 || gap >= closest || !clearPath(actor, drop, 5, state.avoidance)
+      || !traversable(actor, drop, state.navigation.spans, state.blockers)) continue;
+    closest = gap;
+    target = drop;
+  }
+  return target;
+}
+
 function moveUnit(actor, target, speed, dt) {
   const waypoint = routeToward(actor, target);
   const angle = directionTo(actor, waypoint);
@@ -5735,6 +5781,11 @@ function advanceSoldiers(dt) {
     if (actor.hp <= 0) continue;
     actor.walking = false;
     if (actor.stun > 0) continue;
+    const supply = nearbySupply(actor);
+    if (supply && !nearest(actor, alliesTargets, 130)) {
+      moveUnit(actor, supply, actor.profile.speed ?? 75, dt);
+      continue;
+    }
     if (actor.type === "officer") {
       commanderCombat(actor, alliesTargets, dt);
       continue;
@@ -5866,15 +5917,7 @@ function advance(dt) {
   if (state.mode !== "playing") return;
   const recuperation = state.difficultyId === "story" ? 10 : state.difficultyId === "veteran" ? 3 : 6.5;
   if (state.elapsed - p.lastHit > 5.1) p.hp = Math.min(p.max, p.hp + recuperation * dt);
-  for (const drop of state.drops) {
-    if (drop.heal <= 0 || distance(p, drop) > 37 || p.hp >= p.max - 10) continue;
-    p.hp = Math.min(p.max, p.hp + drop.heal);
-    ripple(drop, "#87f4ac", 72, 0.5);
-    impact(p, "+" + drop.heal, "#9dfbc1", true);
-    drop.heal = 0;
-    tone("start");
-  }
-  state.drops = state.drops.filter((drop) => drop.heal > 0);
+  collectSupplies();
   if (state.custom) {
     advanceSkirmish(dt);
     cleanBattleFrame(dt);
@@ -6620,7 +6663,8 @@ function showDialog(type) {
   ui.dialog.classList.toggle("map-dialog", type === "map");
   const help = `
     <h2 id="dialog-title">玩法说明</h2>
-    <p>战场右侧会显示本关目标。防御塔蓄力后向锁定处开火，夺取后会支援友军。击败队长后才能占领防御塔，受伤时可拾取绿色生命碎片。</p>
+    <p>战场面板会显示当前目标。防御塔锁定目标后开火，夺取后会支援友军。击败队长后才能占领防御塔。</p>
+    <p>绿色生命碎片可为英雄和受伤的友军回血。英雄和队友同时靠近同一份补给时，受伤的英雄优先拾取。</p>
     <dl class="keys">
       <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>移动，也可用方向键或在战场上拖动。</dd></div>
       <div><dt><kbd>J</kbd></dt><dd>连按或按住轻击可连斩。点击战场可朝点击方向挥斩。</dd></div>
