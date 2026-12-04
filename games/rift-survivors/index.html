@@ -453,6 +453,57 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   .rally-control { grid-column:2; grid-row:1; flex-direction:row; gap:6px; }
 }
 
+.header-actions #open-settings { padding-inline:9px; justify-content:center; }
+#open-settings > span:first-child { font-size:1.05rem; line-height:1; }
+.shell.in-battle { padding-top:9px; }
+.in-battle .arena-head { align-items:center; margin-bottom:8px; min-height:37px; }
+.in-battle h1 { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.in-battle .field-controls { flex-wrap:wrap; justify-content:flex-end; gap:5px 8px; }
+.in-battle #focus-view[aria-pressed="true"] { border-color:#baab75; color:#ffe1a0; background:#383c29; }
+.in-battle.focus-view { width:min(100%,max(940px,min(1500px,calc((100svh - 210px) * 1.69 + 48px)))); }
+.focus-view .layout { display:block; }
+.focus-view .sidebar { display:none; }
+.resume-card { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 13px; background:#2e3425; border-bottom:1px solid #655e40; }
+.resume-card > div { display:grid; gap:1px; min-width:0; }
+.resume-card strong { font-size:.85rem; color:var(--gold); }
+.resume-card span { font-size:.79rem; color:#e5dbc0; }
+.resume-card button { flex:none; }
+.resume-error { margin:0; padding:7px 13px; color:#ffc5ae; font-size:.85rem; }
+.health-edge { position:absolute; inset:0; pointer-events:none; z-index:3; opacity:0; box-shadow:inset 0 0 31px 6px #9b3f344d; }
+.critical-health .health-edge { opacity:1; }
+#low-health { color:#ffc5af; font-size:.74rem; font-weight:750; }
+.run-bars[data-critical="true"] .hp { border-color:#b27663; }
+.settings-dialog { width:min(440px,calc(100% - 24px)); max-height:calc(100% - 24px); padding:clamp(15px,4vw,23px); }
+.settings-dialog::backdrop { background:#09100bd9; }
+.settings-dialog fieldset { display:grid; gap:6px; min-width:0; margin:12px 0 0; padding:4px 10px 9px; border:1px solid #485641; border-radius:5px; }
+.settings-dialog legend { padding-inline:5px; color:var(--gold); font-size:.88rem; font-weight:700; }
+.setting-toggle,.setting-range { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#e3dfc7; font-size:.88rem; }
+.setting-toggle { min-height:30px; cursor:pointer; }
+.setting-toggle input { width:19px; height:19px; margin:0; cursor:pointer; }
+.settings-dialog input { accent-color:#ecc580; }
+.settings-dialog input:focus-visible { outline:2px solid #f9d8a5; outline-offset:3px; }
+.settings-dialog input[type="range"] { width:100%; height:21px; margin:0; cursor:pointer; }
+.setting-range output { font:700 .82rem var(--mono); color:#f2d699; }
+.settings-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:16px; }
+:root[data-reduce-motion="true"] *, :root[data-reduce-motion="true"] *::before, :root[data-reduce-motion="true"] *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
+@media (max-width:690px) {
+  .header-actions .settings-label { display:none; }
+  .header-actions #open-settings { min-width:33px; padding-inline:5px; }
+  .in-battle .field-controls .record { display:none; }
+  .resume-card { padding:6px 7px; gap:6px; }
+  .resume-card span { font-size:.74rem; }
+  .settings-dialog h2 { font-size:1.55rem; }
+}
+
+@media (max-width:420px) {
+  .wordmark { min-width:0; }
+  .wordmark strong { font-size:.93rem; letter-spacing:.04em; }
+  .crest,.header-actions { flex:none; }
+  .header-actions { gap:4px; }
+  .header-actions .help-label { display:none; }
+  .header-actions #help,.header-actions #sound { justify-content:center; min-width:33px; }
+}
+
   </style>
 </head>
 <body>
@@ -462,7 +513,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div class="header-actions">
         <button id="sound" class="subtle" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="sound-text">Sound off</span></button>
         <button id="learn" class="subtle" type="button">Tutorial</button>
-        <button id="help" class="subtle" type="button"><span class="help-icon" aria-hidden="true">?</span>How to Play</button>
+        <button id="open-settings" class="subtle" type="button" aria-label="Settings" title="Settings"><span aria-hidden="true">⚙</span><span class="settings-label">Settings</span></button>
+        <button id="help" class="subtle" type="button" aria-label="How to Play"><span class="help-icon" aria-hidden="true">?</span><span class="help-label">How to Play</span></button>
       </div>
     </div>
   </header>
@@ -472,6 +524,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div class="field-controls">
         <span id="run-difficulty" class="run-difficulty" hidden></span>
         <div id="record" class="record" hidden><span id="record-label">Stage best</span> <strong id="record-text"></strong></div>
+        <button id="focus-view" class="subtle" type="button" aria-pressed="false" aria-keyshortcuts="F" hidden>Focus View</button>
         <button id="pause" class="subtle" type="button" hidden>Pause</button>
       </div>
     </div>
@@ -488,6 +541,11 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           <span id="campaign-tactic" hidden></span>
           <span id="campaign-transition"></span>
         </div>
+        <section id="resume-card" class="resume-card" aria-labelledby="resume-title" hidden>
+          <div><strong id="resume-title">Saved Run</strong><span id="resume-info"></span></div>
+          <button id="resume-run" class="subtle" type="button">Resume Run</button>
+        </section>
+        <p id="resume-error" class="resume-error" role="status" hidden></p>
         <div id="mode-picker" class="mode-picker" role="group" aria-label="Select a mode">
           <button type="button" data-mode="campaign" aria-pressed="true">Campaign</button>
           <button type="button" data-mode="endless" aria-pressed="false">Endless Mode</button>
@@ -513,6 +571,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         </div>
         <div class="field lobby-open" id="field">
           <canvas width="1100" height="650" id="arena" aria-label="Rift Survivors battlefield. Use WASD, the arrow keys, or drag to move."></canvas>
+          <div class="health-edge" aria-hidden="true"></div>
           <div class="field-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div id="stick" class="stick" hidden aria-hidden="true"><i></i></div>
           <div id="boss-hud" class="boss-hud" hidden>
@@ -539,7 +598,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           </div>
         </div>
         <div id="run-bars" class="run-bars" hidden>
-          <div class="bar-block"><div class="bar-label"><span>Health <small id="shield-amount" class="shield-amount" hidden></small></span><strong id="hp-text">136 / 136</strong></div><div id="hp-bar" class="meter hp" role="progressbar" aria-label="Health"><i></i></div></div>
+          <div class="bar-block"><div class="bar-label"><span>Health <small id="low-health" hidden>Critical</small> <small id="shield-amount" class="shield-amount" hidden></small></span><strong id="hp-text">136 / 136</strong></div><div id="hp-bar" class="meter hp" role="progressbar" aria-label="Health"><i></i></div></div>
           <div class="bar-block"><div class="bar-label"><span>Level <b id="level">1</b></span><strong id="xp-text">0 / 6</strong></div><div id="xp-bar" class="meter xp" role="progressbar" aria-label="Experience"><i></i></div></div>
         </div>
         <section id="campaign-board" class="campaign-board" aria-label="Campaign front lines" hidden>
@@ -589,6 +648,32 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   <div class="screen overlay" id="overlay" hidden>
     <div class="dialog run-dialog" id="run-dialog" role="dialog" aria-modal="true" aria-labelledby="run-title" tabindex="-1"></div>
   </div>
+  <dialog id="settings" class="dialog settings-dialog" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <fieldset>
+      <legend>Audio</legend>
+      <label class="setting-toggle"><span>Enable sound</span><input type="checkbox" id="settings-sound"></label>
+      <label class="setting-range" for="music-volume"><span>Music volume</span><output id="music-value" for="music-volume">100%</output></label>
+      <input type="range" id="music-volume" min="0" max="100" step="5" value="100">
+      <label class="setting-range" for="effects-volume"><span>Effects volume</span><output id="effects-value" for="effects-volume">100%</output></label>
+      <input type="range" id="effects-volume" min="0" max="100" step="5" value="100">
+    </fieldset>
+    <fieldset>
+      <legend>Visuals</legend>
+      <label class="setting-toggle"><span>Reduce motion</span><input type="checkbox" id="reduce-motion"></label>
+      <label class="setting-toggle"><span>Screen shake</span><input type="checkbox" id="screen-shake"></label>
+      <label class="setting-toggle"><span>Damage numbers</span><input type="checkbox" id="damage-numbers"></label>
+    </fieldset>
+    <form method="dialog" class="settings-actions"><button class="primary">Done</button></form>
+  </dialog>
+  <dialog id="replace-run" class="dialog settings-dialog" aria-labelledby="replace-title">
+    <h2 id="replace-title">Start a new run?</h2>
+    <p>A new run will replace your saved run.</p>
+    <form method="dialog" class="settings-actions">
+      <button type="submit" class="subtle" autofocus>Cancel</button>
+      <button type="button" class="primary" id="confirm-start">Start New Run</button>
+    </form>
+  </dialog>
   <dialog id="guide" class="dialog guide" aria-labelledby="guide-title">
     <form method="dialog"><button class="subtle close" aria-label="Close the guide">×</button></form>
     <h2 id="guide-title">How to Play</h2>
@@ -1461,7 +1546,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     e.hp-=damage;
     e.flash=.12;
     if(g.fx.length<110) fx(g,'text',e.x,e.y-e.r-4,.42,{
-      text:critical?'CRIT '+damage:damage,color:source==='ally'?'#aee8ca':source==='trap'?'#ffce80':critical?'#ffafd9':'#f8e3b2',critical,
+      text:critical?'CRIT '+damage:damage,color:source==='ally'?'#aee8ca':source==='trap'?'#ffce80':critical?'#ffafd9':'#f8e3b2',critical,damageNumber:true,
     });
     if(e.hp>0) {
       if(e.kind==='boss'&&!e.enraged&&e.hp/e.maxHp<=.48) {
@@ -1544,7 +1629,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.metrics.damage+=taken;
     g.flags.hurt+=1;
     fx(g,'hurt',p.x,p.y,.41,{size:45,color:'#ef6858'});
-    fx(g,'text',p.x,p.y-34,.48,{text:'−'+taken,color:'#ff947d'});
+    fx(g,'text',p.x,p.y-34,.48,{text:'−'+taken,color:'#ff947d',damageNumber:true});
     if(p.passives.resolve&&!p.resolveUsed&&p.hp<=p.maxHp*PASSIVES.resolve.threshold) {
       p.resolveUsed=true;
       restore(g,PASSIVES.resolve.heal*p.passives.resolve,true);
@@ -2920,7 +3005,11 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   'use strict';
   const {W,H,CHAPTERS,HEROES,ENEMIES,ALLIES,RUNES,TRAPS,CHESTS,groundAt,distanceToPathSquared}=globalThis.RiftEngine;
   const maps=new WeakMap();
-  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let preferences={motion:false,shake:true,damageNumbers:true};
+  const reducedMotion={get matches(){return preferences.motion||motionPreference.matches;}};
+
+  function setPreferences(settings) { preferences=settings; }
   const terrain=[
     {land:['#395441','#2e4b3d','#514b31'],road:['#24392c','#69634a','#777156','#988666','#807457'],
       river:['#223c31','#6b8170','#3b6f66','#32615e','#2b5557'],trees:['#203d32','#315547','#55704a'], fleck:'#9bae76'},
@@ -3687,7 +3776,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const pulse=lastHurt?1-lastHurt.age/lastHurt.life:0;
     motes(c,t,index);
     c.save();
-    if(pulse&&!reducedMotion.matches) c.translate(Math.sin(t*94)*pulse*4,Math.cos(t*81)*pulse*3);
+    if(pulse&&preferences.shake&&!reducedMotion.matches) c.translate(Math.sin(t*94)*pulse*4,Math.cos(t*81)*pulse*3);
     c.translate(-view.x,-view.y);
     if(g.tutorial?.target) {
       const {x,y}=g.tutorial.target;
@@ -3795,6 +3884,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
     for(const f of g.fx) {
+      if(f.damageNumber&&!preferences.damageNumbers) continue;
       const progress=f.age/f.life;
       c.globalAlpha=(1-progress)*.92;
       if(f.type==='commanderImpact') commanderZone(c,f.hazard,true,progress);
@@ -3807,7 +3897,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       } else if(f.type==='text') {
         c.font=f.critical?'800 17px sans-serif':'700 14px monospace';
         c.textAlign='center';c.strokeStyle='#1f2119';c.lineWidth=3;
-        c.strokeText(f.text,f.x,f.y-progress*27);c.fillStyle=f.color;c.fillText(f.text,f.x,f.y-progress*27);
+        const rise=reducedMotion.matches?0:progress*27;
+        c.strokeText(f.text,f.x,f.y-rise);c.fillStyle=f.color;c.fillText(f.text,f.x,f.y-rise);
       } else if(f.type==='ambush') {
         const {x,y,from,color,critical}=f;
         const a=Math.atan2(y-from.y,x-from.x);
@@ -3907,7 +3998,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       c.globalAlpha=1;
     }
   }
-  globalThis.RiftArt={render};
+  globalThis.RiftArt={render,setPreferences};
 })();
 </script>
   <script>
@@ -3915,6 +4006,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   'use strict';
 
   let enabled=false, context, music, effects, scene='lobby';
+  let musicLevel=1, effectsLevel=1;
   const volumes={lobby:.26,playing:.30,boss:.38,paused:.11,choice:.15,lost:.16,won:.18};
   const cues={
     select:[['triangle',435,520,.10,.055]],
@@ -3931,6 +4023,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     galeCast:[['triangle',510,860,.18,.042],['sine',740,530,.24,.051]],
     starCast:[['sine',372,746,.27,.06],['triangle',495,640,.21,.048]],
     damage:[['triangle',155,48,.24,.11],['sine',81,36,.24,.092]],
+    critical:[['sine',146,142,.26,.115],['triangle',196,114,.34,.065]],
     level:[['sine',340,510,.20,.078],['triangle',509,680,.31,.074]],
     wave:[['sine',122,74,.43,.085],['triangle',240,165,.34,.064]],
     boss:[['triangle',112,48,.66,.091],['sine',65,35,.62,.13]],
@@ -3976,7 +4069,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         music=context.createGain();
         music.gain.value=0;
         effects=context.createGain();
-        effects.gain.value=.85;
+        effects.gain.value=0;
         music.connect(context.destination);
         effects.connect(context.destination);
         const track=context.createBufferSource();
@@ -3995,8 +4088,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function mix() {
     if(!context||!music||!effects) return;
     const now=context.currentTime;
-    music.gain.setTargetAtTime(enabled?(volumes[scene]??.16):0,now,.18);
-    effects.gain.setTargetAtTime(enabled?.85:0,now,.06);
+    music.gain.setTargetAtTime(enabled?(volumes[scene]??.16)*musicLevel:0,now,.18);
+    effects.gain.setTargetAtTime(enabled?.85*effectsLevel:0,now,.06);
+  }
+
+  function setLevels(musicVolume,effectsVolume) {
+    musicLevel=musicVolume/100;
+    effectsLevel=effectsVolume/100;
+    mix();
   }
 
   function setEnabled(value) {
@@ -4015,6 +4114,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const layers=cues[kind];
     if(!layers||!activate()) return;
     mix();
+    if(!effectsLevel) return;
     try {
       const now=context.currentTime;
       for(const [type,from,to,duration,volume] of layers) {
@@ -4032,7 +4132,105 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     } catch {}
   }
 
-  globalThis.RiftAudio={setEnabled,setScene,play};
+  globalThis.RiftAudio={setEnabled,setScene,setLevels,play};
+})();
+</script>
+  <script>
+(() => {
+  'use strict';
+  const E=globalThis.RiftEngine;
+  const VERSION=1;
+  const MAX_SIZE=2_000_000;
+
+  function canSave(run) {
+    return Boolean(run&&!run.tutorial&&(run.campaign||run.endless)&&['playing','choice'].includes(run.stage));
+  }
+
+  function pack(run,locale) {
+    if(!canSave(run)) return null;
+    const ids=new Map(), nodes=[];
+    function encode(value) {
+      if(value===run.map) return ['map'];
+      if(value===Infinity) return ['infinity'];
+      if(value===null||typeof value!=='object') return value;
+      if(ids.has(value)) return [ids.get(value)];
+
+      const id=nodes.length;
+      ids.set(value,id);
+      nodes.push(null);
+      if(Array.isArray(value)) nodes[id]=['array',value.map(encode)];
+      else if(value instanceof Set) nodes[id]=['set',Array.from(value,encode)];
+      else nodes[id]=['object',Object.entries(value).filter(([,item])=>item!==undefined)
+        .map(([key,item])=>[key,encode(item)])];
+      return [id];
+    }
+
+    // Keep the world graph intact while leaving presentation tied to the current language.
+    const root=encode({...run,fx:[]});
+    const data={version:VERSION,mode:run.endless?'endless':'campaign',chapter:run.chapter,
+      difficulty:run.difficulty,time:run.t,locale,root,nodes};
+    const raw=JSON.stringify(data);
+    return raw.length<=MAX_SIZE?raw:null;
+  }
+
+  function read(raw) {
+    if(!raw||raw.length>MAX_SIZE) return null;
+    try {
+      const data=JSON.parse(raw);
+      if(data?.version===VERSION&&['endless','campaign'].includes(data.mode)&&
+        Number.isInteger(data.chapter)&&E.CHAPTERS[data.chapter]&&Object.hasOwn(E.DIFFICULTIES,data.difficulty)&&
+        Number.isFinite(data.time)&&data.time>=0&&Array.isArray(data.nodes)&&Array.isArray(data.root)) return data;
+    } catch {}
+    return null;
+  }
+
+  function unpack(data,locale) {
+    if(!data) return null;
+    try {
+      const {mode,chapter,difficulty,time,root,nodes}=data;
+      const map=(mode==='endless'?E.CHAPTERS:E.CAMPAIGN_MAPS)[chapter];
+      const values=nodes.map(([kind])=>{
+        if(kind==='array') return [];
+        if(kind==='set') return new Set();
+        if(kind==='object') return {};
+        throw new Error('Unknown save node');
+      });
+      function decode(value) {
+        if(!Array.isArray(value)) {
+          if(value!==null&&typeof value==='object') throw new Error('Invalid save value');
+          return value;
+        }
+        const [ref]=value;
+        if(ref==='map') return map;
+        if(ref==='infinity') return Infinity;
+        if(!Number.isInteger(ref)||!values[ref]) throw new Error('Invalid save reference');
+        return values[ref];
+      }
+      for(const [index,[kind,entries]] of nodes.entries()) {
+        const target=values[index];
+        if(kind==='array') entries.forEach(value=>target.push(decode(value)));
+        else if(kind==='set') entries.forEach(value=>target.add(decode(value)));
+        else Object.defineProperties(target,Object.fromEntries(entries.map(([key,value])=>[
+          key,{value:decode(value),writable:true,enumerable:true,configurable:true},
+        ])));
+      }
+      const run=decode(root);
+      if(canSave(run)&&Boolean(run.endless)===(mode==='endless')&&run.map===map&&run.chapter===chapter&&
+        run.difficulty===difficulty&&run.t===time&&Object.hasOwn(E.HEROES,run.hero)&&
+        Object.hasOwn(E.FACTIONS,run.faction)&&Number.isFinite(run.heroPos?.hp)&&Number.isFinite(run.rng)&&
+        Array.isArray(run.enemies)&&Array.isArray(run.squad?.units)&&Array.isArray(run.choices)&&
+        Array.isArray(run.events)) {
+        if(data.locale!==locale) {
+          run.events=[];
+          run.signal=null;
+        }
+        return run;
+      }
+    } catch {}
+    return null;
+  }
+
+  globalThis.RiftRunState={canSave,pack,read,unpack};
 })();
 </script>
   <script>
@@ -4041,10 +4239,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const E=globalThis.RiftEngine;
   const Art=globalThis.RiftArt;
   const Audio=globalThis.RiftAudio;
+  const RunState=globalThis.RiftRunState;
   const $=id=>document.getElementById(id);
   const SIM_STEP=1/60;
   const canvas=$('arena'), ctx=canvas.getContext('2d');
   const field=$('field'), guide=$('guide'), overlay=$('overlay'), dialog=$('run-dialog');
+  const settingsDialog=$('settings'), replaceDialog=$('replace-run'), shell=$('game-ui');
   const buttons=$('heroes'), portrait=$('portrait'), stick=$('stick');
   const squadRoster=$('squad-roster'), rallyButton=$('rally');
   squadRoster.style.setProperty('--squad-size',E.SQUAD_ROSTER.length);
@@ -4074,6 +4274,13 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const down=new Set();
   const soundKey='rift-survivors-sound-v1', oldRecordKey='rift-survivors-best-v1';
   const difficultyKey='rift-survivors-difficulty-v1', tutorialKey='rift-survivors-tutorial-v2';
+  const locale=document.documentElement.lang;
+  const saveKey='rift-survivors-checkpoint-v1', settingsKey='rift-survivors-settings-v1';
+  const SAVE_INTERVAL=12;
+  const settingInputs={
+    'music-volume':'music','effects-volume':'effects','reduce-motion':'motion',
+    'screen-shake':'shake','damage-numbers':'damageNumbers',
+  };
   const difficultyModes=Object.keys(E.DIFFICULTIES);
   const chapterRecordKey=(index,mode)=>'rift-survivors-chapter-v1-'+index+(mode==='standard'?'':'-'+mode);
   const endlessRecordKey=(mode,index)=>'rift-survivors-endless-v1-'+mode+(index===E.ENDLESS_MAP?'':'-map-'+index);
@@ -4083,7 +4290,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   if(!Object.hasOwn(E.DIFFICULTIES,difficulty)) difficulty='standard';
   let tutorialSeen=Boolean(read(tutorialKey)), lastLesson=-1;
   let pointer=null, sound=read(soundKey)==='on', last=performance.now(), lastHud=0;
-  let backlog=0;
+  let backlog=0, criticalHealth=false;
+  let saveAfter=0, writtenCheckpoint=null, ownsCheckpoint=false, checkpoint=RunState.read(read(saveKey));
+  let preferences=readPreferences();
   let shownMode='', buildKey='', detail=null, lastNotice=null, lastAlert=null;
   const previousBest=getBest(oldRecordKey);
   let records=readRecords();
@@ -4094,7 +4303,99 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     try { return localStorage.getItem(key); } catch { return null; }
   }
   function write(key,value) {
-    try { localStorage.setItem(key,value); } catch {}
+    try {
+      localStorage.setItem(key,value);
+      return true;
+    } catch {return false;}
+  }
+  function readPreferences() {
+    let saved;
+    try { saved=JSON.parse(read(settingsKey)); } catch {}
+    const volume=value=>Number.isFinite(value)?Math.max(0,Math.min(value,100)):100;
+    return {
+      music:volume(saved?.music),effects:volume(saved?.effects),motion:saved?.motion===true,
+      shake:saved?.shake!==false,damageNumbers:saved?.damageNumbers!==false,focus:saved?.focus===true,
+    };
+  }
+  function applyPreferences() {
+    Audio.setLevels(preferences.music,preferences.effects);
+    Art.setPreferences(preferences);
+    document.documentElement.dataset.reduceMotion=preferences.motion;
+    shell.classList.toggle('focus-view',Boolean(game&&preferences.focus));
+    $('focus-view').setAttribute('aria-pressed',preferences.focus);
+  }
+  function settingsUI() {
+    $('settings-sound').checked=sound;
+    for(const [id,key] of Object.entries(settingInputs)) {
+      const input=$(id);
+      if(input.type==='checkbox') input.checked=preferences[key];
+      else input.value=preferences[key];
+    }
+    label('music-value',preferences.music+'%');
+    label('effects-value',preferences.effects+'%');
+  }
+  function openSettings() {
+    if(isPlaying()) pause(true);
+    settingsUI();
+    settingsDialog.showModal();
+  }
+  function toggleFocus() {
+    preferences.focus=!preferences.focus;
+    write(settingsKey,JSON.stringify(preferences));
+    applyPreferences();
+    focusArena();
+  }
+  function resumeUI() {
+    $('resume-card').hidden=Boolean(game||!checkpoint);
+    if(!game&&checkpoint) {
+      const mode=checkpoint.mode==='endless'?'Endless':'Campaign';
+      label('resume-info',[mode,E.CHAPTERS[checkpoint.chapter].name,E.DIFFICULTIES[checkpoint.difficulty].name,E.clock(checkpoint.time)].join(' · '));
+    }
+  }
+  function saveCheckpoint() {
+    if(!RunState.canSave(game)||read(saveKey)!==writtenCheckpoint) return false;
+    const raw=RunState.pack(game,locale);
+    if(!raw||!write(saveKey,raw)) return false;
+    writtenCheckpoint=raw;
+    ownsCheckpoint=true;
+    saveAfter=game.t+SAVE_INTERVAL;
+    return true;
+  }
+  function clearCheckpoint() {
+    if(!ownsCheckpoint||read(saveKey)!==writtenCheckpoint) return;
+    try { localStorage.removeItem(saveKey); } catch {}
+    writtenCheckpoint=null;
+    ownsCheckpoint=false;
+  }
+  function resumeRun() {
+    const raw=read(saveKey), saved=RunState.read(raw), run=RunState.unpack(saved,locale);
+    if(!run) {
+      checkpoint=null;
+      resumeUI();
+      label('resume-error','The saved run could not be loaded.');
+      $('resume-error').hidden=false;
+      return;
+    }
+    playMode=saved.mode;
+    if(run.endless) endlessMap=run.chapter;
+    else chapter=run.chapter;
+    difficulty=run.difficulty;
+    selected=run.hero;
+    faction=run.faction;
+    begin(run,{restore:true,raw});
+  }
+  function saveAndExit() {
+    if(saveCheckpoint()) lobby(true);
+    else {
+      let message=$('save-error');
+      if(!message) {
+        message=document.createElement('p');
+        message.id='save-error';
+        message.setAttribute('role','alert');
+        dialog.append(message);
+      }
+      message.textContent='Could not save. Browser storage may be full, or this run changed in another tab.';
+    }
   }
   function label(id,value) {
     const node=$(id), text=String(value);
@@ -4586,6 +4887,12 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     label('time-limit','/ '+E.clock(map.limit));
     label('time',E.clock(game?.t??0));
     label('kills',game?.kills??0);
+    const critical=Boolean(game&&game.heroPos.hp>0&&game.heroPos.hp<=game.heroPos.maxHp*.25);
+    $('run-bars').dataset.critical=critical;
+    $('low-health').hidden=!critical;
+    field.classList.toggle('critical-health',critical);
+    if(critical&&!criticalHealth&&isPlaying()) tone('critical');
+    criticalHealth=critical;
     if(game) {
       const p=game.heroPos, level=game.level, need=E.need(level);
       $('shield-amount').hidden=!p.barrier;
@@ -4626,6 +4933,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function pick(index) {
     if(!game||!E.choose(game,index)) return;
+    saveCheckpoint();
     shownMode='';
     tone('level');
     clearInput();
@@ -4637,6 +4945,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   }
   function rerollChoices() {
     if(!game||!E.reroll(game)) return;
+    saveCheckpoint();
     shownMode='';
     tone('select');
     draw();
@@ -4663,11 +4972,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       announce(name);
     } else if(mode==='paused') {
       const lesson=Boolean(game.tutorial);
-      const exitText=lesson?'Exit Tutorial':game.endless?'End Run':'Back to Mode Select';
-      dialog.innerHTML='<h2 id="run-title">'+(lesson?'Tutorial Paused':'Battle Paused')+'</h2><div class="modal-buttons"><button class="primary" id="continue" type="button">'+(lesson?'Resume Tutorial':'Resume Battle')+'</button><button class="subtle" id="pause-guide" type="button">How to Play</button><button class="subtle" id="exit" type="button">'+exitText+'</button></div>';
+      const exitText=lesson?'Exit Tutorial':game.endless?'End Run':'Abandon Run';
+      const saveButton=lesson?'':'<button class="subtle" id="save-exit" type="button">Save & Exit</button>';
+      dialog.innerHTML='<h2 id="run-title">'+(lesson?'Tutorial Paused':'Battle Paused')+'</h2><div class="modal-buttons">'+
+        '<button class="primary" id="continue" type="button">'+(lesson?'Resume Tutorial':'Resume Battle')+'</button>'+saveButton+
+        '<button class="subtle" id="pause-settings" type="button">Settings</button>'+
+        '<button class="subtle" id="pause-guide" type="button">How to Play</button>'+
+        '<button class="subtle" id="exit" type="button">'+exitText+'</button></div>';
       buttonInDialog('continue',()=>pause(false));
+      buttonInDialog('pause-settings',openSettings);
       buttonInDialog('pause-guide',()=>guide.showModal());
-      buttonInDialog('exit',lesson?quitTutorial:game.endless?endEndless:lobby);
+      buttonInDialog('save-exit',saveAndExit);
+      buttonInDialog('exit',lesson?quitTutorial:game.endless?endEndless:()=>lobby());
     } else if(mode==='trained') {
       tutorialSeen=true;
       write(tutorialKey,'done');
@@ -4688,7 +5004,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       const scores=results.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
       dialog.innerHTML='<h2 id="run-title">Endless Results</h2><p class="run-difficulty">'+E.DIFFICULTIES[game.difficulty].name+' Difficulty</p><dl class="run-results">'+scores+'</dl><div class="modal-buttons"><button class="primary" id="replay" type="button">Play Endless Again</button><button class="subtle" id="exit" type="button">Back to Mode Select</button></div>';
       buttonInDialog('replay',start);
-      buttonInDialog('exit',lobby);
+      buttonInDialog('exit',()=>lobby());
       tone('lose');
       announce('Endless results. Survived '+E.clock(game.t)+' with '+game.kills+' kills.');
     } else if(mode==='won'||mode==='lost') {
@@ -4707,15 +5023,20 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         chapter=game.chapter+1;
         lobby();
       });
-      buttonInDialog('replay',lobby);
-      buttonInDialog('exit',lobby);
+      buttonInDialog('replay',()=>lobby());
+      buttonInDialog('exit',()=>lobby());
       tone(won?'won':'lose');
       announce(next?'Victory. Unlocked '+E.CHAPTERS[game.chapter+1].name+'.':title+'.');
     } else dialog.replaceChildren();
-    if(!overlay.hidden&&!guide.open) dialog.focus({preventScroll:true});
+    if(!overlay.hidden&&!guide.open&&!settingsDialog.open) dialog.focus({preventScroll:true});
   }
   function draw() {
     const mode=game?(game.stage==='playing'&&paused?'paused':game.stage):'lobby';
+    shell.classList.toggle('in-battle',Boolean(game));
+    shell.classList.toggle('focus-view',Boolean(game&&preferences.focus));
+    $('focus-view').hidden=!game||game.stage!=='playing';
+    if(mode==='lost'||mode==='won') clearCheckpoint();
+    resumeUI();
     $('lobby').hidden=mode!=='lobby';
     field.classList.toggle('lobby-open',mode==='lobby');
     field.classList.toggle('faction-open',mode==='lobby'&&!faction);
@@ -4739,7 +5060,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     $('sound').setAttribute('aria-pressed',sound);
     $('sound').setAttribute('aria-label',sound?'Mute sound':'Unmute sound');
     $('sound-text').textContent=sound?'Sound on':'Sound off';
+    $('settings-sound').checked=sound;
     Audio.setEnabled(sound);
+  }
+  function setSound(value) {
+    sound=value;
+    write(soundKey,sound?'on':'off');
+    soundUI();
+    tone('select');
   }
   function clearInput() {
     if(pointer&&canvas.hasPointerCapture(pointer.id)) canvas.releasePointerCapture(pointer.id);
@@ -4750,6 +5078,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   function focusArena() {canvas.focus({preventScroll:true});}
   function start() {
     if(!faction) return;
+    checkpoint=RunState.read(read(saveKey));
+    if(checkpoint) {
+      replaceDialog.showModal();
+      return;
+    }
+    beginSelectedRun();
+  }
+  function beginSelectedRun() {
     if(playMode==='endless') begin(E.createEndless(selected,undefined,faction,difficulty,endlessMap));
     else if(unlocked(chapter)) begin(E.createCampaign(selected,undefined,chapter,faction,difficulty));
   }
@@ -4771,11 +5107,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     skipTutorial();
     lobby();
   }
-  function begin(run) {
+  function begin(run,{restore=false,raw=read(saveKey)}={}) {
     game=run;
+    writtenCheckpoint=run.tutorial?null:raw;
+    ownsCheckpoint=restore;
+    saveAfter=run.t+SAVE_INTERVAL;
+    if(!restore) saveCheckpoint();
+    $('resume-error').hidden=true;
     backlog=0;
     seen={...game.flags};
-    paused=false;
+    paused=restore&&game.stage==='playing';
+    criticalHealth=false;
     detail=null;
     lastAlert=null;
     lastNotice=null;
@@ -4783,11 +5125,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     clearInput();
     last=performance.now();
     draw();
+    if(restore) return;
     tone('start');
     focusArena();
+    if(window.matchMedia('(max-width:690px)').matches) $('field').scrollIntoView({block:'nearest'});
   }
-  function lobby() {
-    if(game) storeRecord();
+  function lobby(keepSave=false) {
+    if(game&&(!keepSave||game.endless)) storeRecord();
+    if(!keepSave&&!game?.tutorial) clearCheckpoint();
+    writtenCheckpoint=null;
+    ownsCheckpoint=false;
+    checkpoint=RunState.read(read(saveKey));
     game=null;
     faction=null;
     paused=false;
@@ -4797,16 +5145,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     clearInput();
     draw();
     announce('');
-    $('faction-title').focus({preventScroll:true});
+    $(keepSave?'resume-run':'faction-title').focus({preventScroll:true});
+    window.scrollTo(0,0);
   }
   function pause(value) {
     if(!game||game.stage!=='playing') return;
     paused=value;
+    if(paused) saveCheckpoint();
     clearInput();
     draw();
     if(!paused) focusArena();
   }
-  function isPlaying() {return game?.stage==='playing'&&!paused&&!guide.open;}
+  function isPlaying() {return game?.stage==='playing'&&!paused&&!guide.open&&!settingsDialog.open;}
   function movement() {
     let x=pointer?.x??0,y=pointer?.y??0;
     const up=down.has('w')||down.has('arrowup');
@@ -4849,6 +5199,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       else if(now-lastTone>85&&game.flags.hits!==seen.hits) {tone('hit');lastTone=now;}
       else if(now-lastTone>170&&game.flags.loot!==seen.loot) {tone('loot');lastTone=now;}
       seen={...game.flags};
+      if(game.stage!==before||game.t>=saveAfter) {
+        if(RunState.canSave(game)&&!saveCheckpoint()) saveAfter=game.t+SAVE_INTERVAL;
+      }
       if(game.stage!==before) {
         clearInput();
         draw();
@@ -4865,6 +5218,29 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
 
   canvas.tabIndex=-1;
   $('start').addEventListener('click',start);
+  $('resume-run').addEventListener('click',resumeRun);
+  $('confirm-start').addEventListener('click',()=>{
+    replaceDialog.close();
+    beginSelectedRun();
+  });
+  $('focus-view').addEventListener('click',toggleFocus);
+  $('open-settings').addEventListener('click',openSettings);
+  $('settings-sound').addEventListener('change',event=>setSound(event.target.checked));
+  for(const [id,key] of Object.entries(settingInputs)) {
+    const input=$(id);
+    function updateSetting() {
+      preferences[key]=input.type==='checkbox'?input.checked:Number(input.value);
+      write(settingsKey,JSON.stringify(preferences));
+      applyPreferences();
+      settingsUI();
+      if(game) Art.render(ctx,game);
+    }
+    input.addEventListener('input',updateSetting);
+    if(id==='effects-volume') input.addEventListener('change',()=>tone('select'));
+  }
+  settingsDialog.addEventListener('close',()=>{
+    if(!overlay.hidden) dialog.focus({preventScroll:true});
+  });
   for(const button of $('mode-picker').children) button.addEventListener('click',()=>{
     playMode=button.dataset.mode;
     announce(playMode==='endless'?'Endless mode selected.':'Campaign mode selected.');
@@ -4888,12 +5264,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   $('pause').addEventListener('click',()=>pause(!paused));
   $('dash').addEventListener('click',dodge);
   rallyButton.addEventListener('click',rallySquad);
-  $('sound').addEventListener('click',()=>{
-    sound=!sound;
-    write(soundKey,sound?'on':'off');
-    soundUI();
-    tone('select');
-  });
+  $('sound').addEventListener('click',()=>setSound(!sound));
   $('help').addEventListener('click',()=>{
     resumeFromGuide=isPlaying();
     if(resumeFromGuide) pause(true);
@@ -4930,7 +5301,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     stick.hidden=true;
   });
   document.addEventListener('keydown',event=>{
-    if(guide.open||event.metaKey||event.altKey||event.ctrlKey||!game) return;
+    if(guide.open||settingsDialog.open||replaceDialog.open||event.metaKey||event.altKey||event.ctrlKey||!game) return;
     const key=event.key.toLowerCase();
     if(key==='escape'&&game.stage==='playing'&&!event.repeat) {
       event.preventDefault();
@@ -4941,6 +5312,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     } else if(game.stage==='choice'&&key==='r'&&!event.repeat) {
       event.preventDefault();
       rerollChoices();
+    } else if(isPlaying()&&key==='f'&&!event.repeat) {
+      event.preventDefault();
+      toggleFocus();
     } else if(isPlaying()&&key==='q'&&!event.repeat) {
       event.preventDefault();
       rallySquad();
@@ -4955,6 +5329,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   document.addEventListener('keyup',event=>down.delete(event.key.toLowerCase()));
   window.addEventListener('blur',clearInput);
   window.addEventListener('storage',event=>{
+    if(event.key===saveKey||event.key===null) {
+      checkpoint=RunState.read(read(saveKey));
+      resumeUI();
+    }
+    if(event.key===settingsKey||event.key===soundKey||event.key===null) {
+      preferences=readPreferences();
+      sound=read(soundKey)==='on';
+      applyPreferences();
+      soundUI();
+      settingsUI();
+      if(game) Art.render(ctx,game);
+    }
     if(event.key&&!difficultyModes.some(mode=>E.CHAPTERS.some((_,i)=>
       event.key===chapterRecordKey(i,mode)||event.key===endlessRecordKey(mode,i)))) return;
     records=readRecords();
@@ -4962,15 +5348,21 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(!game) draw();
   });
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&game?.endless) saveEndlessRecord();
-    if(document.hidden&&isPlaying()) pause(true);
+    if(!document.hidden) return;
+    if(isPlaying()) pause(true);
+    else saveCheckpoint();
+    if(game?.endless) saveEndlessRecord();
   });
-  window.addEventListener('pagehide',()=>{if(game?.endless) saveEndlessRecord();});
+  window.addEventListener('pagehide',()=>{
+    saveCheckpoint();
+    if(game?.endless) saveEndlessRecord();
+  });
 
   chapterButtons();
   difficultyButtons();
   factionButtons();
   heroButtons();
+  applyPreferences();
   soundUI();
   showRecord();
   draw();

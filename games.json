@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-survivors",
+    "title": "Rift Survivors",
+    "description": "Lead three companies through six maps and their commander fights, or chase records in Endless. Resume your run between sessions, switch to Focus View, and tune the audio and visuals.",
+    "emoji": "⚔️",
+    "tags": [
+      "Action",
+      "Survival",
+      "Roguelite"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
     "slug": "rift-vanguard",
     "title": "Rift Vanguard",
     "description": "Fight for the Ash Crown across 37 regions. Link your supply depots and deploy armies across bridges and passes. Defend your garrisons when rivals counterattack.",
@@ -20,18 +32,6 @@
       "动作",
       "战役",
       "策略"
-    ],
-    "updatedAt": "2026-12-04"
-  },
-  {
-    "slug": "rift-survivors",
-    "title": "Rift Survivors",
-    "description": "Lead three companies through six campaign maps. Defend supply wagons, read traps and attack markings, and master six distinct commander fights. Choose any map in Endless Mode and set new records.",
-    "emoji": "⚔️",
-    "tags": [
-      "Action",
-      "Survival",
-      "Roguelite"
     ],
     "updatedAt": "2026-12-04"
   },
