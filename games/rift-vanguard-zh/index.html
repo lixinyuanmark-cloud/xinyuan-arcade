@@ -2121,7 +2121,7 @@ function commanderCombat(actor, enemies, dt) {
   for (const enemy of enemies) {
     if (enemy.hp <= 0) continue;
     const gap = distance(actor, enemy);
-    const onOtherFront = assigned && enemy.type !== "boss" && enemy.front !== actor.front;
+    const onOtherFront = assigned && enemy !== state.core && enemy.type !== "boss" && enemy.front !== actor.front;
     if (gap >= distanceToTarget || (holding && distance(enemy, state.rally) >= range + 37)
       || (onOtherFront && gap >= 67)
       || !traversable(actor, enemy, state.navigation.spans, state.blockers)) continue;
@@ -2324,6 +2324,7 @@ function updateTower(dt, tower = state.tower) {
   if (tower.cooldown > 0) return;
   const candidates = state.units.filter((unit) => unit.team === (friendly ? "enemy" : "ally")
     && bossCanFight(unit) && towerCanAim(tower, unit));
+  if (friendly && coreVulnerable() && towerCanAim(tower, state.core)) candidates.push(state.core);
   const priorityHero = !friendly && distance(tower, player) < TOWER.priority && towerCanAim(tower, player);
   const fallbackHero = !friendly && towerCanAim(tower, player) ? player : null;
   const target = priorityHero ? player : nearest(tower, candidates, TOWER.range) ?? fallbackHero;
@@ -2334,6 +2335,10 @@ function updateTower(dt, tower = state.tower) {
 }
 
 function applyTowerDamage(target, friendly) {
+  if (target === state.core) {
+    if (friendly) hitUnit(target, 33, 0, false, towerColor(true));
+    return;
+  }
   const damage = target.type === "boss" ? 24
     : target.type === "soldier" ? friendly ? 49 : 46
     : friendly ? 33 : 57;
@@ -4978,6 +4983,20 @@ function campaignTargets(team) {
   return units;
 }
 
+function coreVulnerable() {
+  return state.stage === 2 && state.core?.hp > 0;
+}
+
+function damageCore(power, color) {
+  if (!coreVulnerable() || power <= 0) return false;
+  const { core } = state;
+  core.hp = Math.max(0, core.hp - power);
+  core.flash = .2;
+  impact(core, power, color, true);
+  if (core.hp === 0) state.stage = 3;
+  return true;
+}
+
 function unlockCore(message) {
   state.stage = 2;
   log(message);
@@ -5143,14 +5162,9 @@ function use(action, target) {
         }
         continue;
       }
-      const damage = Math.round(strike.power * (0.75 + state.level * 0.055));
-      target.hp = Math.max(0, target.hp - damage);
-      target.flash = 0.2;
-      impact(target, damage, strike.color, true);
-      hits++;
-      if (target.hp === 0) {
-        state.stage = 3;
-        won = true;
+      if (damageCore(Math.round(strike.power * (0.75 + state.level * 0.055)), strike.color)) {
+        hits++;
+        won = state.stage === 3;
       }
     } else {
       const boss = target.type === "boss";
@@ -5182,6 +5196,10 @@ function registerHits(hits, charge) {
 }
 
 function hitUnit(target, power, stun, heroKill, color) {
+  if (target === state.core) {
+    if (damageCore(power, color ?? colors.ally) && state.stage === 3) finish(true);
+    return;
+  }
   if (target.hp <= 0 || power <= 0) return;
   power *= (target.profile?.armor ?? 1) * factionOrderFactor(target, "armor");
   target.hp = Math.max(0, target.hp - power);
@@ -5291,6 +5309,7 @@ function advanceSoldiers(dt) {
   const hostiles = state.custom ? skirmishTargets("enemy") : campaignTargets("enemy");
   const defenderTargets = state.operation ? [p, ...friendlies] : friendlies;
   const alliesTargets = hostiles.filter(bossCanFight);
+  if (coreVulnerable()) alliesTargets.push(state.core);
   const heldTargets = state.rally ? alliesTargets.filter((enemy) => distance(enemy, state.rally) < 124) : alliesTargets;
   const playerLane = laneAt(p);
   for (const actor of active) {
