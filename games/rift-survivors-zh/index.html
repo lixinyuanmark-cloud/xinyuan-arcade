@@ -593,7 +593,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div><dt>友军补给车</dt><dd>每条战线的补给站会自动发车。送达后增加 6 箱补给，附近伤兵每次消耗 1 箱回复最多 20 点生命。守住运输路线，避免补给车被敌军击毁。</dd></div>
       <div><dt>集结与增援</dt><dd>五名卫队成员跟随英雄。按 Q 或点击「集结」召回卫队，为所有存活友军回复 22 点生命，并短暂加快攻击。连队会留在各自的战线。倒下的友军 16 秒后归队，友军击杀也会掉落经验。</dd></div>
       <div><dt>指挥技能</dt><dd>升级可学习列阵护盾、战地救护和连弦齐射，5 级优先出现。它们占用主动技能栏，满足条件时自动施放，也能搭配装备进化。</dd></div>
-      <div><dt>升级与出装</dt><dd>收集经验碎片，升级时三选一，每局可重掷两次。最多携带 6 项主动技能、6 件装备和 3 项被动。主动技能最高 5 级，装备和被动最高 3 级。升到 3 级时会出现被动选项。</dd></div>
+      <div><dt>升级与出装</dt><dd>收集经验碎片，升级时三选一，每局可重掷两次。最多携带 6 项主动技能、6 件装备和 3 项被动。主动技能、装备和被动最高都为 5 级。升到 3 级时会出现被动选项。</dd></div>
       <div><dt>技能进化</dt><dd>点开出装栏查看进化搭配。派系技能各有两件可搭配的装备，拥有其中一件即可。技能满级并满足搭配条件后，升级或开启精英旗兵掉落的宝匣就有机会进化。</dd></div>
       <div><dt>关卡与首领</dt><dd>撑到本关时间上限，击败首领后解锁下一关。每一关都从 1 级开始，可以重新选择英雄与出装。</dd></div>
     </dl>
@@ -615,6 +615,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120, ENDLESS_RAMP_TIME=150;
   const ENDLESS_DAMAGE_MULTIPLIER=.8;
   const SKILL_LIMIT=6, GEAR_LIMIT=6, PASSIVE_LIMIT=3;
+  const MAX_UPGRADE_LEVEL=5;
   const DIFFICULTIES={
     relaxed:{name:'休闲',desc:'英雄生命更高，敌军更少、伤害更低',heroHp:1.18,enemyHp:.86,bossHp:.82,enemyDamage:.76,spawnInterval:1.18,assaultSize:.78},
     standard:{name:'标准',desc:'完整的战斗节奏',heroHp:1,enemyHp:1,bossHp:1,enemyDamage:1,spawnInterval:1,assaultSize:1},
@@ -2198,18 +2199,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     for(const [key, skill] of Object.entries(SKILLS)) {
       if(skill.faction&&skill.faction!==g.faction) continue;
       const have=p.skills[key];
-      if(have?.level===5&&!have.evolved&&evolutionGear(skill).some(key=>p.gear[key])) pool.push({kind:'evolve',key});
-      if(have ? have.level<5 : opened) pool.push({kind:'skill',key});
+      if(have?.level===MAX_UPGRADE_LEVEL&&!have.evolved&&evolutionGear(skill).some(key=>p.gear[key])) pool.push({kind:'evolve',key});
+      if(have ? have.level<MAX_UPGRADE_LEVEL : opened) pool.push({kind:'skill',key});
     }
     const gearOpen=Object.keys(p.gear).length<GEAR_LIMIT;
     for(const key of Object.keys(GEAR)) {
       const rank=p.gear[key];
-      if(rank?rank<3:gearOpen) pool.push({kind:'gear',key});
+      if(rank?rank<MAX_UPGRADE_LEVEL:gearOpen) pool.push({kind:'gear',key});
     }
     const passiveOpen=Object.keys(p.passives).length<PASSIVE_LIMIT;
     for(const key of Object.keys(PASSIVES)) {
       const rank=p.passives[key];
-      if(rank?rank<3:passiveOpen) pool.push({kind:'passive',key});
+      if(rank?rank<MAX_UPGRADE_LEVEL:passiveOpen) pool.push({kind:'passive',key});
     }
     return pool;
   }
