@@ -75,6 +75,35 @@ h1, h2, h3, p { margin: 0; }
 .battle-banner:not(:empty) { background: linear-gradient(90deg,transparent,#16150bc9 18%,#16150bc9 82%,transparent); padding: 7px 28px; }
 .mission-status { position: absolute; z-index: 1; inset: 8px auto auto 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); padding: 5px 9px; border: 1px solid #9b8055; border-radius: 4px; background: #14180eeb; color: #f4deb0; font-size: clamp(10px, 1.5vw, 13px); font-weight: 700; text-align: center; pointer-events: none; }
 .mission-status:not([hidden]) + .battle-banner { top: 22%; }
+.encounter-hud {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: min(390px, 54%);
+  display: grid;
+  gap: 5px;
+  pointer-events: none;
+}
+.encounter-row {
+  padding: 6px 9px;
+  border: 1px solid #a55d45;
+  border-radius: 4px;
+  background: #201713f2;
+  box-shadow: 0 2px 9px #10100994;
+}
+.encounter-row > div:first-child, .encounter-cast { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.encounter-name { color: #ffe2c9; font: 760 clamp(11px,1.42vw,15px)/1.2 system-ui, sans-serif; }
+.encounter-percent { color: #f7c5ac; font: 700 11px/1 ui-monospace, monospace; white-space: nowrap; }
+.encounter-hud progress { display: block; appearance: none; width: 100%; height: 5px; border: 0; border-radius: 2px; overflow: hidden; background: #5d3329; }
+.encounter-health { margin-top: 5px; color: #f39672; }
+.encounter-hud progress::-webkit-progress-bar { background: transparent; }
+.encounter-hud progress::-webkit-progress-value { background: currentColor; }
+.encounter-hud progress::-moz-progress-bar { background: currentColor; }
+.encounter-cast { margin-top: 4px; width: 100%; color: #ffd88e; font-size: 11px; font-weight: 650; }
+.encounter-cast progress { flex: 0 0 33%; height: 3px; color: #ffd27a; }
+.encounter-hud[hidden], .encounter-row[hidden], .encounter-cast[hidden] { display: none; }
 .touch-help { display: none; }
 .hero-hud { display: grid; grid-template-columns: minmax(155px, 1fr) auto minmax(110px, .64fr); align-items: center; gap: clamp(10px, 2.4vw, 35px); min-height: 112px; padding: 13px clamp(12px, 2vw, 23px); border-top: 1px solid #605032; background: radial-gradient(ellipse at 45% 0,#2b291b,transparent 65%), #1a1b15; }
 .hero-vitals { display: flex; gap: 13px; align-items: center; min-width: 0; }
@@ -151,8 +180,6 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .keys dd, .keys dt { margin: 0; }
 .dialog-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
 .dialog-actions .plain { min-height: 43px; }
-.results { display: flex; gap: 23px; margin: 21px 0 0; font-size: 13px; color: #c7b594; }
-.results strong { display: block; margin-bottom: 3px; color: #f5d092; font: 800 25px/1 ui-monospace,monospace; }
 
 @media (max-width: 1130px) {
   .shell { padding-inline: 23px; gap: 15px; grid-template-columns: minmax(0, 1fr) 245px; }
@@ -531,6 +558,28 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .result-medal > strong { display: grid; place-items: center; height: 60px; width: 60px; border-radius: 6px; border: 1px solid #aa8050; background: #3d2f19; color: #ffd892; font: 860 40px/1 ui-monospace,monospace; box-shadow: inset 0 0 10px #a6774940; }
 .result-medal span { display: block; font-size: 14px; font-weight: 720; color: #f0d7a7; }
 .result-medal small { display: block; margin-top: 4px; color: #c7bca1; line-height: 1.35; font-size: 12px; }
+.dialog.battle-report { width: min(540px, calc(100% - 24px)); }
+.result-medal[data-rank="A"] { border-color: #84735d; background: linear-gradient(100deg,#49392a,#211e18); }
+.result-medal[data-rank="A"] > strong { border-color: #a98c71; color: #f6d6ac; background: #433226; }
+.result-medal[data-rank="B"] { border-color: #6f7164; background: linear-gradient(100deg,#383a31,#202118); }
+.result-medal[data-rank="B"] > strong { border-color: #7c806d; color: #d7ddc6; background: #32382d; }
+.battle-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 13px 0 0; }
+.battle-stats > div { display: flex; flex-direction: column-reverse; gap: 5px; padding: 9px 10px; border: 1px solid #484233; border-radius: 4px; background: #161913; }
+.battle-stats dt { color: #c8bea5; font-size: 11px; line-height: 1.25; }
+.battle-stats dd { margin: 0; color: #f7dba2; font: 760 19px/1.15 ui-monospace, monospace; }
+.rank-goals { margin-top: 12px; border: 1px solid #5d543b; border-radius: 4px; background: #1a1e16; }
+.rank-goals summary { min-height: 35px; padding: 8px 10px; cursor: pointer; color: #efdab0; font-size: 13px; font-weight: 720; }
+.rank-goals ul { list-style: none; padding: 0 10px 5px; margin: 0; }
+.rank-goals li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; min-height: 27px; border-top: 1px solid #3f3c31; color: #ded2ba; font-size: 12px; }
+.rank-goals li strong { color: #f1d8b0; font: 630 11px/1.2 ui-monospace, monospace; white-space: nowrap; }
+.rank-check { width: 15px; color: #f0af84; font-size: 15px; font-weight: 800; }
+[data-met="true"] .rank-check { color: #a9e4ad; }
+@media (max-width: 420px) {
+  .battle-report .dialog-inner { padding: 18px 14px; }
+  .battle-stats > div { padding: 7px; }
+  .battle-stats dd { font-size: 16px; }
+  .rank-goals li { font-size: 11px; }
+}
 @media (max-width: 620px) {
   .title-screen { min-height: max(580px,calc(100svh - 60px)); align-items: end; }
   .title-content { padding: 46px 24px 58px; }
@@ -590,7 +639,9 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 }
 
 @media (max-width: 525px) {
-  .mast-inner .brand { flex-shrink: 0; }
+  .mast-inner .brand { min-width: 0; }
+  .mast-inner .brand h1 { overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { flex-shrink: 0; }
   .mast-inner .brand h1, .mast-inner .brand-en, .header-actions .plain { white-space: nowrap; }
   .header-actions .plain { padding-inline: 6px; }
 }
@@ -598,12 +649,6 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
   #sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #sound { min-width: 32px; }
 }
-@media (max-width: 350px) {
-  .header-actions #help .question { display: inline-grid; place-items:center; }
-  .header-actions #help .question + span { position: absolute; width: 1px; height: 1px; overflow:hidden; clip-path: inset(50%); }
-  #help { min-width: 32px; }
-}
-
 button.minimap-wrap { min-width: 0; padding: 0; display: block; }
 button.minimap-wrap:hover { border-color: #b09663; }
 .minimap-open-text { position: absolute; top: 6px; left: 7px; background: #151c16e0; color: #f0d9a9; border: 1px solid #847151; font-size: 11px; border-radius: 3px; padding: 2px 5px; white-space: nowrap; }
@@ -655,12 +700,19 @@ button.minimap-wrap:hover { border-color: #b09663; }
   .shell { grid-template-columns: minmax(0,1fr) minmax(323px, min(30%, 352px)); }
 }
 @media (max-width: 865px) {
+  .encounter-hud { left: 8px; bottom: 12px; transform: none; width: min(350px, calc(100% - clamp(115px, 27vw, 174px) - 23px)); }
   .arena.live .compact-overview { display: block; position: absolute; bottom: 10px; right: 10px; z-index: 2; padding: 0; width: clamp(115px, 27vw, 174px); aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #9c967b; border-radius: 4px; background: #101a19; box-shadow: 0 2px 10px #0b0e0bc2; }
   #compact-map { display: block; width: 100%; height: 100%; }
   .intel .situation { grid-column: 1/-1; }
 }
 @media (max-width: 525px) {
+  .encounter-hud { bottom: 7px; }
+  .encounter-row { padding: 5px 7px; }
+  .encounter-cast { font-size: 10px; }
   .arena.live .compact-overview { right: 6px; bottom: 6px; }
+}
+@media (max-width: 865px) and (pointer: coarse) {
+  .encounter-hud { bottom: 26px; }
 }
 
 .cover-tutorial { border-color: #8d7950; color: #ffdf9e; }
@@ -812,12 +864,15 @@ button.minimap-wrap:hover { border-color: #b09663; }
   .ability small { font-size: 10px; }
   .front-tray > button { flex: 0 1 auto; }
   .atlas-front strong { overflow-wrap: anywhere; }
+  .header-actions #help .question { display: inline-grid; place-items: center; }
   .header-actions #help .question + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #help { min-width: 32px; }
 }
 @media (max-width: 400px) {
   .brand-mark { display: none; }
   .header-actions #hero-select .hero-symbol + span, .header-actions #settings > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .header-actions #settings span[aria-hidden] { display: inline; color: var(--gold); }
+  #settings { min-width: 32px; }
 }
 </style>
 </head>
@@ -1002,6 +1057,18 @@ button.minimap-wrap:hover { border-color: #b09663; }
           <div class="start-hint">Press <kbd>Enter</kbd> to Start</div>
         </div>
         <button type="button" id="map-inset-open" class="compact-overview" aria-label="Open the full battlefield map"><canvas id="compact-map" aria-hidden="true"></canvas></button>
+        <section class="encounter-hud" id="encounter-hud" aria-label="Encounter Status" hidden>
+          <div class="encounter-row" id="encounter-primary">
+            <div><strong class="encounter-name"></strong><span class="encounter-percent" aria-hidden="true"></span></div>
+            <progress class="encounter-health" max="100" value="0"></progress>
+            <div class="encounter-cast" hidden><span></span><progress max="100" value="0" aria-label="Attack Windup"></progress></div>
+          </div>
+          <div class="encounter-row" id="encounter-secondary" hidden>
+            <div><strong class="encounter-name"></strong><span class="encounter-percent" aria-hidden="true"></span></div>
+            <progress class="encounter-health" max="100" value="0"></progress>
+            <div class="encounter-cast" hidden><span></span><progress max="100" value="0" aria-label="Attack Windup"></progress></div>
+          </div>
+        </section>
         <div class="terrain-status" id="terrain-status" aria-live="polite"></div>
         <div class="touch-help">Drag to Move · Tap to Attack</div>
       </div>
@@ -2689,6 +2756,9 @@ function updateTower(dt, tower = state.tower) {
     const bolt = tower.bolt;
     tower.bolt = null;
     ripple(bolt, towerColor(friendly), 32, .31);
+    if (!friendly && bolt.target === player) {
+      rewardPerfectDodge((point) => distance(point, bolt) < 40 && clearPath(tower, point, 3));
+    }
     if (bolt.target.hp > 0 && distance(bolt.target, bolt) < 40 && clearPath(tower, bolt.target, 3)) {
       if (bolt.target === player) hitPlayer(71, tower);
       else applyTowerDamage(bolt.target, friendly);
@@ -2984,19 +3054,26 @@ function factionPicker() {
 function rateBattle(record = true) {
   const mission = MISSIONS[state.battle.id];
   const survivors = state.officers.filter((officer) => officer.hp > 0).length;
-  const quick = state.elapsed <= mission.rankTime * 1.24 * (state.difficultyId === "veteran" ? 1.17 : 1);
-  const contribution = state.knockouts >= mission.rankKills;
-  const losses = state.damageTaken / state.hero.max;
-  const preserved = survivors >= Math.ceil(state.officers.length * 2 / 3);
-  const rank = quick && contribution && preserved && losses <= 1 ? "S"
-    : Number(quick) + Number(contribution) + Number(survivors > 0) + Number(losses <= 1.35) >= 3 ? "A" : "B";
-  if (!record) return { rank, fastest: false, survivors };
+  const targets = {
+    time: mission.rankTime * 1.24 * (state.difficultyId === "veteran" ? 1.17 : 1),
+    knockouts: mission.rankKills,
+    survivors: Math.ceil(state.officers.length * 2 / 3),
+    damage: state.hero.max
+  };
+  const quick = state.elapsed <= targets.time;
+  const contribution = state.knockouts >= targets.knockouts;
+  const preserved = survivors >= targets.survivors;
+  const unhurt = state.damageTaken <= targets.damage;
+  const rank = quick && contribution && preserved && unhurt ? "S"
+    : Number(quick) + Number(contribution) + Number(survivors > 0) + Number(state.damageTaken / targets.damage <= 1.35) >= 3 ? "A" : "B";
+  const result = { rank, fastest: false, survivors, targets, met: [quick, contribution, preserved, unhurt] };
+  if (!record) return result;
   const table = save.records[state.difficultyId] ??= {};
   const previous = table[state.battle.id];
-  const fastest = !previous || state.elapsed < previous.time;
+  result.fastest = !previous || state.elapsed < previous.time;
   const topRank = !previous || RANKS[rank] > RANKS[previous.rank] ? rank : previous.rank;
-  table[state.battle.id] = { rank: topRank, time: fastest ? state.elapsed : previous.time };
-  return { rank, fastest, survivors };
+  table[state.battle.id] = { rank: topRank, time: result.fastest ? state.elapsed : previous.time };
+  return result;
 }
 
 function setView(view, tutorialHero = null, customSetup = null) {
@@ -3198,6 +3275,9 @@ function tickEncounterCast(actor, friendlies, dt) {
     tone("impact");
   } else tone("tower");
   const p = state.player;
+  if (!hazard.caster) {
+    rewardPerfectDodge((point) => inStrike(point, hazard) && clearPath(hazard.source, point, 1));
+  }
   if (inStrike(p, hazard) && clearPath(hazard.source, p, 1)) {
     const previous = p.hp;
     hitPlayer(hazard.damage, hazard.source);
@@ -3285,6 +3365,7 @@ const SOUND_CUES = {
   hit: [156, 56, .14, "triangle", .114, .055],
   heavy: [124, 39, .23, "sine", .181, .17],
   dodge: [260, 731, .17, "sine", .037, .095],
+  perfect: [392, 784, .25, "triangle", .057, 0],
   rage: [158, 41, .52, "sawtooth", .082, .22],
   impact: [89, 34, .37, "sine", .18, .19],
   tower: [427, 112, .22, "triangle", .056, .081],
@@ -3292,6 +3373,11 @@ const SOUND_CUES = {
   warning: [190, 258, .24, "triangle", .043, 0],
   victory: [330, 660, .60, "triangle", .084, 0],
   defeat: [184, 78, .55, "sine", .092, .025]
+};
+
+const AMBIENCE_ROOTS = {
+  dusk: 55, snow: 49, thorn: 58.27, ember: 43.65,
+  counterattack: 49, ashcrown: 46.25, stormglass: 51.91, gloamwood: 58.27, cinderwatch: 43.65
 };
 
 async function enableAudio() {
@@ -3363,9 +3449,9 @@ function playGameSound(type) {
 
 function updateSoundscape() {
   if (!soundOn || !audio || audio.state !== "running" || document.hidden || audio.currentTime < nextAmbience) return;
-  const notes = [55, 49, 58.27, 43.65];
-  const theme = activeView === "title" ? 55 : notes[selectedBattle];
-  const active = state.mode === "playing" && !ui.dialog.open;
+  const battle = activeView === "battle";
+  const theme = (battle ? AMBIENCE_ROOTS[state.battle.id] : undefined) ?? 55;
+  const active = battle && state.mode === "playing" && !ui.dialog.open;
   const root = theme * (ambientStep++ % 4 === 3 ? 1.188 : 1);
   const time = audio.currentTime + .027;
   nextAmbience = audio.currentTime + (active ? 2.55 : 3.35);
@@ -5052,6 +5138,7 @@ const ui = Object.fromEntries(
     "world-settings", "practice-complete", "practice-world", "practice-world-progress", "practice-world-title", "practice-world-description",
     "practice-battle", "practice-battle-progress", "practice-battle-title", "practice-battle-description",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
+    "encounter-hud", "encounter-primary", "encounter-secondary",
     "title-tutorial", "lesson-count", "lesson-meter", "lesson-title", "lesson-instruction", "lesson-keys",
     "tutorial-cue", "tutorial-cue-title", "tutorial-cue-note", "title-skirmish", "skirmish-screen", "skirmish-start",
     "skirmish-back", "skirmish-battle", "skirmish-hero", "skirmish-undo", "skirmish-clear", "skirmish-feedback",
@@ -5132,6 +5219,8 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const roadY = (x, battleId = state.battle.id) => mainLaneY(x, battleId);
 const distance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / 0.78);
 const SUPPLY_REACH = 37;
+const PERFECT_DODGE_WINDOW = .23;
+const PERFECT_DODGE_FURY = 15;
 const formatTime = (time) => String(Math.floor(time / 60)).padStart(2, "0") + ":" + String(Math.floor(time % 60)).padStart(2, "0");
 let state;
 let preferredFront = "main";
@@ -5213,12 +5302,14 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
     casterAt: 0, damageTaken: 0, hitstop: 0, result: null, blockers: terrain.filter((feature) => feature.kind === "rock"),
     avoidance: terrain.filter((feature) => feature.kind === "rock" || feature.kind === "lava"),
     order: "advance", rally: null, lavaAt: 0, allyHolding: false, iceField: null, elapsed: 0, stage: custom || operation?.defensive ? 1 : 0, capture: 0, hold: 0, reinforcements: 5, alliedReinforcements: 5,
-    fissure: null, nextFissure: operation?.defensive ? 8 : 0, knockouts: 0, fury: 0, chain: 0, bestChain: 0, chainTimer: 0, level: 1,
+    fissure: null, nextFissure: operation?.defensive ? 8 : 0, knockouts: 0, alliedKnockouts: 0, perfectDodges: 0,
+    fury: 0, chain: 0, bestChain: 0, chainTimer: 0, level: 1,
     defense: !custom && battle.assaults ? { index: 0, nextAt: operation?.defensive ? 5 : 0, units: [] } : null, failure: null,
     fx: [], drops: [], bannerTime: 0, dormantNotice: -10, shake: 0,
     camera: cameraTarget({ x: startX, y: startY }, training),
     player: { x: startX, y: startY, hp: hero.max, max: hero.max, facing: 1, angle: -0.33, combo: 0, vx: 0, vy: 0,
-      comboTime: 0, attack: 0, queued: null, invulnerable: 0, dodge: 0, dash: 0, signature: 0, guard: 0, chill: 0, queuedUntil: 0, queuedTarget: null, flash: 0, lastHit: -10, walking: false },
+      comboTime: 0, attack: 0, queued: null, invulnerable: 0, dodge: 0, dodgeOrigin: null, dash: 0, signature: 0, guard: 0,
+      chill: 0, queuedUntil: 0, queuedTarget: null, flash: 0, lastHit: -10, walking: false },
     tower: custom ? null : { x: crossroads.x, y: crossroads.y, cooldown: .25, aim: null, bolt: null, id: "tower" },
     core: throne && !custom ? { x: throne.x, y: throne.y, hp: battle.coreHp, max: battle.coreHp, flash: 0, id: "core" } : null,
     units: [], towers: [], captain: null, bosses: [], officers: [], drill: training ? {} : null, custom
@@ -5445,6 +5536,7 @@ function begin() {
   }
   void enableAudio();
   reset("playing");
+  resize();
   announce(state.operation?.defensive ? state.battle.objectives[1][0] : "Advance · " + state.battle.objectives[0][0], 2.5);
   tone("start");
 }
@@ -5491,6 +5583,7 @@ function use(action, target) {
     p.dodge = hero.evade;
     p.dash = 0.2;
     p.invulnerable = 0.36;
+    p.dodgeOrigin = { x: p.x, y: p.y, expires: state.elapsed + PERFECT_DODGE_WINDOW };
     p.attack = 0;
     p.queued = null;
     p.queuedTarget = null;
@@ -5638,6 +5731,7 @@ function hitUnit(target, power, stun, heroKill, color) {
     return;
   }
   target.fall = 0.52;
+  if (!heroKill && target.team === "enemy" && !target.id && !target.trainingDummy) state.alliedKnockouts++;
   if (heroKill && target.team === "enemy" && !target.id) {
     state.knockouts++;
     const rank = 1 + [10, 24, 42].filter((threshold) => state.knockouts >= threshold).length;
@@ -5676,6 +5770,20 @@ function hitUnit(target, power, stun, heroKill, color) {
   } else if (target.team === "enemy" && heroKill && state.knockouts % 9 === 0) {
     state.drops.push({ x: target.x, y: target.y, heal: 93 });
   }
+}
+
+function rewardPerfectDodge(threatens) {
+  const p = state.player;
+  const origin = p.dodgeOrigin;
+  if (!origin || state.elapsed > origin.expires || (!threatens(origin) && !threatens(p))) return;
+  p.dodgeOrigin = null;
+  state.perfectDodges++;
+  const gain = Math.min(PERFECT_DODGE_FURY, 100 - state.fury);
+  state.fury += gain;
+  const color = "#a3ffd9";
+  ripple(p, color, 73, .42);
+  impact(p, gain ? "Perfect Dodge · +" + gain + " Fury" : "Perfect Dodge", color, true);
+  tone("perfect");
 }
 
 function hitPlayer(power, source) {
@@ -6073,6 +6181,7 @@ function updateFissure(dt) {
       const fissure = state.fissure;
       state.fissure = null;
       ripple(fissure, "#f59b61", fissure.radius, 0.56);
+      rewardPerfectDodge((point) => distance(point, fissure) < fissure.radius);
       if (distance(p, fissure) < fissure.radius) hitPlayer(113, fissure);
       tone("impact");
     }
@@ -6558,6 +6667,41 @@ function drawMap() {
   if (insetMap.width > 1 && insetMap.height > 1) drawTacticalMap(insetCtx, insetMap, { compact: true });
 }
 
+function updateEncounterHud() {
+  const panel = ui["encounter-hud"];
+  const { player, captain, core, bosses, mode, stage, drill, custom } = state;
+  const nearby = (target) => target?.hp > 0 && distance(player, target) <= 345;
+  let targets = [];
+  if (mode === "playing" && !drill && !custom) {
+    if (stage === 0 && nearby(captain)) targets = [captain];
+    else if (stage === 2 && nearby(core)) targets = [core];
+    else targets = bosses.filter((boss) => nearby(boss) && bossCanFight(boss));
+  }
+  panel.hidden = targets.length === 0;
+  if (panel.hidden) return;
+  for (const [index, row] of [ui["encounter-primary"], ui["encounter-secondary"]].entries()) {
+    const target = targets[index];
+    row.hidden = !target;
+    if (!target) continue;
+    const name = target.name ?? state.battle.core;
+    const health = Math.ceil(target.hp / target.max * 100);
+    const windup = target.hazard;
+    const label = row.querySelector(".encounter-name");
+    if (label.textContent !== name) label.textContent = name;
+    row.querySelector(".encounter-percent").textContent = health + "%";
+    const bar = row.querySelector(".encounter-health");
+    bar.value = health;
+    bar.setAttribute("aria-label", name);
+    const cast = row.querySelector(".encounter-cast");
+    cast.hidden = !windup;
+    if (windup) {
+      const castName = cast.querySelector("span");
+      if (castName.textContent !== windup.name) castName.textContent = windup.name;
+      cast.querySelector("progress").value = clamp((1 - windup.time / windup.duration) * 100, 0, 100);
+    }
+  }
+}
+
 function updateHud() {
   const p = state.player;
   const fallen = state.officers.filter((officer) => officer.hp <= 0).length;
@@ -6625,6 +6769,7 @@ function updateHud() {
     shade.textContent = seconds > 0.05 ? seconds.toFixed(1) : "";
   }
   updateTacticalHud();
+  updateEncounterHud();
   if (!state.drill && !state.custom) refreshFrontControls();
   if (activeView === "battle") drawMap();
 }
@@ -6654,6 +6799,37 @@ function heroPicker(tutorial = false) {
     }).join("")}</div>`;
 }
 
+function battleDebrief() {
+  const result = state.result;
+  const stats = [
+    ["Battle Time", formatTime(state.elapsed)],
+    ["Hero KOs", state.knockouts],
+    ["Allied KOs", state.alliedKnockouts],
+    ["Best Combo", state.bestChain],
+    ["Perfect Dodges", state.perfectDodges]
+  ];
+  if (state.officers.length) {
+    const survivors = result?.survivors ?? state.officers.filter((officer) => officer.hp > 0).length;
+    stats.push(["Commanders Alive", survivors + " / " + state.officers.length]);
+  }
+  const cards = stats.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("");
+  if (!result) return `<dl class="battle-stats">${cards}</dl>`;
+  const { rank, targets, met } = result;
+  const rows = [
+    ["Clear Time", state.elapsed.toFixed(1) + " / ≤" + targets.time.toFixed(1) + " s"],
+    ["Hero KOs", state.knockouts + " / ≥" + targets.knockouts],
+    ["Commanders Alive", result.survivors + " / ≥" + targets.survivors],
+    ["Damage Taken", Math.ceil(state.damageTaken) + " / ≤" + targets.damage]
+  ].map(([label, value], index) => `<li data-met="${met[index]}"><span class="rank-check" role="img" aria-label="${met[index] ? "Target met" : "Target missed"}">${met[index] ? "✓" : "×"}</span><span>${label}</span><strong>${value}</strong></li>`).join("");
+  return `
+    <div class="result-medal" data-rank="${rank}">
+      <strong>${rank}</strong>
+      <div><span>${state.difficulty.name} Difficulty · Battle Rank</span>${result.fastest ? "<small>New best time</small>" : ""}</div>
+    </div>
+    <dl class="battle-stats">${cards}</dl>
+    <details class="rank-goals"${rank === "S" ? "" : " open"}><summary>S Rank Targets</summary><ul>${rows}</ul></details>`;
+}
+
 function showDialog(type) {
   keys.clear();
   gesture = null;
@@ -6661,6 +6837,7 @@ function showDialog(type) {
   dialogType = type;
   ui.dialog.classList.toggle("wide", type === "heroes" || type === "tutorial-heroes" || type === "factions");
   ui.dialog.classList.toggle("map-dialog", type === "map");
+  ui.dialog.classList.toggle("battle-report", resultDialogs.has(type) && type !== "tutorial-complete");
   const help = `
     <h2 id="dialog-title">How to Play</h2>
     <p>Your current objectives appear in the battlefield panel. Towers lock on before firing and support your troops once captured. Defeat the captain before capturing a tower.</p>
@@ -6669,7 +6846,7 @@ function showDialog(type) {
       <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move. You can also use the arrow keys or drag on the battlefield.</dd></div>
       <div><dt><kbd>J</kbd></dt><dd>Tap or hold for a light combo. Click the battlefield to swing in that direction.</dd></div>
       <div><dt><kbd>K</kbd></dt><dd>Use a heavy attack. After one, two, or three light attacks, it becomes a Rising Slash, Spin Slash, or Line Breaker.</dd></div>
-      <div><dt><kbd>Space</kbd></dt><dd>Dodge. Move or dodge out of red danger markers before the attack lands.</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Dodge out of red danger markers. A Perfect Dodge just before a boss strike, tower shot, or fissure lands grants up to 15 Fury.</dd></div>
       <div><dt><kbd>E</kbd></dt><dd>Use your hero's signature ability. It has its own cooldown.</dd></div>
       <div><dt><kbd>R</kbd></dt><dd>At full Fury, unleash your ultimate to strike groups of enemies and restore health.</dd></div>
       <div><dt><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></dt><dd>Order the center force to follow, advance, or hold your position. Both wings advance independently.</dd></div>
@@ -6703,7 +6880,8 @@ function showDialog(type) {
   } else if (type === "skirmish-win" || type === "skirmish-loss") {
     const won = type === "skirmish-win";
     ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${won ? "Custom Battle Victory" : "Custom Battle Defeat"}</h2>
-      <p>${won ? "All enemy commanders and towers have been defeated." : state.hero.name + " has fallen."} Time: ${formatTime(state.elapsed)}.</p>
+      <p>${won ? "All enemy commanders and towers have been defeated." : state.hero.name + " has fallen."}</p>
+      ${battleDebrief()}
       <div class="dialog-actions">
         <button type="button" class="gold-button" data-dialog-action="skirmish-edit">Back to Setup</button>
         <button type="button" class="plain" data-dialog-action="skirmish-restart">Replay This Setup</button>
@@ -6719,7 +6897,7 @@ function showDialog(type) {
       : practice && !win ? "Your practice army is ready for another attempt." : campaignWon ? "Your faction holds both rival strongholds and the Ash Crown." : win
       ? "The surviving infantry now guard this region. Its neighbors are open to your army." : "The surviving infantry returned to their original garrison.";
     ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${title}</h2><p>${summary}</p><p>${next}</p>
-      <div class="results"><span><strong>${state.knockouts}</strong>KOs</span><span><strong>${formatTime(state.elapsed)}</strong>Battle Time</span>${state.result ? `<span><strong>${state.result.rank}</strong>Battle Rank</span>` : ""}</div>
+      ${battleDebrief()}
       <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="world-return">${practice ? "Review the Practice Map" : "Campaign Map"}</button></div>`;
   } else if (type === "help") {
     ui["dialog-content"].innerHTML = help;
@@ -6737,11 +6915,8 @@ function showDialog(type) {
     const title = win ? canAdvance ? "Battle Won" : "Campaign Complete" : "Battle Lost";
     const message = canAdvance ? "Next battle: " + CAMPAIGN[selectedBattle + 1].name + "." : win
       ? state.battle.ally + " has won all " + CAMPAIGN.length + " battles." : state.failure ?? state.hero.name + " fell at " + state.battle.name + ".";
-    const record = state.result;
-    const badge = record ? `<div class="result-medal"><strong>${record.rank}</strong><div><span>${state.difficulty.name} Difficulty · Battle Rank</span>
-      <small>${record.fastest ? "New best time · " : ""}Allied commanders surviving: ${record.survivors} / ${state.officers.length}</small></div></div>` : "";
-    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${title}</h2><p>${message}</p>${badge}
-      <div class="results"><span><strong>${state.knockouts}</strong>KOs</span><span><strong>${state.bestChain}</strong>Best Combo</span><span><strong>${formatTime(state.elapsed)}</strong>Battle Time</span></div>
+    ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${title}</h2><p>${message}</p>
+      ${battleDebrief()}
       <div class="dialog-actions">
       ${canAdvance ? '<button type="button" class="gold-button" data-dialog-action="next">Next Battle</button>' : ""}
       <button type="button" class="${canAdvance ? "plain" : "gold-button"}" data-dialog-action="restart">Retry Battle</button>
@@ -6777,8 +6952,10 @@ function resize() {
   const scale = Math.min(window.devicePixelRatio || 1, 2);
   for (const el of [canvas, map, insetMap]) {
     const rect = el.getBoundingClientRect();
-    el.width = Math.max(1, Math.round(rect.width * scale));
-    el.height = Math.max(1, Math.round(rect.height * scale));
+    const width = Math.max(1, Math.round(rect.width * scale));
+    const height = Math.max(1, Math.round(rect.height * scale));
+    if (el.width !== width) el.width = width;
+    if (el.height !== height) el.height = height;
   }
   draw();
   drawMap();
