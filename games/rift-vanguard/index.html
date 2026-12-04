@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10110e">
-  <meta name="description" content="Join one of three factions, deploy towers and commanders across 28 regions, and fight for the Ash Crown.">
+  <meta name="description" content="Join one of three factions and fight for the Ash Crown across 37 regions linked by bridges, mountain passes, and supply routes.">
   <title>Rift Vanguard</title>
   <style>
 :root {
@@ -283,7 +283,10 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-summary strong, .world-summary small { font-size: 11px; line-height: 1.2; white-space: nowrap; }
 .world-summary strong { color: #f4e7c9; }
 .world-summary small { color: #b9bdaa; }
-.world-board { position: relative; aspect-ratio: 1.12; overflow: hidden; isolation: isolate; background:
+.world-layer-picker { display: flex; gap: 7px; padding: 7px 10px; border-bottom: 1px solid #434432; background: #18221a; }
+.world-layer-picker button { padding: 5px 12px; min-height: 31px; }
+.world-layer-picker button[aria-pressed="true"] { border-color: #b79b62; color: #ffe4ab; background: #2d3020; }
+.world-board { position: relative; aspect-ratio: 1.10; overflow: hidden; isolation: isolate; background:
   radial-gradient(ellipse at 53% 49%, #506b524b, transparent 67%), radial-gradient(ellipse at 64% 87%, #96704b2c, transparent 63%),
   repeating-radial-gradient(ellipse at 28% 20%, transparent 0 22px, #b7ac7b13 23px 24px, transparent 25px 31px), #142622; }
 .world-board::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg,#0c1716ca, transparent 42%, #0c17168c), var(--atlas-thorn) center / cover; opacity: .14; }
@@ -292,7 +295,7 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-board-west, .world-board-east { position: absolute; color: #a8ac9294; font: italic 600 clamp(9px,1.25vw,16px)/1 Georgia, serif; }
 .world-board-west { top: 76%; left: 6%; transform: rotate(-21deg); }
 .world-board-east { top: 88%; right: 5%; transform: rotate(-21deg); }
-.world-tile { position: absolute; left: var(--tile-x); top: var(--tile-y); transform: translate(-50%,-50%); width: 15%; height: 18%; appearance: none;
+.world-tile { position: absolute; left: var(--tile-x); top: var(--tile-y); transform: translate(-50%,-50%); width: 13.25%; height: 15%; appearance: none;
   clip-path: polygon(50% 0,99% 25%,99% 75%,50% 100%,1% 75%,1% 25%); isolation: isolate; border: 0; padding: 3% 1% 2%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #f8edd7;
   background: color-mix(in srgb,var(--region-color) 55%,#293c2c); text-shadow: 0 1px 4px #0a120d; cursor: pointer; }
@@ -308,6 +311,9 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-tile[aria-pressed="true"] { z-index: 1; }
 .world-tile[aria-pressed="true"]::before, .world-tile:focus-visible::before { inset: 4px; }
 .world-tile.world-keep .tile-emblem { color: #ffe0a0; }
+.world-tile.world-depot .tile-emblem { color: #b9e6a5; }
+.world-tile.world-low-supply { background: #b77858; }
+#world-routes-overlay { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 .tile-emblem { color: var(--region-color); font-size: clamp(9px, 1.5vw, 19px); line-height: 1; white-space: nowrap; }
 .tile-name { max-width: 100%; font-size: clamp(8px, .9vw, 13px); font-weight: 800; line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
 .tile-troops { display: inline-block; padding: 2px 5px; border-radius: 3px; background: #101912ce; color: #fff1d5; font: 850 clamp(10px, 1.6vw, 23px)/1 ui-monospace, monospace; }
@@ -315,6 +321,8 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-legend span { display: flex; align-items: center; gap: 5px; }
 .world-legend b { display: inline-block; width: 10px; height: 10px; border: 1px solid #f4d498; }
 .world-legend .world-key-friendly { background: var(--army-color); border-color: var(--army-color); }
+.world-legend .world-supply-key { display: none; color: #b9e9b3; }
+.world-legend[data-layer="supply"] .world-supply-key { display: flex; }
 .world-sidebar { display: grid; gap: 12px; }
 .world-objectives, .world-region-card, .world-dispatch, .world-settings { padding: 12px; }
 .world-objectives { display: grid; gap: 6px; }
@@ -331,6 +339,13 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .world-garrison-meter i { display: block; height: 100%; background: var(--region-color); }
 .world-deployment { display: grid; gap: 5px; padding-top: 4px; }
 .world-deployment strong { color: #e1cfaa; font-size: 12px; }
+.world-supply-status { color: #e4ad88; font-size: 12px; font-weight: 750; }
+.world-supply-status[data-supplied="true"] { color: #b0e8ac; }
+.world-transfer { border-top: 1px solid #425143; padding-top: 9px; font-size: 12px; color: #e7d4ab; }
+.world-transfer summary { cursor: pointer; font-weight: 750; }
+.world-transfer[open] > :not(summary) { display: block; margin-top: 5px; }
+.world-transfer input, .world-transfer button { width: 100%; accent-color: var(--army-color); }
+.world-transfer output { color: #d4e6c6; }
 .world-sidebar select { width: 100%; min-height: 34px; border-radius: 4px; border: 1px solid #5a5541; padding: 5px 8px; background: #19221a; color: #f0e2c8; font: inherit; }
 .world-sidebar label { color: #c4bd9e; font-size: 12px; }
 .world-sidebar button { min-height: 36px; justify-content: center; }
@@ -370,7 +385,7 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .cover-language { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 865px) {
   .world-layout { grid-template-columns: minmax(0, 1fr); }
-  .world-board { aspect-ratio: 1.2; }
+  .world-board { aspect-ratio: 1.10; }
   .world-sidebar { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .world-region-card { grid-area: 1 / 1 / span 2; }
 }
@@ -381,6 +396,8 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
   .world-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .world-summary li { grid-template-columns: minmax(0,1fr) auto; padding: 6px 7px; }
   .world-board-west, .world-board-east { display: none; }
+  .world-board { aspect-ratio: 1.02; }
+  .world-tile { padding: 1% .35%; }
   .tile-name { display: none; }
   .tile-emblem { font-size: 12px; }
   .tile-troops { font-size: 14px; }
@@ -841,12 +858,17 @@ button.minimap-wrap:hover { border-color: #b09663; }
     <div class="world-layout">
       <section class="world-atlas" aria-label="Territory map and faction strength">
         <ul class="world-summary" id="world-summary" aria-label="Faction control and army size"></ul>
+        <div class="world-layer-picker" role="group" aria-label="Map Layers">
+          <button type="button" class="plain" id="world-layer-routes" aria-pressed="true">Routes</button>
+          <button type="button" class="plain" id="world-layer-supply" aria-pressed="false">Supply</button>
+        </div>
         <div class="world-board" id="world-board" role="group" aria-label="Select a region. Use arrow keys to move between neighboring regions.">
           <div class="world-compass" aria-hidden="true">N<span>✦</span></div>
           <span class="world-board-west" aria-hidden="true">The Western Marches</span>
           <span class="world-board-east" aria-hidden="true">The Cinder Sea</span>
+          <canvas id="world-routes-overlay" aria-hidden="true"></canvas>
         </div>
-        <div class="world-legend"><span><b class="world-key-attack"></b>Available attack</span><span><b class="world-key-friendly"></b>Your territory</span><span>♜ Stronghold</span><span>Numbers show infantry</span></div>
+        <div class="world-legend" id="world-map-legend"><span><b class="world-key-attack"></b>Available attack</span><span><b class="world-key-friendly"></b>Your territory</span><span>♜ Stronghold</span><span>◆ Supply Depot</span><span>═ River Bridge</span><span>△ Mountain Pass</span><span>× Blocked Border</span><span class="world-supply-key">Supply follows owned roads. Linked depots extend its reach.</span></div>
       </section>
       <aside class="world-sidebar" aria-label="Regional command">
         <div class="world-objectives"><strong id="world-strongholds"></strong><small>Rivals reinforce each turn and can occupy neutral regions.</small></div>
@@ -855,15 +877,25 @@ button.minimap-wrap:hover { border-color: #b09663; }
           <h3 id="world-region-name"></h3><p class="world-region-type" id="world-region-type"></p>
           <div class="world-garrison"><strong id="world-region-count"></strong><span>Infantry stationed</span></div>
           <div class="world-garrison-meter" aria-hidden="true"><i id="world-region-meter"></i></div>
+          <p id="world-supply-status" class="world-supply-status" hidden></p>
           <p class="world-region-note" id="world-region-note" role="status"></p>
           <div id="world-deployment" class="world-deployment" hidden>
             <label for="world-origin">Deploy from</label><select id="world-origin"></select>
+            <small id="world-route-description"></small>
             <strong id="world-deployed"></strong>
             <small id="world-support-preview"></small>
           </div>
           <button type="button" id="world-attack" class="gold-button" hidden>Attack</button>
           <button type="button" id="world-muster" class="plain" hidden>Muster Infantry</button>
           <small id="world-muster-label" class="world-muster-label" hidden>Recruit up to 14 infantry here and spend a turn.</small>
+          <details id="world-transfer" class="world-transfer" hidden>
+            <summary>Transfer Infantry</summary>
+            <label for="world-transfer-origin">Transfer from</label><select id="world-transfer-origin"></select>
+            <small id="world-transfer-route"></small>
+            <label for="world-transfer-count">Infantry to move</label><input id="world-transfer-count" type="range" min="1" max="18" step="1">
+            <output id="world-transfer-summary" for="world-transfer-count"></output>
+            <button type="button" id="world-transfer-button" class="plain">Send Reinforcements</button>
+          </details>
         </section>
         <section class="world-dispatch" id="world-dispatch" hidden>
           <h3>Dispatches</h3><ul id="world-reports"></ul>
@@ -1308,6 +1340,8 @@ const FREE_COMPANIES = { name: "Free Companies", emblem: "◇", color: "#d5c099"
 const WORLD_RESERVE = 8;
 const WORLD_MIN_FORCE = 16;
 const WORLD_MAX_GARRISON = 76;
+const WORLD_SUPPLY_RANGE = 4;
+const WORLD_TRANSFER_LIMIT = 18;
 const WORLD_TERRAINS = [
   { name: "Marchland", art: "dusk", emblem: "✧" },
   { name: "High Pass", art: "snow", emblem: "❄" },
@@ -1322,9 +1356,13 @@ const WORLD_TERRAINS = [
 
 // Axial hex coordinates. Only regions sharing an edge can deploy troops against one another.
 const WORLD_REGIONS = [
+  { id: "frostgrain", q: 0, r: -4, name: "Frostgrain Depot", battle: 1, troops: 24, depot: true, added: true },
+  { id: "moonwell", q: 1, r: -4, name: "Moonwell Ford", battle: 6, troops: 27, added: true },
+  { id: "winterhorn", q: 2, r: -4, name: "Winterhorn Pass", battle: 4, troops: 32, added: true },
+  { id: "silverwatch", q: 3, r: -4, name: "Silverwatch", battle: 1, troops: 32, added: true },
   { id: "gloamwood", q: -1, r: -3, name: "Gloamwood Pass", battle: 7, troops: 38, added: true },
   { id: "northwatch", q: 0, r: -3, name: "Northwatch", battle: 1, troops: 41, owner: "agility" },
-  { id: "whitepass", q: 1, r: -3, name: "White Pass", battle: 1, troops: 26 },
+  { id: "whitepass", q: 1, r: -3, name: "White Pass", battle: 1, troops: 26, depot: true },
   { id: "glacialreach", q: 2, r: -3, name: "Glacial Reach", battle: 4, troops: 34 },
   { id: "stormglass", q: 3, r: -3, name: "Stormglass Causeway", battle: 6, troops: 40, added: true },
   { id: "windward", q: -1, r: -2, name: "Windward Keep", battle: 0, troops: 57, owner: "agility", stronghold: true },
@@ -1334,22 +1372,27 @@ const WORLD_REGIONS = [
   { id: "crystalwatch", q: 3, r: -2, name: "Crystalwatch", battle: 1, troops: 41, owner: "intelligence" },
   { id: "wildmarch", q: -2, r: -1, name: "Wild March", battle: 0, troops: 21 },
   { id: "twilight", q: -1, r: -1, name: "Twilight Rift", battle: 0, troops: 29 },
-  { id: "mossgate", q: 0, r: -1, name: "Mossgate", battle: 2, troops: 31 },
+  { id: "mossgate", q: 0, r: -1, name: "Mossgate", battle: 2, troops: 31, depot: true },
   { id: "runebridge", q: 1, r: -1, name: "Runebridge", battle: 2, troops: 37, owner: "intelligence" },
   { id: "vinebind", q: 2, r: -1, name: "Vinebind Crossing", battle: 2, troops: 28 },
+  { id: "sunkencauseway", q: 3, r: -1, name: "Sunken Causeway", battle: 7, troops: 34, added: true },
   { id: "brightwood", q: -2, r: 0, name: "Brightwood", battle: 0, troops: 23 },
   { id: "thornwood", q: -1, r: 0, name: "Thornwood", battle: 2, troops: 36 },
   { id: "crown", q: 0, r: 0, name: "Ash Crown Citadel", battle: 5, troops: 62, crownhold: true },
   { id: "obsidian", q: 1, r: 0, name: "Obsidian Heights", battle: 3, troops: 38 },
   { id: "emberdeep", q: 2, r: 0, name: "Emberdeep Throne", battle: 3, troops: 44 },
-  { id: "lowford", q: -2, r: 1, name: "Lowford", battle: 0, troops: 25 },
+  { id: "glassworks", q: 3, r: 0, name: "Glassworks Depot", battle: 8, troops: 38, depot: true, added: true },
+  { id: "lowford", q: -2, r: 1, name: "Lowford", battle: 0, troops: 25, depot: true },
   { id: "cinderfield", q: -1, r: 1, name: "Cinderfield", battle: 3, troops: 34 },
-  { id: "ashrampart", q: 0, r: 1, name: "Ash Rampart", battle: 3, troops: 40 },
+  { id: "ashrampart", q: 0, r: 1, name: "Ash Rampart", battle: 3, troops: 40, depot: true },
   { id: "lavareach", q: 1, r: 1, name: "Lava Reach", battle: 3, troops: 32 },
+  { id: "sulfursteps", q: 2, r: 1, name: "Sulfur Steps", battle: 8, troops: 41, added: true },
   { id: "slagcrossing", q: -2, r: 2, name: "Slag Crossing", battle: 3, troops: 37, owner: "strength" },
   { id: "ironwall", q: -1, r: 2, name: "Ironwall Bastion", battle: 3, troops: 57, owner: "strength", stronghold: true },
   { id: "southwatch", q: 0, r: 2, name: "Southwatch", battle: 0, troops: 41, owner: "strength" },
-  { id: "cinderwatch", q: 1, r: 2, name: "Cinderwatch Redoubt", battle: 8, troops: 45, added: true }
+  { id: "cinderwatch", q: 1, r: 2, name: "Cinderwatch Redoubt", battle: 8, troops: 45, added: true },
+  { id: "ironharvest", q: -2, r: 3, name: "Iron Harvest Depot", battle: 3, troops: 30, depot: true, added: true },
+  { id: "sablegate", q: -1, r: 3, name: "Sable Gate", battle: 7, troops: 35, added: true }
 ];
 
 const WORLD_BY_ID = Object.fromEntries(WORLD_REGIONS.map((region) => [region.id, region]));
@@ -1359,6 +1402,59 @@ const WORLD_NEIGHBORS = Object.fromEntries(WORLD_REGIONS.map((region) => [region
   const r = region.r - other.r;
   return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) === 1;
 })]));
+
+const WORLD_ROAD_TYPES = {
+  road: { name: "Open Road", cost: 1, reserve: 0, color: "#b4b1a1" },
+  bridge: { name: "River Bridge", cost: 1, reserve: 2, color: "#9cdce8", mark: "═" },
+  pass: { name: "Mountain Pass", cost: 2, reserve: 4, color: "#e4c085", mark: "△" },
+  blocked: { name: "Blocked Border", color: "#b1a198", mark: "×" }
+};
+
+const WORLD_ROUTE_PAIRS = [
+  ["northwatch", "frostgrain", "pass"], ["frostgrain", "moonwell", "bridge"], ["northwatch", "moonwell", "blocked"],
+  ["whitepass", "moonwell", "bridge"], ["moonwell", "winterhorn", "pass"], ["winterhorn", "silverwatch", "pass"],
+  ["whitepass", "winterhorn", "blocked"], ["glacialreach", "winterhorn", "pass"], ["glacialreach", "silverwatch", "blocked"],
+  ["stormglass", "silverwatch", "bridge"], ["frostridge", "runebridge", "blocked"], ["frostridge", "runebound", "pass"],
+  ["twilight", "thornwood", "blocked"], ["brightwood", "thornwood", "bridge"], ["mossgate", "thornwood", "pass"],
+  ["runebridge", "crown", "blocked"], ["runebridge", "obsidian", "bridge"], ["mossgate", "crown", "pass"],
+  ["crown", "cinderfield", "pass"], ["thornwood", "cinderfield", "bridge"], ["crown", "ashrampart", "bridge"],
+  ["vinebind", "sunkencauseway", "bridge"], ["emberdeep", "sunkencauseway", "blocked"], ["sunkencauseway", "glassworks", "bridge"],
+  ["emberdeep", "glassworks", "pass"], ["glassworks", "sulfursteps", "pass"], ["lavareach", "sulfursteps", "blocked"],
+  ["slagcrossing", "ironharvest", "bridge"], ["ironharvest", "sablegate", "pass"], ["ironwall", "sablegate", "pass"]
+];
+
+const worldEdgeKey = (from, to) => from < to ? from + ":" + to : to + ":" + from;
+const WORLD_EDGE_TYPES = new Map(WORLD_ROUTE_PAIRS.map(([from, to, type]) => [worldEdgeKey(from, to), WORLD_ROAD_TYPES[type]]));
+const worldEdge = (from, to) => WORLD_EDGE_TYPES.get(worldEdgeKey(from, to)) ?? WORLD_ROAD_TYPES.road;
+const worldReserve = (from, to) => WORLD_RESERVE + worldEdge(from, to).reserve;
+const WORLD_ROUTES = Object.fromEntries(WORLD_REGIONS.map(({ id }) => [id,
+  WORLD_NEIGHBORS[id].filter((neighbor) => worldEdge(id, neighbor.id).cost)
+]));
+
+function worldSupply(world, faction) {
+  const links = new Map();
+  const queue = WORLD_STRONGHOLDS.filter(({ id }) => world.regions[id].owner === faction).map(({ id }) => id);
+  for (const id of queue) links.set(id, WORLD_SUPPLY_RANGE);
+  for (let index = 0; index < queue.length; index++) {
+    const from = queue[index];
+    for (const next of WORLD_ROUTES[from]) {
+      if (world.regions[next.id].owner !== faction) continue;
+      let remaining = links.get(from) - worldEdge(from, next.id).cost;
+      if (remaining < 0) continue;
+      if (next.depot) remaining = WORLD_SUPPLY_RANGE;
+      if ((links.get(next.id) ?? -1) >= remaining) continue;
+      links.set(next.id, remaining);
+      queue.push(next.id);
+    }
+  }
+  return links;
+}
+
+function worldRecruitment(region, supplied, allied = true) {
+  if (region.stronghold) return allied ? 8 : 4;
+  if (!supplied) return allied ? 2 : 1;
+  return region.depot ? (allied ? 7 : 3) : (allied ? 5 : 2);
+}
 
 function worldOwner(id) {
   return FACTIONS[id] ?? FREE_COMPANIES;
@@ -1378,6 +1474,7 @@ function worldReportText(report) {
   const name = WORLD_BY_ID[report.region].name;
   if (report.kind === "raid") return worldOwner(report.faction).name + " occupied " + name + ".";
   if (report.kind === "muster") return name + " mustered " + report.count + " infantry.";
+  if (report.kind === "transfer") return WORLD_BY_ID[report.origin].name + " sent " + report.count + " infantry to " + name + ".";
   const result = report.kind === "victory" ? name + " captured." : "Retreated from " + name + ".";
   return result + " " + report.count + " infantry lost.";
 }
@@ -1389,10 +1486,13 @@ function validWorldReports(raw) {
     if (typeof report === "string") reports.push(report.slice(0, 180));
     else if (report?.kind === "veterans") reports.push({ kind: "veterans" });
     else if (report && Object.hasOwn(WORLD_BY_ID, report.region)) {
-      const { kind, region, faction, count } = report;
+      const { kind, region, faction, count, origin } = report;
       if (kind === "raid" && Object.hasOwn(FACTIONS, faction)) reports.push({ kind, region, faction });
       if ((kind === "muster" || kind === "victory" || kind === "retreat") && Number.isInteger(count) && count >= 0 && count <= WORLD_MAX_GARRISON) {
         reports.push({ kind, region, count });
+      }
+      if (kind === "transfer" && Object.hasOwn(WORLD_BY_ID, origin) && Number.isInteger(count) && count > 0 && count <= WORLD_TRANSFER_LIMIT) {
+        reports.push({ kind, region, origin, count });
       }
     }
   }
@@ -1422,22 +1522,24 @@ function worldWon(world, faction) {
 }
 
 function worldAdjacentAllies(world, faction, targetId) {
-  return (WORLD_NEIGHBORS[targetId] ?? []).filter((region) => world.regions[region.id].owner === faction);
+  return (WORLD_ROUTES[targetId] ?? []).filter((region) => world.regions[region.id].owner === faction);
 }
 
 function worldAttackOrigins(world, faction, targetId) {
   const target = world.regions[targetId];
   if (!target || target.owner === faction || (targetId === "crown" && worldRivalStrongholds(world, faction).length)) return [];
+  const available = (region) => world.regions[region.id].troops - worldReserve(region.id, targetId);
   return worldAdjacentAllies(world, faction, targetId)
-    .filter((region) => world.regions[region.id].troops >= WORLD_RESERVE + WORLD_MIN_FORCE)
-    .sort((a, b) => world.regions[b.id].troops - world.regions[a.id].troops);
+    .filter((region) => available(region) >= WORLD_MIN_FORCE)
+    .sort((a, b) => available(b) - available(a));
 }
 
 function createWorldOrder(world, faction, originId, targetId) {
   if (!worldAttackOrigins(world, faction, targetId).some((region) => region.id === originId)) return null;
+  const reserve = worldReserve(originId, targetId);
   return {
     turn: world.turn, faction, originId, targetId,
-    attackers: world.regions[originId].troops - WORLD_RESERVE,
+    reserve, attackers: world.regions[originId].troops - reserve,
     defender: world.regions[targetId].owner, defenders: world.regions[targetId].troops,
     battleIndex: WORLD_BY_ID[targetId].battle
   };
@@ -1446,11 +1548,12 @@ function createWorldOrder(world, faction, originId, targetId) {
 function worldAdvanceTurn(world, faction, report) {
   world.turn++;
   const messages = [report];
+  const supply = Object.fromEntries(Object.keys(FACTIONS).map((id) => [id, worldSupply(world, id)]));
   for (const region of WORLD_REGIONS) {
     const garrison = world.regions[region.id];
     if (garrison.owner === "neutral") continue;
-    const supply = garrison.owner === faction ? (region.stronghold ? 8 : 5) : (region.stronghold ? 4 : 2);
-    garrison.troops = Math.min(WORLD_MAX_GARRISON, garrison.troops + supply);
+    const troops = worldRecruitment(region, supply[garrison.owner].has(region.id), garrison.owner === faction);
+    garrison.troops = Math.min(WORLD_MAX_GARRISON, garrison.troops + troops);
   }
   if (world.turn % 2 === 0) {
     for (const stronghold of worldRivalStrongholds(world, faction)) {
@@ -1459,9 +1562,9 @@ function worldAdvanceTurn(world, faction, report) {
       const neutralTargets = WORLD_REGIONS.filter((region) => !region.crownhold && world.regions[region.id].owner === "neutral");
       let raid = null;
       for (const target of neutralTargets) {
-        for (const origin of WORLD_NEIGHBORS[target.id]) {
+        for (const origin of WORLD_ROUTES[target.id]) {
           const source = world.regions[origin.id];
-          const force = Math.floor(source.troops * .53);
+          const force = Math.min(Math.floor(source.troops * .53), source.troops - worldReserve(origin.id, target.id));
           const advantage = force + 4 - world.regions[target.id].troops;
           if (source.owner === rival && advantage > 0 && (!raid || advantage > raid.advantage)) raid = { source, target, force, advantage };
         }
@@ -1480,7 +1583,7 @@ function resolveWorldOrder(world, order, victory, alliedSurvivors, enemySurvivor
   if (order.resolved || world.turn !== order.turn) return null;
   const source = world.regions[order.originId];
   const destination = world.regions[order.targetId];
-  if (source.owner !== order.faction || source.troops !== order.attackers + WORLD_RESERVE
+  if (source.owner !== order.faction || source.troops !== order.attackers + order.reserve
     || destination.owner !== order.defender || destination.troops !== order.defenders) return null;
   order.resolved = true;
   const remaining = Math.max(0, Math.min(order.attackers, alliedSurvivors));
@@ -1498,9 +1601,26 @@ function resolveWorldOrder(world, order, victory, alliedSurvivors, enemySurvivor
   return worldReportText(report);
 }
 
+function worldTransferLimit(world, faction, origin, target) {
+  const destination = world.regions[target];
+  if (destination?.owner !== faction || !worldAdjacentAllies(world, faction, target).some(({ id }) => id === origin)) return 0;
+  return Math.max(0, Math.min(WORLD_TRANSFER_LIMIT, WORLD_MAX_GARRISON - destination.troops, world.regions[origin].troops - worldReserve(origin, target)));
+}
+
+function transferWorldInfantry(world, faction, origin, target, count) {
+  if (!Number.isInteger(count) || count < 1 || count > worldTransferLimit(world, faction, origin, target)) return false;
+  world.regions[origin].troops -= count;
+  world.regions[target].troops += count;
+  worldAdvanceTurn(world, faction, { kind: "transfer", region: target, origin, count });
+  return true;
+}
+
 const worldTiles = new Map();
+const worldPoint = (region) => ({ x: 48.4 + (region.q + region.r * .5) * 13.5, y: 56 + region.r * 11.55 });
 let selectedRegionId = null;
 let selectedOriginId = null;
+let selectedTransferOrigin = null;
+let worldLayer = "routes";
 let worldOrder = null;
 
 function openWorldMap(regionId = null) {
@@ -1513,6 +1633,7 @@ function openWorldMap(regionId = null) {
   selectedRegionId = regionId ?? WORLD_REGIONS.find((region) => worldAttackOrigins(profile.world, profile.faction, region.id).length)?.id
     ?? WORLD_STRONGHOLDS.find((region) => region.owner === profile.faction).id;
   selectedOriginId = null;
+  selectedTransferOrigin = null;
   setView("world");
   worldTiles.get(selectedRegionId)?.button.focus({ preventScroll: true });
 }
@@ -1528,8 +1649,9 @@ function initializeWorldMap() {
     button.className = "world-tile";
     button.dataset.region = region.id;
     if (region.stronghold || region.crownhold) button.classList.add("world-keep");
-    button.style.setProperty("--tile-x", 50 + (region.q + region.r * .5) * 15.2 + "%");
-    button.style.setProperty("--tile-y", 57 + region.r * 13.8 + "%");
+    const point = worldPoint(region);
+    button.style.setProperty("--tile-x", point.x + "%");
+    button.style.setProperty("--tile-y", point.y + "%");
     button.style.setProperty("--tile-art", "var(--atlas-" + WORLD_TERRAINS[region.battle].art + ")");
     const emblem = document.createElement("span");
     emblem.className = "tile-emblem";
@@ -1548,6 +1670,27 @@ function initializeWorldMap() {
     selectedOriginId = ui["world-origin"].value;
     renderWorldDetails();
   });
+  ui["world-transfer-origin"].addEventListener("change", () => {
+    selectedTransferOrigin = ui["world-transfer-origin"].value;
+    renderTransferControl();
+    drawWorldRoutes();
+  });
+  ui["world-transfer-count"].addEventListener("input", updateTransferSummary);
+  ui["world-transfer-button"].addEventListener("click", () => {
+    if (activeView !== "world" || campaignLesson || ui.dialog.open) return;
+    if (!transferWorldInfantry(save.world, save.faction, selectedTransferOrigin, selectedRegionId, Number(ui["world-transfer-count"].value))) return;
+    saveProgress();
+    renderWorldMap();
+  });
+  for (const layer of ["routes", "supply"]) {
+    ui["world-layer-" + layer].addEventListener("click", () => {
+      worldLayer = layer;
+      renderWorldMap();
+    });
+  }
+  new ResizeObserver(() => {
+    if (activeView === "world") drawWorldRoutes();
+  }).observe(board);
   ui["world-attack"].addEventListener("click", launchWorldBattle);
   ui["practice-complete"].addEventListener("click", () => {
     if (campaignLesson?.phase !== "recap") return;
@@ -1598,6 +1741,7 @@ function moveWorldSelection(direction) {
 function renderWorldMap() {
   const { world, faction } = worldContext();
   const army = worldOwner(faction);
+  const supply = worldSupply(world, faction);
   const controls = { agility: { regions: 0, troops: 0 }, intelligence: { regions: 0, troops: 0 }, strength: { regions: 0, troops: 0 }, neutral: { regions: 0, troops: 0 } };
   for (const [id, tile] of worldTiles) {
     const region = WORLD_BY_ID[id];
@@ -1605,7 +1749,7 @@ function renderWorldMap() {
     const owner = worldOwner(garrison.owner);
     controls[garrison.owner].regions++;
     controls[garrison.owner].troops += garrison.troops;
-    tile.emblem.textContent = owner.emblem + " " + (region.stronghold || region.crownhold ? "♜" : WORLD_TERRAINS[region.battle].emblem);
+    tile.emblem.textContent = owner.emblem + " " + (region.stronghold || region.crownhold ? "♜" : region.depot ? "◆" : WORLD_TERRAINS[region.battle].emblem);
     tile.troops.textContent = garrison.troops;
     tile.button.dataset.allegiance = garrison.owner === faction ? "allied" : garrison.owner;
     tile.button.style.setProperty("--region-color", owner.color);
@@ -1615,6 +1759,8 @@ function renderWorldMap() {
     tile.button.setAttribute("aria-label", label);
     tile.button.title = label;
     tile.button.classList.toggle("attackable", attackable);
+    tile.button.classList.toggle("world-depot", Boolean(region.depot));
+    tile.button.classList.toggle("world-low-supply", worldLayer === "supply" && garrison.owner === faction && !supply.has(id));
   }
   ui["world-screen"].style.setProperty("--army-color", army.color);
   ui["world-name"].textContent = army.emblem + " " + army.name;
@@ -1624,6 +1770,8 @@ function renderWorldMap() {
     : rivals ? "Capture the two rival strongholds, then take the Ash Crown." : "Both rival strongholds have fallen. Capture the Ash Crown.";
   ui["world-strongholds"].textContent = (2 - rivals) + " / 2 rival strongholds";
   ui["world-difficulty"].value = save.difficulty;
+  for (const layer of ["routes", "supply"]) ui["world-layer-" + layer].setAttribute("aria-pressed", String(worldLayer === layer));
+  ui["world-map-legend"].dataset.layer = worldLayer;
   ui["world-summary"].innerHTML = Object.entries(controls).map(([id, value]) => {
     const owner = worldOwner(id);
     return `<li style="--region-color:${owner.color}"><span>${owner.emblem} ${owner.name}</span><strong>${value.regions} regions</strong><small>${value.troops} infantry</small></li>`;
@@ -1645,6 +1793,7 @@ function renderWorldDetails() {
   const garrison = world.regions[region.id];
   const owner = worldOwner(garrison.owner);
   const allied = garrison.owner === faction;
+  const supplied = allied && worldSupply(world, faction).has(region.id);
   const crownLocked = region.crownhold && worldRivalStrongholds(world, faction).length > 0;
   const neighbors = worldAdjacentAllies(world, faction, region.id);
   const origins = worldAttackOrigins(world, faction, region.id);
@@ -1654,21 +1803,27 @@ function renderWorldDetails() {
   ui["world-region-card"].style.setProperty("--region-color", owner.color);
   ui["world-region-name"].textContent = region.name;
   ui["world-region-owner"].textContent = owner.emblem + " " + owner.name;
-  ui["world-region-type"].textContent = WORLD_TERRAINS[region.battle].name + " · " + OPERATION_BATTLES[region.battle].caption;
+  ui["world-region-type"].textContent = WORLD_TERRAINS[region.battle].name + " · " + OPERATION_BATTLES[region.battle].caption + (region.depot ? " · Supply Depot" : "");
   ui["world-region-count"].textContent = garrison.troops;
   ui["world-region-meter"].style.width = 100 * garrison.troops / WORLD_MAX_GARRISON + "%";
   if (allied) ui["world-region-note"].textContent = garrison.troops >= WORLD_RESERVE + WORLD_MIN_FORCE
     ? "Select an outlined neighbor to attack from this region." : "Muster at least " + (WORLD_RESERVE + WORLD_MIN_FORCE) + " infantry here to deploy.";
   else if (crownLocked) ui["world-region-note"].textContent = "The Ash Crown opens after both rival strongholds fall.";
-  else if (!neighbors.length) ui["world-region-note"].textContent = "Reach a neighboring region to attack this garrison.";
+  else if (!neighbors.length) ui["world-region-note"].textContent = WORLD_NEIGHBORS[region.id].some(({ id }) => world.regions[id].owner === faction)
+    ? "This border is blocked. Reach an open road, bridge, or pass to attack." : "Reach a neighboring region to attack this garrison.";
   else if (!origins.length) ui["world-region-note"].textContent = "Muster infantry in a neighboring region to field an army.";
-  else ui["world-region-note"].textContent = "Leave " + WORLD_RESERVE + " infantry on guard and deploy the rest.";
+  else ui["world-region-note"].textContent = "Leave " + worldReserve(selectedOriginId, region.id) + " infantry on guard and deploy the rest.";
+  const supplyLabel = ui["world-supply-status"];
+  supplyLabel.hidden = !allied;
+  supplyLabel.dataset.supplied = String(supplied);
+  if (allied) supplyLabel.textContent = (supplied ? "Supplied" : "Low Supply") + " · +" + worldRecruitment(region, supplied) + " infantry each turn";
   ui["world-deployment"].hidden = !origins.length;
   ui["world-attack"].hidden = !origins.length;
   ui["world-attack"].disabled = Boolean(campaignLesson && (campaignLesson.phase !== "deploy" || region.id !== "twilight"));
   ui["world-muster"].hidden = !allied;
   ui["world-muster"].disabled = garrison.troops >= WORLD_MAX_GARRISON || Boolean(campaignLesson && (campaignLesson.phase !== "muster" || region.id !== "windward"));
   ui["world-muster-label"].hidden = !allied;
+  ui["world-muster-label"].textContent = "Recruit up to " + (supplied ? 14 : 8) + " infantry here and spend a turn.";
   const options = origins.map((entry) => {
     const option = document.createElement("option");
     option.value = entry.id;
@@ -1677,11 +1832,44 @@ function renderWorldDetails() {
   });
   ui["world-origin"].replaceChildren(...options);
   if (origin) {
+    const attackers = origin.troops - worldReserve(selectedOriginId, region.id);
     ui["world-origin"].value = selectedOriginId;
-    ui["world-deployed"].textContent = (origin.troops - WORLD_RESERVE) + " attacking · " + garrison.troops + " defending";
-    ui["world-support-preview"].textContent = "Attackers: " + supportSummary(origin.troops - WORLD_RESERVE) + " · Defenders: " + supportSummary(garrison.troops);
+    ui["world-route-description"].textContent = worldEdge(selectedOriginId, region.id).name;
+    ui["world-deployed"].textContent = attackers + " attacking · " + garrison.troops + " defending";
+    ui["world-support-preview"].textContent = "Attackers: " + supportSummary(attackers) + " · Defenders: " + supportSummary(garrison.troops);
     ui["world-attack"].textContent = "Attack " + region.name;
   }
+  const sources = allied && !campaignLesson ? worldAdjacentAllies(world, faction, region.id)
+    .filter(({ id }) => worldTransferLimit(world, faction, id, region.id) > 0) : [];
+  if (!sources.some(({ id }) => id === selectedTransferOrigin)) selectedTransferOrigin = sources[0]?.id ?? null;
+  ui["world-transfer"].hidden = !sources.length;
+  ui["world-transfer-origin"].replaceChildren(...sources.map(({ id, name }) => {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = name;
+    return option;
+  }));
+  renderTransferControl();
+  drawWorldRoutes();
+}
+
+function renderTransferControl() {
+  const count = ui["world-transfer-count"];
+  const { world, faction } = worldContext();
+  const limit = worldTransferLimit(world, faction, selectedTransferOrigin, selectedRegionId);
+  count.max = limit;
+  count.value = limit;
+  if (limit) {
+    ui["world-transfer-origin"].value = selectedTransferOrigin;
+    ui["world-transfer-route"].textContent = worldEdge(selectedTransferOrigin, selectedRegionId).name;
+  }
+  updateTransferSummary();
+}
+
+function updateTransferSummary() {
+  const count = Number(ui["world-transfer-count"].value);
+  ui["world-transfer-summary"].textContent = count + " infantry · 1 turn";
+  ui["world-transfer-button"].disabled = count < 1;
 }
 
 function musterWorldTroops() {
@@ -1691,12 +1879,65 @@ function musterWorldTroops() {
   const garrison = world.regions[selectedRegionId];
   if (!garrison || garrison.owner !== faction || garrison.troops >= WORLD_MAX_GARRISON) return;
   const prior = garrison.troops;
-  garrison.troops = Math.min(WORLD_MAX_GARRISON, prior + 14);
+  const supplied = worldSupply(world, faction).has(selectedRegionId);
+  garrison.troops = Math.min(WORLD_MAX_GARRISON, prior + (supplied ? 14 : 8));
   worldAdvanceTurn(world, faction, { kind: "muster", region: selectedRegionId, count: garrison.troops - prior });
   if (campaignLesson) campaignLesson.phase = "target";
   else saveProgress();
   renderWorldMap();
   if (campaignLesson) worldTiles.get("twilight").button.focus({ preventScroll: true });
+}
+
+function drawWorldRoutes() {
+  const canvas = ui["world-routes-overlay"];
+  const { width, height } = ui["world-board"].getBoundingClientRect();
+  if (!width || !height || activeView !== "world") return;
+  const scale = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const { world, faction } = worldContext();
+  const supply = worldLayer === "supply" ? worldSupply(world, faction) : null;
+  const project = (id) => {
+    const point = worldPoint(WORLD_BY_ID[id]);
+    return { x: point.x * width / 100, y: point.y * height / 100 };
+  };
+  const segment = (from, to, color, thickness, dashed = false) => {
+    ctx.beginPath();
+    ctx.setLineDash(dashed ? [3, 3] : []);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = thickness;
+    ctx.moveTo(from.x * .73 + to.x * .27, from.y * .73 + to.y * .27);
+    ctx.lineTo(from.x * .27 + to.x * .73, from.y * .27 + to.y * .73);
+    ctx.stroke();
+  };
+  if (supply) {
+    for (const [id, strength] of supply) for (const { id: next } of WORLD_ROUTES[id]) {
+      const cost = worldEdge(id, next).cost;
+      if (id < next && supply.has(next) && Math.max(strength, supply.get(next)) >= cost) segment(project(id), project(next), "#a5e7ad", 2, true);
+    }
+  }
+  const source = selectedOriginId ?? (worldLayer === "supply" ? selectedTransferOrigin : null);
+  if (source) segment(project(source), project(selectedRegionId), selectedOriginId ? "#fff0b5" : "#aff2c4", 4);
+  const radius = width < 560 ? 5.5 : 8;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  ctx.font = "800 " + radius * 1.45 + "px system-ui";
+  for (const [a, b, type] of WORLD_ROUTE_PAIRS) {
+    const road = WORLD_ROAD_TYPES[type];
+    const from = project(a);
+    const to = project(b);
+    ctx.beginPath();
+    const x = (from.x + to.x) / 2;
+    const y = (from.y + to.y) / 2;
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = "#152019ed";
+    ctx.fill();
+    ctx.fillStyle = road.color;
+    ctx.fillText(road.mark, x, y + .4);
+  }
 }
 
 function launchWorldBattle() {
@@ -4659,6 +4900,8 @@ const ui = Object.fromEntries(
     "world-deployment", "world-origin", "world-deployed", "world-attack", "world-muster", "world-muster-label", "world-dispatch", "world-reports",
     "world-replay", "world-difficulty", "world-operation", "world-operation-route", "world-operation-forces",
     "world-support-preview", "deployment-open", "deployment-controls", "deployment-pieces", "deployment-slots", "deployment-opponents",
+    "world-routes-overlay", "world-map-legend", "world-layer-routes", "world-layer-supply", "world-supply-status", "world-route-description",
+    "world-transfer", "world-transfer-origin", "world-transfer-route", "world-transfer-count", "world-transfer-summary", "world-transfer-button",
     "world-settings", "practice-complete", "practice-world", "practice-world-progress", "practice-world-title", "practice-world-description",
     "practice-battle", "practice-battle-progress", "practice-battle-title", "practice-battle-description",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
