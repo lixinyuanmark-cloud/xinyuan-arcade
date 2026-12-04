@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-survivors-zh",
+    "title": "裂隙战场（中文版）",
+    "description": "率领三路友军打通六张战役地图。从棘林和采石场一路攻到断星观测台，护送补给、躲避机关、击败首领。无尽模式可直接选任意地图，挑战各自的生存和击杀纪录。",
+    "emoji": "⚔️",
+    "tags": [
+      "动作",
+      "生存",
+      "肉鸽"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
     "slug": "rift-vanguard",
     "title": "Rift Vanguard",
     "description": "Fight for the Ash Crown across 37 regions. Plan marches through river bridges and mountain passes, link supply depots, and transfer infantry between friendly garrisons.",
@@ -32,18 +44,6 @@
       "Action",
       "Survival",
       "Roguelite"
-    ],
-    "updatedAt": "2026-12-04"
-  },
-  {
-    "slug": "rift-survivors-zh",
-    "title": "裂隙战场（中文版）",
-    "description": "率领三路友军，在更大的战场上护送补给车、抢过桥梁、应对侧翼突袭。击败三个关卡的首领，或在无尽模式挑战生存与击杀纪录。",
-    "emoji": "⚔️",
-    "tags": [
-      "动作",
-      "生存",
-      "肉鸽"
     ],
     "updatedAt": "2026-12-04"
   }
