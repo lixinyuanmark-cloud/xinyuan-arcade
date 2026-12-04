@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rift-vanguard-zh",
+    "title": "裂谷无双（简体中文）",
+    "description": "加入三大阵营，在 28 个地区布阵作战。战役教学带你从征兵、选地、布阵一路练到攻下第一块领地。",
+    "emoji": "🎮",
+    "tags": [
+      "动作",
+      "战役",
+      "策略"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
     "slug": "rift-survivors",
     "title": "Rift Survivors",
     "description": "Lead three companies across expanded battlefields. Defend supply wagons, use bridges and flank routes, and break the siege. Set survival and kill records in Endless Mode.",
