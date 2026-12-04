@@ -1,4 +1,4 @@
-// GET /api/stats?days=14 — Returns aggregate site visit & game play statistics from D1 (STATS_DB)
+// GET /api/stats?days=1|7|14|30|all — Returns range-filtered & summary site visit statistics from D1 (STATS_DB)
 
 const SHANGHAI_OFFSET_MS = 8 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
@@ -7,6 +7,12 @@ let schemaReady = false;
 
 function getShanghaiDay(nowMs = Date.now()) {
   return new Date(nowMs + SHANGHAI_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function parseDayUtcMs(dayStr) {
+  const parts = String(dayStr || "").split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
+  return Date.UTC(parts[0], parts[1] - 1, parts[2]);
 }
 
 async function ensureSchema(db) {
@@ -46,15 +52,61 @@ export async function onRequestGet(context) {
   }
 
   const url = new URL(request.url);
-  const rawDays = Number.parseInt(url.searchParams.get("days") || "14", 10);
-  const days = Number.isFinite(rawDays) ? Math.min(90, Math.max(1, rawDays)) : 14;
+  const rawRange = (url.searchParams.get("days") || url.searchParams.get("range") || "14").trim().toLowerCase();
+  const isAll = rawRange === "all";
+  const parsedDays = rawRange === "today" ? 1 : Number.parseInt(rawRange, 10);
+  const days = isAll ? null : (Number.isFinite(parsedDays) ? Math.min(90, Math.max(1, parsedDays)) : 14);
 
   const nowMs = Date.now();
   const today = getShanghaiDay(nowMs);
-  const startDay = getShanghaiDay(nowMs - (days - 1) * DAY_MS);
+  const startDay = isAll ? null : getShanghaiDay(nowMs - (days - 1) * DAY_MS);
 
   try {
     await ensureSchema(env.STATS_DB);
+
+    const periodViewsStmt = isAll
+      ? env.STATS_DB.prepare(
+          "SELECT COALESCE(SUM(views), 0) AS views, COALESCE(SUM(CASE WHEN path = '/' THEN views ELSE 0 END), 0) AS homeViews, COALESCE(SUM(CASE WHEN path LIKE '/games/%' THEN views ELSE 0 END), 0) AS gamePlays FROM daily_views WHERE day <= ?"
+        ).bind(today)
+      : env.STATS_DB.prepare(
+          "SELECT COALESCE(SUM(views), 0) AS views, COALESCE(SUM(CASE WHEN path = '/' THEN views ELSE 0 END), 0) AS homeViews, COALESCE(SUM(CASE WHEN path LIKE '/games/%' THEN views ELSE 0 END), 0) AS gamePlays FROM daily_views WHERE day >= ? AND day <= ?"
+        ).bind(startDay, today);
+
+    const periodVisitorsStmt = isAll
+      ? env.STATS_DB.prepare("SELECT COUNT(*) AS visitors FROM daily_visitors WHERE day <= ?").bind(today)
+      : env.STATS_DB.prepare("SELECT COUNT(*) AS visitors FROM daily_visitors WHERE day >= ? AND day <= ?").bind(startDay, today);
+
+    const dailyViewsStmt = isAll
+      ? env.STATS_DB.prepare(
+          "SELECT day, SUM(views) AS views, SUM(CASE WHEN path LIKE '/games/%' THEN views ELSE 0 END) AS gamePlays FROM daily_views WHERE day <= ? GROUP BY day ORDER BY day ASC"
+        ).bind(today)
+      : env.STATS_DB.prepare(
+          "SELECT day, SUM(views) AS views, SUM(CASE WHEN path LIKE '/games/%' THEN views ELSE 0 END) AS gamePlays FROM daily_views WHERE day >= ? AND day <= ? GROUP BY day ORDER BY day ASC"
+        ).bind(startDay, today);
+
+    const dailyVisitorsStmt = isAll
+      ? env.STATS_DB.prepare(
+          "SELECT day, COUNT(*) AS visitors FROM daily_visitors WHERE day <= ? GROUP BY day ORDER BY day ASC"
+        ).bind(today)
+      : env.STATS_DB.prepare(
+          "SELECT day, COUNT(*) AS visitors FROM daily_visitors WHERE day >= ? AND day <= ? GROUP BY day ORDER BY day ASC"
+        ).bind(startDay, today);
+
+    const gamesStmt = isAll
+      ? env.STATS_DB.prepare(
+          "SELECT path, SUM(views) AS plays, SUM(CASE WHEN day = ? THEN views ELSE 0 END) AS todayPlays FROM daily_views WHERE path LIKE '/games/%' AND day <= ? GROUP BY path ORDER BY plays DESC, path ASC"
+        ).bind(today, today)
+      : env.STATS_DB.prepare(
+          "SELECT path, SUM(views) AS plays, SUM(CASE WHEN day = ? THEN views ELSE 0 END) AS todayPlays FROM daily_views WHERE path LIKE '/games/%' AND day >= ? AND day <= ? GROUP BY path ORDER BY plays DESC, path ASC"
+        ).bind(today, startDay, today);
+
+    const countriesStmt = isAll
+      ? env.STATS_DB.prepare(
+          "SELECT country, COUNT(*) AS visitors FROM daily_country_visitors WHERE day <= ? GROUP BY country ORDER BY visitors DESC, country ASC LIMIT 12"
+        ).bind(today)
+      : env.STATS_DB.prepare(
+          "SELECT country, COUNT(*) AS visitors FROM daily_country_visitors WHERE day >= ? AND day <= ? GROUP BY country ORDER BY visitors DESC, country ASC LIMIT 12"
+        ).bind(startDay, today);
 
     const results = await env.STATS_DB.batch([
       env.STATS_DB.prepare(
@@ -65,27 +117,23 @@ export async function onRequestGet(context) {
       ).bind(today),
       env.STATS_DB.prepare("SELECT COUNT(*) AS todayVisitors FROM daily_visitors WHERE day = ?").bind(today),
       env.STATS_DB.prepare("SELECT COUNT(*) AS totalVisitors FROM daily_visitors"),
-      env.STATS_DB.prepare(
-        "SELECT day, SUM(views) AS views, SUM(CASE WHEN path LIKE '/games/%' THEN views ELSE 0 END) AS gamePlays FROM daily_views WHERE day >= ? GROUP BY day ORDER BY day ASC"
-      ).bind(startDay),
-      env.STATS_DB.prepare(
-        "SELECT day, COUNT(*) AS visitors FROM daily_visitors WHERE day >= ? GROUP BY day ORDER BY day ASC"
-      ).bind(startDay),
-      env.STATS_DB.prepare(
-        "SELECT path, SUM(views) AS plays, SUM(CASE WHEN day = ? THEN views ELSE 0 END) AS todayPlays FROM daily_views WHERE path LIKE '/games/%' GROUP BY path ORDER BY plays DESC, path ASC"
-      ).bind(today),
-      env.STATS_DB.prepare(
-        "SELECT country, COUNT(*) AS visitors FROM daily_country_visitors GROUP BY country ORDER BY visitors DESC, country ASC LIMIT 12"
-      ),
+      periodViewsStmt,
+      periodVisitorsStmt,
+      dailyViewsStmt,
+      dailyVisitorsStmt,
+      gamesStmt,
+      countriesStmt,
     ]);
 
     const allTotals = (results[0].results && results[0].results[0]) || {};
     const todayTotals = (results[1].results && results[1].results[0]) || {};
     const todayVisitorRow = (results[2].results && results[2].results[0]) || {};
     const allVisitorRow = (results[3].results && results[3].results[0]) || {};
+    const periodTotals = (results[4].results && results[4].results[0]) || {};
+    const periodVisitorRow = (results[5].results && results[5].results[0]) || {};
 
     const viewsByDay = new Map();
-    for (const row of results[4].results || []) {
+    for (const row of results[6].results || []) {
       viewsByDay.set(row.day, {
         views: Number(row.views) || 0,
         gamePlays: Number(row.gamePlays) || 0,
@@ -93,12 +141,27 @@ export async function onRequestGet(context) {
     }
 
     const visitorsByDay = new Map();
-    for (const row of results[5].results || []) {
+    for (const row of results[7].results || []) {
       visitorsByDay.set(row.day, Number(row.visitors) || 0);
     }
 
+    let effectiveDays = days;
+    let effectiveStartDay = startDay;
+    if (isAll) {
+      const allDays = [
+        ...Array.from(viewsByDay.keys()),
+        ...Array.from(visitorsByDay.keys()),
+      ].sort();
+      const earliest = allDays[0] || today;
+      const earliestMs = parseDayUtcMs(earliest);
+      const todayMs = parseDayUtcMs(today);
+      const span = earliestMs && todayMs ? Math.floor((todayMs - earliestMs) / DAY_MS) + 1 : 1;
+      effectiveDays = Math.min(365, Math.max(1, span));
+      effectiveStartDay = getShanghaiDay(nowMs - (effectiveDays - 1) * DAY_MS);
+    }
+
     const daily = [];
-    for (let i = days - 1; i >= 0; i -= 1) {
+    for (let i = effectiveDays - 1; i >= 0; i -= 1) {
       const dayStr = getShanghaiDay(nowMs - i * DAY_MS);
       const v = viewsByDay.get(dayStr) || { views: 0, gamePlays: 0 };
       daily.push({
@@ -109,7 +172,7 @@ export async function onRequestGet(context) {
       });
     }
 
-    const games = (results[6].results || []).map((row) => {
+    const games = (results[8].results || []).map((row) => {
       const match = String(row.path || "").match(/^\/games\/([^/]+)\/?$/);
       return {
         slug: match ? match[1] : row.path,
@@ -119,17 +182,25 @@ export async function onRequestGet(context) {
       };
     });
 
-    const countries = (results[7].results || []).map((row) => ({
+    const countries = (results[9].results || []).map((row) => ({
       country: row.country || "ZZ",
       visitors: Number(row.visitors) || 0,
     }));
 
     return jsonResponse({
       ok: true,
-      days,
+      range: isAll ? "all" : String(days),
+      days: effectiveDays,
+      startDay: effectiveStartDay,
       today,
       timezone: "UTC+8",
       updatedAt: new Date(nowMs).toISOString(),
+      period: {
+        views: Number(periodTotals.views) || 0,
+        homeViews: Number(periodTotals.homeViews) || 0,
+        gamePlays: Number(periodTotals.gamePlays) || 0,
+        visitors: Number(periodVisitorRow.visitors) || 0,
+      },
       summary: {
         totalViews: Number(allTotals.totalViews) || 0,
         homeViews: Number(allTotals.homeViews) || 0,

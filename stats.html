@@ -576,9 +576,11 @@
       </div>
       <div class="hero-controls">
         <div class="range-group" role="tablist" aria-label="Time range">
-          <button class="range-btn" data-days="7" role="tab" aria-selected="false">7D</button>
-          <button class="range-btn active" data-days="14" role="tab" aria-selected="true">14D</button>
-          <button class="range-btn" data-days="30" role="tab" aria-selected="false">30D</button>
+          <button class="range-btn" data-range="1" role="tab" aria-selected="false">Today</button>
+          <button class="range-btn" data-range="7" role="tab" aria-selected="false">7D</button>
+          <button class="range-btn active" data-range="14" role="tab" aria-selected="true">14D</button>
+          <button class="range-btn" data-range="30" role="tab" aria-selected="false">30D</button>
+          <button class="range-btn" data-range="all" role="tab" aria-selected="false">All</button>
         </div>
         <button class="refresh-btn" id="refresh-btn" type="button">↻ Refresh</button>
       </div>
@@ -588,24 +590,24 @@
 
     <section class="kpi-grid" aria-label="Key metrics">
       <article class="kpi-card" style="--kpi-color: var(--cobalt);">
-        <div class="kpi-label"><span>Total Visits</span><span>👀</span></div>
-        <div class="kpi-value" id="kpi-total">—</div>
-        <div class="kpi-sub" id="kpi-total-sub">Loading...</div>
-      </article>
-      <article class="kpi-card" style="--kpi-color: var(--coral);">
-        <div class="kpi-label"><span>Today's Visits</span><span>🔥</span></div>
-        <div class="kpi-value" id="kpi-today">—</div>
-        <div class="kpi-sub" id="kpi-today-sub">UTC+8 · Loading...</div>
+        <div class="kpi-label"><span id="kpi-visits-label">Total Visits</span><span>👀</span></div>
+        <div class="kpi-value" id="kpi-visits">—</div>
+        <div class="kpi-sub" id="kpi-visits-sub">Loading...</div>
       </article>
       <article class="kpi-card" style="--kpi-color: var(--mint);">
         <div class="kpi-label"><span>Unique Visitors</span><span>🧑‍🚀</span></div>
         <div class="kpi-value" id="kpi-visitors">—</div>
-        <div class="kpi-sub" id="kpi-visitors-sub">Daily anonymized count</div>
+        <div class="kpi-sub" id="kpi-visitors-sub">Loading...</div>
       </article>
       <article class="kpi-card" style="--kpi-color: var(--violet);">
         <div class="kpi-label"><span>Game Plays</span><span>🕹️</span></div>
         <div class="kpi-value" id="kpi-plays">—</div>
-        <div class="kpi-sub" id="kpi-plays-sub">Across all games</div>
+        <div class="kpi-sub" id="kpi-plays-sub">Loading...</div>
+      </article>
+      <article class="kpi-card" style="--kpi-color: var(--coral);">
+        <div class="kpi-label"><span>Lobby Visits</span><span>🏠</span></div>
+        <div class="kpi-value" id="kpi-lobby">—</div>
+        <div class="kpi-sub" id="kpi-lobby-sub">Loading...</div>
       </article>
     </section>
 
@@ -638,7 +640,7 @@
       <div class="panel">
         <div class="panel-head">
           <h2 class="panel-title">🌍 Visitors by Region</h2>
-          <span class="panel-meta">Unique visitors</span>
+          <span class="panel-meta" id="regions-meta">Unique visitors</span>
         </div>
         <div class="country-list" id="country-list">
           <div class="empty-note">Loading regions...</div>
@@ -665,8 +667,15 @@
       regionNames = null;
     }
 
-    let currentDays = 14;
+    let currentRange = "14";
     let catalogGames = [];
+    let requestSeq = 0;
+
+    function getRangeLabel(range, days) {
+      if (range === "1") return "Today";
+      if (range === "all") return "All time";
+      return `Last ${days} days`;
+    }
 
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, (ch) => ({
@@ -706,33 +715,57 @@
       return `Updated ${hh}:${mm}:${ss} UTC+8`;
     }
 
-    function renderSummary(summary, catalogCount) {
-      document.getElementById("kpi-total").textContent = fmtNum(summary.totalViews);
-      document.getElementById("kpi-total-sub").textContent =
-        `${fmtNum(summary.homeViews)} lobby · ${fmtNum(summary.gamePlays)} game plays`;
+    function renderSummary(payload, catalogCount) {
+      const period = payload.period || {};
+      const summary = payload.summary || {};
+      const range = String(payload.range || currentRange);
+      const isToday = range === "1";
+      const isAll = range === "all";
+      const rangeLabel = getRangeLabel(range, payload.days);
 
-      document.getElementById("kpi-today").textContent = fmtNum(summary.todayViews);
-      document.getElementById("kpi-today-sub").textContent =
-        `UTC+8 · ${fmtNum(summary.todayGamePlays)} game plays today`;
+      const views = Number(period.views) || 0;
+      const homeViews = Number(period.homeViews) || 0;
+      const gamePlays = Number(period.gamePlays) || 0;
+      const visitors = Number(period.visitors) || 0;
 
-      document.getElementById("kpi-visitors").textContent = fmtNum(summary.todayVisitors);
-      document.getElementById("kpi-visitors-sub").textContent =
-        `Today · ${fmtNum(summary.totalVisitors)} daily uniques total`;
+      document.getElementById("kpi-visits-label").textContent = isToday ? "Today's Visits" : "Total Visits";
+      document.getElementById("kpi-visits").textContent = fmtNum(views);
+      document.getElementById("kpi-visits-sub").textContent = isToday
+        ? `Today (UTC+8) · ${fmtNum(summary.totalViews)} all-time`
+        : `${rangeLabel} (UTC+8) · ${fmtNum(summary.todayViews)} today`;
 
-      document.getElementById("kpi-plays").textContent = fmtNum(summary.gamePlays);
+      document.getElementById("kpi-visitors").textContent = fmtNum(visitors);
+      document.getElementById("kpi-visitors-sub").textContent = isToday
+        ? `Today · ${fmtNum(summary.totalVisitors)} daily uniques all-time`
+        : isAll
+          ? `All time · daily uniques (${fmtNum(summary.todayVisitors)} today)`
+          : `${rangeLabel} · daily uniques (${fmtNum(summary.todayVisitors)} today)`;
+
+      document.getElementById("kpi-plays").textContent = fmtNum(gamePlays);
       const totalGames = Math.max(catalogCount, 0);
-      document.getElementById("kpi-plays-sub").textContent =
-        totalGames > 0 ? `Across ${totalGames} published ${totalGames === 1 ? "game" : "games"}` : "Ready for game plays";
+      const gameNoun = totalGames === 1 ? "game" : "games";
+      const playShare = views > 0 ? Math.round((gamePlays / views) * 100) : 0;
+      document.getElementById("kpi-plays-sub").textContent = views > 0
+        ? `${playShare}% of visits · ${totalGames} published ${gameNoun}`
+        : totalGames > 0
+          ? `${rangeLabel} · ${totalGames} published ${gameNoun}`
+          : "Ready for game plays";
+
+      document.getElementById("kpi-lobby").textContent = fmtNum(homeViews);
+      const lobbyShare = views > 0 ? Math.round((homeViews / views) * 100) : 0;
+      document.getElementById("kpi-lobby-sub").textContent = views > 0
+        ? `${lobbyShare}% of visits · Arcade homepage`
+        : `${rangeLabel} · Arcade homepage`;
     }
 
-    function renderChart(daily) {
+    function renderChart(daily, isToday) {
       const svg = document.getElementById("traffic-chart");
       const tooltip = document.getElementById("chart-tooltip");
       const wrap = document.getElementById("chart-wrap");
 
       const W = 960;
       const H = 270;
-      const pad = { top: 20, right: 20, bottom: 40, left: 46 };
+      const pad = { top: 24, right: 20, bottom: 40, left: 46 };
       const plotW = W - pad.left - pad.right;
       const plotH = H - pad.top - pad.bottom;
 
@@ -742,7 +775,7 @@
 
       const n = daily.length;
       const slotW = plotW / Math.max(1, n);
-      const barW = Math.min(34, Math.max(8, slotW * 0.58));
+      const barW = n === 1 ? 72 : n <= 3 ? 48 : Math.min(34, Math.max(8, slotW * 0.58));
 
       const yScale = (val) => pad.top + plotH - (val / yMax) * plotH;
       const xCenter = (idx) => pad.left + slotW * idx + slotW / 2;
@@ -784,12 +817,20 @@
           );
         }
 
+        if (n === 1) {
+          const topY = Math.max(pad.top - 4, yScale(Math.max(d.views, d.visitors)) - 10);
+          parts.push(
+            `<text x="${cx.toFixed(1)}" y="${topY.toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#13182b">${fmtNum(d.views)} visits · ${fmtNum(d.visitors)} unique</text>`
+          );
+        }
+
         const yVis = yScale(d.visitors);
         visitorPoints.push(`${cx.toFixed(1)},${yVis.toFixed(1)}`);
 
         if (idx % labelStride === 0 || idx === n - 1) {
+          const xLabel = isToday && n === 1 ? `${d.day} (Today)` : d.day.slice(5);
           parts.push(
-            `<text x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#6b7692">${escapeHtml(d.day.slice(5))}</text>`
+            `<text x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#6b7692">${escapeHtml(xLabel)}</text>`
           );
         }
       });
@@ -839,7 +880,7 @@
       });
     }
 
-    function renderGames(statGames, catalog) {
+    function renderGames(statGames, catalog, rangeLabel, isToday) {
       const container = document.getElementById("game-list");
       const map = new Map();
 
@@ -873,7 +914,7 @@
 
       const merged = Array.from(map.values()).sort((a, b) => b.plays - a.plays || a.title.localeCompare(b.title));
       document.getElementById("games-meta").textContent =
-        `${merged.length} ${merged.length === 1 ? "game" : "games"} tracked`;
+        `${rangeLabel} · ${merged.length} ${merged.length === 1 ? "game" : "games"}`;
 
       if (!merged.length) {
         container.innerHTML = `<div class="empty-note">No games tracked yet. Visits to any game page will appear here automatically.</div>`;
@@ -890,7 +931,7 @@
             <div class="game-info">
               <div class="game-top">
                 <span class="game-name">${escapeHtml(g.title)}</span>
-                ${g.todayPlays > 0 ? `<span class="today-pill">+${fmtNum(g.todayPlays)} today</span>` : ""}
+                ${!isToday && g.todayPlays > 0 ? `<span class="today-pill">+${fmtNum(g.todayPlays)} today</span>` : ""}
               </div>
               <div class="bar-track">
                 <div class="bar-fill" style="width:${pct}%;"></div>
@@ -908,10 +949,13 @@
       }).join("");
     }
 
-    function renderCountries(countries) {
+    function renderCountries(countries, rangeLabel, isToday) {
       const container = document.getElementById("country-list");
+      document.getElementById("regions-meta").textContent = isToday
+        ? "Today · unique visitors"
+        : `${rangeLabel} · daily uniques`;
       if (!countries || !countries.length) {
-        container.innerHTML = `<div class="empty-note">Region breakdown will appear after the first visits.</div>`;
+        container.innerHTML = `<div class="empty-note">No regional visits recorded for ${escapeHtml(rangeLabel.toLowerCase())} yet.</div>`;
         return;
       }
 
@@ -938,6 +982,7 @@
     }
 
     async function loadStats() {
+      const seq = ++requestSeq;
       const errEl = document.getElementById("error-banner");
       const refreshBtn = document.getElementById("refresh-btn");
       errEl.style.display = "none";
@@ -946,9 +991,11 @@
 
       try {
         const [statsRes, gamesRes] = await Promise.all([
-          fetch(`/api/stats?days=${currentDays}`, { cache: "no-store" }),
+          fetch(`/api/stats?days=${encodeURIComponent(currentRange)}`, { cache: "no-store" }),
           catalogGames.length ? Promise.resolve(null) : fetch("/games.json", { cache: "no-store" })
         ]);
+
+        if (seq !== requestSeq) return;
 
         if (gamesRes && gamesRes.ok) {
           const data = await gamesRes.json();
@@ -956,27 +1003,35 @@
         }
 
         const payload = await statsRes.json();
+        if (seq !== requestSeq) return;
         if (!statsRes.ok || !payload.ok) {
           throw new Error(payload.error || `HTTP ${statsRes.status}`);
         }
 
-        renderSummary(payload.summary, catalogGames.length);
-        renderChart(payload.daily || []);
-        renderGames(payload.games || [], catalogGames);
-        renderCountries(payload.countries || []);
+        const range = String(payload.range || currentRange);
+        const isToday = range === "1";
+        const rangeLabel = getRangeLabel(range, payload.days);
+
+        renderSummary(payload, catalogGames.length);
+        renderChart(payload.daily || [], isToday);
+        renderGames(payload.games || [], catalogGames, rangeLabel, isToday);
+        renderCountries(payload.countries || [], rangeLabel, isToday);
         document.getElementById("updated-at").textContent = formatUpdatedTime(payload.updatedAt);
       } catch (err) {
+        if (seq !== requestSeq) return;
         errEl.textContent = `Could not load analytics right now: ${err.message}`;
         errEl.style.display = "block";
       } finally {
-        refreshBtn.disabled = false;
-        refreshBtn.textContent = "↻ Refresh";
+        if (seq === requestSeq) {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = "↻ Refresh";
+        }
       }
     }
 
     document.querySelectorAll(".range-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        currentDays = Number(btn.dataset.days) || 14;
+        currentRange = btn.dataset.range || "14";
         document.querySelectorAll(".range-btn").forEach((b) => {
           const active = b === btn;
           b.classList.toggle("active", active);
