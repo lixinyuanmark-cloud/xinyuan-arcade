@@ -354,6 +354,20 @@ kbd { display: inline-block; min-width: 20px; padding: 2px 4px; border: 1px soli
 .deployment-controls summary { cursor: pointer; }
 .deployment-controls ul { display: grid; gap: 5px; list-style: none; padding: 6px 0 0; margin: 0; }
 .deployment-controls li { display: flex; flex-wrap: wrap; gap: 4px; }
+.tutorial-paths { display: grid; gap: 10px; margin-top: 12px; }
+.tutorial-paths article { border: 1px solid #585039; border-radius: 6px; padding: 13px; background: #20241a; }
+.tutorial-paths h3 { color: #f5dfad; font-size: 16px; }
+.tutorial-paths article button { margin-top: 10px; min-height: 36px; padding-inline: 10px; }
+.practice-panel { padding: 13px 16px; color: #eadebe; background: #25271a; border: 1px solid #6d5d39; }
+.world-screen .practice-panel { margin-bottom: 13px; border-radius: 6px; }
+.practice-kicker { display: flex; gap: 12px; color: #e7bf78; font-size: 12px; font-weight: 750; }
+.practice-panel h3 { margin: 4px 0; font-size: 16px; }
+.practice-panel p { max-width: 85ch; color: #e1d7b8; font-size: 13px; line-height: 1.5; }
+.practice-panel button { margin-top: 8px; min-height: 35px; }
+.practice-target { outline: 2px solid #ffe6a0; outline-offset: 2px; }
+.world-tile.practice-target { background: #fff0b2; }
+.world-tile.practice-target::before { inset: 5px; }
+.cover-language { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 865px) {
   .world-layout { grid-template-columns: minmax(0, 1fr); }
   .world-board { aspect-ratio: 1.2; }
@@ -808,6 +822,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <button class="plain cover-help cover-tutorial" id="title-tutorial" type="button">Tutorial</button>
         <button class="plain cover-help" id="title-skirmish" type="button">Custom Battle</button>
         <button class="plain cover-help" id="title-help" type="button">Controls</button>
+        <a class="plain cover-help cover-language" href="/games/rift-vanguard-zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
         <a class="cover-arcade" href="/">Back to Arcade</a>
       </div>
       <p class="cover-progress" id="title-progress"></p>
@@ -818,6 +833,11 @@ button.minimap-wrap:hover { border-color: #b09663; }
       <div><p id="world-name" class="world-faction"></p><h2 id="world-heading">Campaign Map</h2><p id="world-goal"></p></div>
       <div class="world-header-actions"><span id="world-turn"></span><button type="button" id="world-menu" class="plain">Main Menu</button></div>
     </header>
+    <section class="practice-panel" id="practice-world" hidden aria-label="Campaign Training">
+      <div class="practice-kicker"><span>Campaign Training</span><span id="practice-world-progress"></span></div>
+      <h3 id="practice-world-title"></h3><p id="practice-world-description" role="status"></p>
+      <button type="button" class="gold-button" id="practice-complete" hidden>Start the Full Campaign</button>
+    </section>
     <div class="world-layout">
       <section class="world-atlas" aria-label="Territory map and faction strength">
         <ul class="world-summary" id="world-summary" aria-label="Faction control and army size"></ul>
@@ -848,7 +868,7 @@ button.minimap-wrap:hover { border-color: #b09663; }
         <section class="world-dispatch" id="world-dispatch" hidden>
           <h3>Dispatches</h3><ul id="world-reports"></ul>
         </section>
-        <div class="world-settings"><label for="world-difficulty">Difficulty</label><select id="world-difficulty"><option value="story">Story</option><option value="standard">Standard</option><option value="veteran">Veteran</option></select><button type="button" id="world-replay" class="plain">Classic Battles</button></div>
+        <div class="world-settings" id="world-settings"><label for="world-difficulty">Difficulty</label><select id="world-difficulty"><option value="story">Story</option><option value="standard">Standard</option><option value="veteran">Veteran</option></select><button type="button" id="world-replay" class="plain">Classic Battles</button></div>
       </aside>
     </div>
   </main>
@@ -901,6 +921,10 @@ button.minimap-wrap:hover { border-color: #b09663; }
         </div>
         <div class="team red"><span><strong id="enemy-name">Shadowdeep Army</strong><small>Enemy Morale</small></span><span class="crest" aria-hidden="true">◆</span></div>
       </div>
+      <section class="practice-panel" id="practice-battle" hidden aria-label="Campaign Training">
+        <div class="practice-kicker"><span>Campaign Training</span><span id="practice-battle-progress"></span></div>
+        <h3 id="practice-battle-title"></h3><p id="practice-battle-description" role="status"></p>
+      </section>
       <section class="lesson-panel" aria-label="Current Training Step">
         <div class="lesson-progress"><span>Tutorial</span><progress id="lesson-meter" max="8" value="1" aria-label="Tutorial Progress"></progress><span id="lesson-count"></span></div>
         <div aria-live="polite">
@@ -1345,7 +1369,34 @@ function createWorld(faction, cleared = 0) {
     owner: region.owner ?? "neutral",
     troops: region.troops + (region.stronghold && region.owner === faction ? Math.min(12, cleared * 2) : 0)
   }]));
-  return { turn: 1, regions, reports: cleared ? ["Reinforcements from your earlier battles have reached your stronghold."] : [] };
+  return { turn: 1, regions, reports: cleared ? [{ kind: "veterans" }] : [] };
+}
+
+function worldReportText(report) {
+  if (typeof report === "string") return report;
+  if (report.kind === "veterans") return "Reinforcements from your earlier battles have reached your stronghold.";
+  const name = WORLD_BY_ID[report.region].name;
+  if (report.kind === "raid") return worldOwner(report.faction).name + " occupied " + name + ".";
+  if (report.kind === "muster") return name + " mustered " + report.count + " infantry.";
+  const result = report.kind === "victory" ? name + " captured." : "Retreated from " + name + ".";
+  return result + " " + report.count + " infantry lost.";
+}
+
+function validWorldReports(raw) {
+  if (!Array.isArray(raw)) return [];
+  const reports = [];
+  for (const report of raw.slice(0, 5)) {
+    if (typeof report === "string") reports.push(report.slice(0, 180));
+    else if (report?.kind === "veterans") reports.push({ kind: "veterans" });
+    else if (report && Object.hasOwn(WORLD_BY_ID, report.region)) {
+      const { kind, region, faction, count } = report;
+      if (kind === "raid" && Object.hasOwn(FACTIONS, faction)) reports.push({ kind, region, faction });
+      if ((kind === "muster" || kind === "victory" || kind === "retreat") && Number.isInteger(count) && count >= 0 && count <= WORLD_MAX_GARRISON) {
+        reports.push({ kind, region, count });
+      }
+    }
+  }
+  return reports;
 }
 
 function validWorld(raw, faction) {
@@ -1359,8 +1410,7 @@ function validWorld(raw, faction) {
   }
   const home = WORLD_STRONGHOLDS.find((region) => region.owner === faction);
   if (!home || regions[home.id].owner !== faction) return null;
-  const reports = Array.isArray(raw.reports) ? raw.reports.filter((message) => typeof message === "string") : [];
-  return { turn: raw.turn, regions, reports: reports.slice(0, 5).map((message) => message.slice(0, 180)) };
+  return { turn: raw.turn, regions, reports: validWorldReports(raw.reports) };
 }
 
 function worldRivalStrongholds(world, faction) {
@@ -1419,7 +1469,7 @@ function worldAdvanceTurn(world, faction, report) {
       if (raid) {
         raid.source.troops -= raid.force;
         world.regions[raid.target.id] = { owner: rival, troops: Math.max(12, raid.force - 8) };
-        messages.push(worldOwner(rival).name + " occupied " + raid.target.name + ".");
+        messages.push({ kind: "raid", region: raid.target.id, faction: rival });
       }
     }
   }
@@ -1435,20 +1485,17 @@ function resolveWorldOrder(world, order, victory, alliedSurvivors, enemySurvivor
   order.resolved = true;
   const remaining = Math.max(0, Math.min(order.attackers, alliedSurvivors));
   const lost = order.attackers - remaining;
-  const targetName = WORLD_BY_ID[order.targetId].name;
-  let message;
   if (victory) {
     source.troops -= order.attackers;
     destination.owner = order.faction;
     destination.troops = Math.max(1, remaining);
-    message = targetName + " captured. " + lost + " infantry lost.";
   } else {
     source.troops -= lost;
     destination.troops = Math.max(8, Math.min(order.defenders, enemySurvivors));
-    message = "Retreated from " + targetName + ". " + lost + " infantry lost.";
   }
-  worldAdvanceTurn(world, order.faction, message);
-  return message;
+  const report = { kind: victory ? "victory" : "retreat", region: order.targetId, count: lost };
+  worldAdvanceTurn(world, order.faction, report);
+  return worldReportText(report);
 }
 
 const worldTiles = new Map();
@@ -1457,13 +1504,14 @@ let selectedOriginId = null;
 let worldOrder = null;
 
 function openWorldMap(regionId = null) {
-  if (!save.faction) return;
-  if (!save.world) {
+  const profile = worldContext();
+  if (!profile.faction) return;
+  if (!profile.world) {
     save.world = createWorld(save.faction, save.unlocked);
     saveProgress();
   }
-  selectedRegionId = regionId ?? WORLD_REGIONS.find((region) => worldAttackOrigins(save.world, save.faction, region.id).length)?.id
-    ?? WORLD_STRONGHOLDS.find((region) => region.owner === save.faction).id;
+  selectedRegionId = regionId ?? WORLD_REGIONS.find((region) => worldAttackOrigins(profile.world, profile.faction, region.id).length)?.id
+    ?? WORLD_STRONGHOLDS.find((region) => region.owner === profile.faction).id;
   selectedOriginId = null;
   setView("world");
   worldTiles.get(selectedRegionId)?.button.focus({ preventScroll: true });
@@ -1501,6 +1549,11 @@ function initializeWorldMap() {
     renderWorldDetails();
   });
   ui["world-attack"].addEventListener("click", launchWorldBattle);
+  ui["practice-complete"].addEventListener("click", () => {
+    if (campaignLesson?.phase !== "recap") return;
+    setView("title");
+    startCampaign();
+  });
   ui["world-muster"].addEventListener("click", musterWorldTroops);
   ui["world-menu"].addEventListener("click", () => setView("title"));
   ui["world-replay"].addEventListener("click", () => {
@@ -1522,8 +1575,10 @@ function initializeWorldMap() {
 
 function selectWorldRegion(id) {
   if (activeView !== "world" || !Object.hasOwn(WORLD_BY_ID, id)) return;
-  if (save.world.regions[selectedRegionId]?.owner === save.faction) selectedOriginId = selectedRegionId;
+  const { world, faction } = worldContext();
+  if (world.regions[selectedRegionId]?.owner === faction) selectedOriginId = selectedRegionId;
   selectedRegionId = id;
+  if (campaignLesson?.phase === "target" && id === "twilight") campaignLesson.phase = "deploy";
   renderWorldMap();
 }
 
@@ -1541,7 +1596,7 @@ function moveWorldSelection(direction) {
 }
 
 function renderWorldMap() {
-  const { world, faction } = save;
+  const { world, faction } = worldContext();
   const army = worldOwner(faction);
   const controls = { agility: { regions: 0, troops: 0 }, intelligence: { regions: 0, troops: 0 }, strength: { regions: 0, troops: 0 }, neutral: { regions: 0, troops: 0 } };
   for (const [id, tile] of worldTiles) {
@@ -1573,18 +1628,19 @@ function renderWorldMap() {
     const owner = worldOwner(id);
     return `<li style="--region-color:${owner.color}"><span>${owner.emblem} ${owner.name}</span><strong>${value.regions} regions</strong><small>${value.troops} infantry</small></li>`;
   }).join("");
-  const reports = world.reports.map((message) => {
+  const reports = world.reports.map((report) => {
     const item = document.createElement("li");
-    item.textContent = message;
+    item.textContent = worldReportText(report);
     return item;
   });
   ui["world-reports"].replaceChildren(...reports);
   ui["world-dispatch"].hidden = reports.length === 0;
   renderWorldDetails();
+  renderCampaignLesson();
 }
 
 function renderWorldDetails() {
-  const { world, faction } = save;
+  const { world, faction } = worldContext();
   const region = WORLD_BY_ID[selectedRegionId];
   const garrison = world.regions[region.id];
   const owner = worldOwner(garrison.owner);
@@ -1609,8 +1665,9 @@ function renderWorldDetails() {
   else ui["world-region-note"].textContent = "Leave " + WORLD_RESERVE + " infantry on guard and deploy the rest.";
   ui["world-deployment"].hidden = !origins.length;
   ui["world-attack"].hidden = !origins.length;
+  ui["world-attack"].disabled = Boolean(campaignLesson && (campaignLesson.phase !== "deploy" || region.id !== "twilight"));
   ui["world-muster"].hidden = !allied;
-  ui["world-muster"].disabled = garrison.troops >= WORLD_MAX_GARRISON;
+  ui["world-muster"].disabled = garrison.troops >= WORLD_MAX_GARRISON || Boolean(campaignLesson && (campaignLesson.phase !== "muster" || region.id !== "windward"));
   ui["world-muster-label"].hidden = !allied;
   const options = origins.map((entry) => {
     const option = document.createElement("option");
@@ -1629,22 +1686,33 @@ function renderWorldDetails() {
 
 function musterWorldTroops() {
   if (activeView !== "world" || ui.dialog.open) return;
-  const garrison = save.world.regions[selectedRegionId];
-  if (!garrison || garrison.owner !== save.faction || garrison.troops >= WORLD_MAX_GARRISON) return;
+  if (campaignLesson && (campaignLesson.phase !== "muster" || selectedRegionId !== "windward")) return;
+  const { world, faction } = worldContext();
+  const garrison = world.regions[selectedRegionId];
+  if (!garrison || garrison.owner !== faction || garrison.troops >= WORLD_MAX_GARRISON) return;
   const prior = garrison.troops;
   garrison.troops = Math.min(WORLD_MAX_GARRISON, prior + 14);
-  worldAdvanceTurn(save.world, save.faction, WORLD_BY_ID[selectedRegionId].name + " mustered " + (garrison.troops - prior) + " infantry.");
-  saveProgress();
+  worldAdvanceTurn(world, faction, { kind: "muster", region: selectedRegionId, count: garrison.troops - prior });
+  if (campaignLesson) campaignLesson.phase = "target";
+  else saveProgress();
   renderWorldMap();
+  if (campaignLesson) worldTiles.get("twilight").button.focus({ preventScroll: true });
 }
 
 function launchWorldBattle() {
   if (activeView !== "world" || ui.dialog.open) return;
-  worldOrder = createWorldOrder(save.world, save.faction, selectedOriginId, selectedRegionId);
+  if (campaignLesson && (campaignLesson.phase !== "deploy" || selectedRegionId !== "twilight")) return;
+  const { world, faction } = worldContext();
+  worldOrder = createWorldOrder(world, faction, selectedOriginId, selectedRegionId);
   if (!worldOrder) return;
+  if (campaignLesson) {
+    worldOrder.training = true;
+    campaignLesson.phase = "formation";
+    campaignLesson.moves.clear();
+  }
   preferredFront = "main";
   setView("battle");
-  ui.start.focus();
+  (campaignLesson ? ui["deployment-open"] : ui.start).focus();
 }
 
 "use strict";
@@ -1766,6 +1834,10 @@ function relocateDeployment(piece, slotKey) {
     state.operation.formation[entry.key] = point.key;
     Object.assign(entry.actor, { x: point.x, y: point.y, front: point.lane, home: { x: point.x, y: point.y } });
     if (entry.kind === "officer") entry.actor.squad = point.lane === "main" ? null : "reserve";
+  }
+  if (state.operation.training && campaignLesson?.phase === "formation") {
+    campaignLesson.moves.add(piece.kind);
+    updatePracticeFormation();
   }
   renderOfficers();
   updateHud();
@@ -2538,6 +2610,7 @@ function rateBattle(record = true) {
 
 function setView(view, tutorialHero = null, customSetup = null) {
   activeView = view;
+  if (view === "title" || view === "skirmish" || tutorialHero || customSetup) campaignLesson = null;
   if (view !== "battle" || tutorialHero || customSetup) worldOrder = null;
   keys.clear();
   gesture = null;
@@ -2562,6 +2635,7 @@ function setView(view, tutorialHero = null, customSetup = null) {
     reset(tutorialHero || customSetup ? "playing" : "ready", tutorialHero, customSetup);
     resize();
   } else if (view === "world") renderWorldMap();
+  else renderCampaignLesson();
 }
 
 function refreshDifficulties() {
@@ -4036,6 +4110,7 @@ function advanceTutorial(dt) {
 }
 
 function tutorialCue() {
+  if (state.operation?.training) return campaignPracticeCue();
   const { drill, player, tower, captain, hero } = state;
   const dummy = nearest(player, state.units, Infinity);
   switch (drill.phase) {
@@ -4144,6 +4219,91 @@ function paintTutorialDummy(actor) {
   ellipse(ctx, x, y - 41, 15, 15, actor.flash > 0 ? "#ffe9b5" : "#ae8447", "#42311c", 2);
   ellipse(ctx, x, y - 61, 8, 10, "#a17b48", "#44311d", 1.5);
   healthBar(x, y - 78, hp, max, 39, "#e5bb68", 4);
+}
+
+"use strict";
+
+const PRACTICE_BATTLE = {
+  ...CAMPAIGN[0], caption: "Campaign Practice", captainHp: 165, infantryHp: 40, soldierDamage: 9,
+  bosses: [], objectives: [
+    ["Take the Outer Tower", "Defeat the captain, then stay in the gold circle until the tower changes sides."],
+    ["Secure Twilight Rift", "Capturing the outer tower wins this practice battle."],
+    ["Review the Campaign Map", "See how capturing a region opens routes to new targets."]
+  ]
+};
+
+const CAMPAIGN_LESSONS = {
+  muster: [1, "Read the Map and Muster Infantry", "The color and emblem show who owns each region. The number is its infantry. Select Windward Keep and press Muster Infantry to grow its garrison."],
+  target: [2, "Choose an Adjacent Target", "Select Twilight Rift beside Windward Keep. Gold outlines show regions you can attack from a neighboring friendly garrison."],
+  deploy: [2, "Compare the Two Armies", "Use Deploy from to compare friendly garrisons. Eight infantry stay behind. The rest march, and both sides gain towers and commanders based on troop strength. Press Attack to continue."],
+  formation: [3, "Place a Tower and a Commander", "Open Formation. Move one tower and one commander to different positions using the position buttons or the markers on the field. Then select Enter Battle."],
+  assault: [4, "Defeat the Captain and Take the Tower", "Follow the arrows. Use Q to speed up nearby allies, and use 1, 2, or 3 to direct the center force. Defeat the captain and stand in the gold capture circle."],
+  recap: [5, "Read the Result on the Map", "Twilight Rift now belongs to your army. Surviving infantry hold it and open more routes. In the full campaign, capture the two rival strongholds before attacking the Ash Crown."]
+};
+
+let campaignLesson = null;
+const worldContext = () => campaignLesson ?? save;
+
+function tutorialMenu() {
+  return `<h2 id="dialog-title">Tutorial</h2><div class="tutorial-paths">
+    <article><h3>Combat Basics</h3><p>Practice movement, combos, skills, dodging, and tower capture on a single road.</p>
+    <button type="button" class="gold-button" data-dialog-action="tutorial-basics">Start Combat Basics</button></article>
+    <article><h3>Campaign Training</h3><p>Muster infantry, pick a region, arrange your forces, and capture your first territory in a practice campaign.</p>
+    <button type="button" class="plain" data-dialog-action="campaign-training">Start Campaign Training</button></article>
+  </div>`;
+}
+
+function startCampaignTraining(hero = HEROES[selectedHero]) {
+  void enableAudio();
+  const faction = "agility";
+  const world = createWorld(faction);
+  world.regions.windward.troops = 43;
+  world.regions.twilight.troops = 22;
+  campaignLesson = { faction, world, hero, phase: "muster", moves: new Set() };
+  openWorldMap("windward");
+}
+
+function renderCampaignLesson() {
+  const lesson = campaignLesson && CAMPAIGN_LESSONS[campaignLesson.phase];
+  for (const view of ["world", "battle"]) {
+    const panel = ui["practice-" + view];
+    panel.hidden = !lesson || activeView !== view;
+    if (panel.hidden) continue;
+    const [number, heading, instruction] = lesson;
+    ui["practice-" + view + "-progress"].textContent = number + " / 5";
+    ui["practice-" + view + "-title"].textContent = heading;
+    ui["practice-" + view + "-description"].textContent = instruction;
+  }
+  if (activeView === "world") {
+    ui["world-settings"].hidden = Boolean(lesson);
+    ui["practice-complete"].hidden = campaignLesson?.phase !== "recap";
+    for (const [id, tile] of worldTiles) {
+      const chooseTarget = campaignLesson?.phase === "target" || (campaignLesson?.phase === "deploy" && selectedRegionId !== "twilight");
+      tile.button.classList.toggle("practice-target", chooseTarget && id === "twilight");
+    }
+    ui["world-muster"].classList.toggle("practice-target", campaignLesson?.phase === "muster" && selectedRegionId === "windward");
+    ui["world-attack"].classList.toggle("practice-target", campaignLesson?.phase === "deploy" && selectedRegionId === "twilight");
+  }
+}
+
+function updatePracticeFormation() {
+  const forming = campaignLesson?.phase === "formation" && state.operation?.training && state.mode === "ready";
+  const complete = forming && campaignLesson.moves.size === 2;
+  ui["deployment-open"].classList.toggle("practice-target", forming && !complete);
+  ui.start.disabled = Boolean(forming && !complete);
+  ui.start.classList.toggle("practice-target", Boolean(complete));
+  if (forming) {
+    ui["practice-battle-description"].textContent = complete ? "Formation ready. Select Enter Battle to take the outer tower."
+      : campaignLesson.moves.has("tower") ? "Tower moved. Select a commander and move them to a different position."
+        : campaignLesson.moves.has("officer") ? "Commander moved. Select a tower and move it to a different position."
+          : CAMPAIGN_LESSONS.formation[2];
+  }
+}
+
+function campaignPracticeCue() {
+  return state.captain.hp > 0
+    ? { point: state.captain, title: "Defeat the Captain", note: "J: Light · K: Heavy · Q: Faction Order", lift: 120 }
+    : { point: state.tower, title: "Enter the Gold Circle", note: "Stay inside to capture the tower", lift: 147 };
 }
 
 "use strict";
@@ -4494,6 +4654,8 @@ const ui = Object.fromEntries(
     "world-deployment", "world-origin", "world-deployed", "world-attack", "world-muster", "world-muster-label", "world-dispatch", "world-reports",
     "world-replay", "world-difficulty", "world-operation", "world-operation-route", "world-operation-forces",
     "world-support-preview", "deployment-open", "deployment-controls", "deployment-pieces", "deployment-slots", "deployment-opponents",
+    "world-settings", "practice-complete", "practice-world", "practice-world-progress", "practice-world-title", "practice-world-description",
+    "practice-battle", "practice-battle-progress", "practice-battle-title", "practice-battle-description",
     "game-shell", "settings", "fullscreen", "difficulty-info", "briefing", "danger-edge", "controller-hint", "front-progress", "map-open", "map-toggle", "map-inset-open",
     "title-tutorial", "lesson-count", "lesson-meter", "lesson-title", "lesson-instruction", "lesson-keys",
     "tutorial-cue", "tutorial-cue-title", "tutorial-cue-note", "title-skirmish", "skirmish-screen", "skirmish-start",
@@ -4613,13 +4775,14 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   gesture = null;
   const training = Boolean(tutorialHero);
   const custom = Boolean(customSetup);
-  const faction = training || custom ? null : FACTIONS[save.faction];
-  const operation = faction ? worldOrder : null;
-  const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : operation ? OPERATION_BATTLES[operation.battleIndex] : CAMPAIGN[selectedBattle]);
+  const operation = training || custom ? null : worldOrder;
+  const faction = training || custom ? null : FACTIONS[operation?.faction ?? save.faction];
+  const scenario = customSetup?.battle ?? (training ? TRAINING_BATTLE : operation?.training ? PRACTICE_BATTLE
+    : operation ? OPERATION_BATTLES[operation.battleIndex] : CAMPAIGN[selectedBattle]);
   const battle = operation ? { ...scenario, ally: faction.name, name: WORLD_BY_ID[operation.targetId].name, enemy: worldOwner(operation.defender).name }
     : faction ? { ...scenario, ally: faction.name } : scenario;
-  const hero = customSetup?.hero ?? tutorialHero ?? HEROES[selectedHero];
-  const difficultyId = training ? "story" : custom ? "standard" : save.difficulty;
+  const hero = customSetup?.hero ?? tutorialHero ?? (operation?.training ? campaignLesson.hero : HEROES[selectedHero]);
+  const difficultyId = training || operation?.training ? "story" : custom ? "standard" : save.difficulty;
   const difficulty = DIFFICULTIES[difficultyId];
   const terrain = battleTerrain(battle);
   const startX = customSetup?.spawn.x ?? toField(training ? 280 : 426);
@@ -4677,6 +4840,8 @@ function reset(mode = "ready", tutorialHero = null, customSetup = null) {
   ui["title-return"].disabled = mode !== "ready";
   renderOfficers();
   renderDeployment();
+  renderCampaignLesson();
+  updatePracticeFormation();
   configureHud();
   updateHud();
   if (activeView === "battle") draw();
@@ -4836,6 +5001,10 @@ function spawnGroup(team, x, count, spread, anchorY = null) {
 }
 
 function begin() {
+  if (worldOrder?.training && campaignLesson.phase === "formation") {
+    if (campaignLesson.moves.size < 2) return;
+    campaignLesson.phase = "assault";
+  }
   void enableAudio();
   reset("playing");
   announce("Advance · " + state.battle.objectives[0][0], 2.5);
@@ -5291,6 +5460,11 @@ function advance(dt) {
     if (state.capture >= battle.captureSeconds) captureMainTower(false);
   }
   if (state.mode !== "playing") return;
+  if (state.operation?.training && state.stage === 1) {
+    state.stage = 3;
+    finish(true);
+    return;
+  }
   if (state.stage === 1 && battle.mid === "hold") {
     const inZone = distance(p, state.tower) <= 119;
     state.allyHolding = !inZone && state.order === "hold"
@@ -5438,12 +5612,17 @@ function finish(victory, failure = null) {
   if (state.operation) {
     const troops = state.deployedInfantry.filter((actor) => actor.hp > 0);
     const allies = troops.filter((actor) => actor.team === "ally").length;
-    state.worldReport = resolveWorldOrder(save.world, state.operation, victory, allies, troops.length - allies);
-    if (state.worldReport) saveProgress();
+    if (state.operation.training) {
+      if (victory) state.worldReport = resolveWorldOrder(campaignLesson.world, state.operation, true, allies, troops.length - allies);
+      campaignLesson.phase = victory ? "recap" : "deploy";
+    } else {
+      state.worldReport = resolveWorldOrder(save.world, state.operation, victory, allies, troops.length - allies);
+      if (state.worldReport) saveProgress();
+    }
     if (victory) state.result = rateBattle(false);
     updateHud();
     if (state.worldReport) log(state.worldReport);
-    if (victory) ripple(state.core, state.hero.color, 228, .8);
+    if (victory) ripple(state.operation.training ? state.tower : state.core, state.hero.color, 228, .8);
     tone(victory ? "victory" : "defeat");
     showDialog(victory ? "world-win" : "world-loss");
     return;
@@ -5840,7 +6019,7 @@ function draw() {
   paintGround();
   paintDeploymentGround();
   if (!state.custom) paintOutposts();
-  if (state.drill) paintTutorialGuidance();
+  if (state.drill || state.operation?.training) paintTutorialGuidance();
   else if (!state.custom) paintRearCamp();
   for (const tower of state.towers) paintTowerThreat(tower);
   paintSignature();
@@ -6021,11 +6200,13 @@ function showDialog(type) {
     ui["dialog-content"].innerHTML = heroPicker();
   } else if (type === "tutorial-heroes") {
     ui["dialog-content"].innerHTML = heroPicker(true);
+  } else if (type === "tutorial-menu") {
+    ui["dialog-content"].innerHTML = tutorialMenu();
   } else if (type === "tutorial-complete") {
     ui["dialog-content"].innerHTML = `<h2 id="dialog-title">Training Complete</h2>
       <p>With ${state.hero.name}, you practiced combos, dodging, and abilities, captured the Training Tower, and ordered allies to hold.</p>
       <div class="dialog-actions">
-        <button type="button" class="gold-button" data-dialog-action="tutorial-campaign">Enter Campaign</button>
+        <button type="button" class="gold-button" data-dialog-action="campaign-training">Continue to Campaign Training</button>
         <button type="button" class="plain" data-dialog-action="tutorial-restart">Train Again</button>
         <button type="button" class="plain" data-dialog-action="tutorial-menu">Main Menu</button>
       </div>`;
@@ -6040,14 +6221,15 @@ function showDialog(type) {
       </div>`;
   } else if (type === "world-win" || type === "world-loss") {
     const win = type === "world-win";
-    const campaignWon = win && worldWon(save.world, save.faction);
+    const practice = state.operation.training;
+    const campaignWon = win && !practice && worldWon(save.world, save.faction);
     const title = campaignWon ? "Campaign Won" : win ? "Region Captured" : "Army Withdrawn";
-    const summary = state.worldReport ?? "The campaign map has already advanced.";
-    const next = campaignWon ? "Your faction holds both rival strongholds and the Ash Crown." : win
+    const summary = state.worldReport ?? (practice ? "Return to the practice map to try the attack again." : "The campaign map has already advanced.");
+    const next = practice && !win ? "Your practice army is ready for another attempt." : campaignWon ? "Your faction holds both rival strongholds and the Ash Crown." : win
       ? "The surviving infantry now guard this region. Its neighbors are open to your army." : "The surviving infantry returned to their original garrison.";
     ui["dialog-content"].innerHTML = `<h2 id="dialog-title">${title}</h2><p>${summary}</p><p>${next}</p>
       <div class="results"><span><strong>${state.knockouts}</strong>KOs</span><span><strong>${formatTime(state.elapsed)}</strong>Battle Time</span>${state.result ? `<span><strong>${state.result.rank}</strong>Battle Rank</span>` : ""}</div>
-      <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="world-return">Campaign Map</button></div>`;
+      <div class="dialog-actions"><button type="button" class="gold-button" data-dialog-action="world-return">${practice ? "Review the Practice Map" : "Campaign Map"}</button></div>`;
   } else if (type === "help") {
     ui["dialog-content"].innerHTML = help;
   } else if (type === "pause") {
@@ -6150,11 +6332,12 @@ function canvasPoint(event, world = true) {
 ui["title-start"].addEventListener("click", startCampaign);
 ui["title-factions"].addEventListener("click", () => showDialog("factions"));
 ui["title-return"].addEventListener("click", () => {
+  if (state.operation?.training && campaignLesson.phase === "formation") campaignLesson.phase = "deploy";
   if (state.faction) openWorldMap(state.operation?.targetId);
   else setView("title");
 });
 ui["title-help"].addEventListener("click", () => showDialog("help"));
-ui["title-tutorial"].addEventListener("click", () => showDialog("tutorial-heroes"));
+ui["title-tutorial"].addEventListener("click", () => showDialog("tutorial-menu"));
 ui.settings.addEventListener("click", () => showDialog("settings"));
 for (const button of [ui["map-open"], ui["map-toggle"], ui["map-inset-open"]]) button.addEventListener("click", () => showDialog("map"));
 ui.fullscreen.addEventListener("click", () => void toggleFullscreen());
@@ -6208,23 +6391,28 @@ ui["dialog-content"].addEventListener("click", (event) => {
     else startSkirmish();
     return;
   }
-  if (action === "tutorial-hero" || action === "tutorial-restart" || action === "tutorial-campaign" || action === "tutorial-menu") {
+  if (action === "tutorial-basics") {
+    showDialog("tutorial-heroes");
+    return;
+  }
+  if (action === "tutorial-hero" || action === "tutorial-restart" || action === "campaign-training" || action === "tutorial-menu") {
     ui.dialog.close();
     dialogType = "";
     dialogBack = "";
     applySoundVolume();
-    if (action === "tutorial-campaign") {
-      setView("title");
-      startCampaign();
-    }
+    if (action === "campaign-training") startCampaignTraining(state.drill ? state.hero : HEROES[selectedHero]);
     else if (action === "tutorial-menu") setView("title");
     else beginTutorial(action === "tutorial-hero" ? HEROES[Number(button.dataset.hero)] : state.hero);
     return;
   }
   if (action === "hero" && state.mode === "ready") {
-    selectedHero = Number(button.dataset.hero);
-    save.hero = HEROES[selectedHero].id;
-    saveProgress();
+    const index = Number(button.dataset.hero);
+    if (state.operation?.training) campaignLesson.hero = HEROES[index];
+    else {
+      selectedHero = index;
+      save.hero = HEROES[selectedHero].id;
+      saveProgress();
+    }
     closeDialog();
     reset();
   }
