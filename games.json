@@ -1,17 +1,5 @@
 [
   {
-    "slug": "rift-survivors-zh",
-    "title": "裂隙战场（中文版）",
-    "description": "率领三路友军打通六张战役地图。从棘林和采石场一路攻到断星观测台，护送补给、躲避机关、击败首领。无尽模式可直接选任意地图，挑战各自的生存和击杀纪录。",
-    "emoji": "⚔️",
-    "tags": [
-      "动作",
-      "生存",
-      "肉鸽"
-    ],
-    "updatedAt": "2026-12-04"
-  },
-  {
     "slug": "rift-survivors",
     "title": "Rift Survivors",
     "description": "Lead three companies through six campaign maps. Defend supply wagons, dodge thorn snares and astral pulses, and defeat each commander. Choose any map in Endless Mode and set new records.",
@@ -20,6 +8,18 @@
       "Action",
       "Survival",
       "Roguelite"
+    ],
+    "updatedAt": "2026-12-04"
+  },
+  {
+    "slug": "rift-survivors-zh",
+    "title": "裂隙战场（中文版）",
+    "description": "率领三路友军打通六张战役地图。从棘林和采石场一路攻到断星观测台，护送补给、躲避机关、击败首领。无尽模式可直接选任意地图，挑战各自的生存和击杀纪录。",
+    "emoji": "⚔️",
+    "tags": [
+      "动作",
+      "生存",
+      "肉鸽"
     ],
     "updatedAt": "2026-12-04"
   },

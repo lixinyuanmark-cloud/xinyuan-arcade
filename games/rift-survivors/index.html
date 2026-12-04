@@ -603,7 +603,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div><dt>Allied Supply Wagons</dt><dd>Each lane sends wagons from its depot. A delivery adds six crates. Wounded allies near the front use one crate to recover up to 20 HP. Enemy attacks can destroy wagons before they arrive.</dd></div>
       <div><dt>Rally and Reinforce</dt><dd>Your five escorts follow you. Press Q or tap Rally to regroup them and restore 22 HP to every standing ally. All allies briefly attack faster, and campaign companies hold their lanes. Fallen troops return after 16 seconds. Their kills drop XP.</dd></div>
       <div><dt>Command Skills</dt><dd>Level up to learn Shield Formation, Field Aid, and Volley. These are favored at level 5. They occupy active skill slots, fire automatically when their conditions are met, and can evolve with matching gear.</dd></div>
-      <div><dt>Upgrades and Gear</dt><dd>Collect XP shards and pick one of three upgrades at each level. You can reroll twice per run. Equip up to 6 active skills, 6 gear items, and 3 passives. Active skills cap at level 5, while gear and passives cap at level 3. Passives are offered at level 3.</dd></div>
+      <div><dt>Upgrades and Gear</dt><dd>Collect XP shards and pick one of three upgrades at each level. You can reroll twice per run. Equip up to 6 active skills, 6 gear items, and 3 passives. Active skills, gear, and passives all cap at level 5. Passives are offered at level 3.</dd></div>
       <div><dt>Skill Evolutions</dt><dd>Select a skill in your build to see its matching gear. Either of the two listed items qualifies for a faction skill. Once a skill is maxed and you have matching gear, it can evolve from a level-up or a chest dropped by an Elite Standard-Bearer.</dd></div>
       <div><dt>Stages and Bosses</dt><dd>Survive until the end of the stage, then defeat the boss to unlock the next stage. Each stage starts at level 1, so you can try a new hero and build.</dd></div>
     </dl>
@@ -625,6 +625,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120, ENDLESS_RAMP_TIME=150;
   const ENDLESS_DAMAGE_MULTIPLIER=.8;
   const SKILL_LIMIT=6, GEAR_LIMIT=6, PASSIVE_LIMIT=3;
+  const MAX_UPGRADE_LEVEL=5;
   const DIFFICULTIES={
     relaxed:{name:'Relaxed',desc:'More health, fewer enemies, and lighter hits',heroHp:1.18,enemyHp:.86,bossHp:.82,enemyDamage:.76,spawnInterval:1.18,assaultSize:.78},
     standard:{name:'Standard',desc:'Balanced enemy numbers and strength',heroHp:1,enemyHp:1,bossHp:1,enemyDamage:1,spawnInterval:1,assaultSize:1},
@@ -2208,18 +2209,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     for(const [key, skill] of Object.entries(SKILLS)) {
       if(skill.faction&&skill.faction!==g.faction) continue;
       const have=p.skills[key];
-      if(have?.level===5&&!have.evolved&&evolutionGear(skill).some(key=>p.gear[key])) pool.push({kind:'evolve',key});
-      if(have ? have.level<5 : opened) pool.push({kind:'skill',key});
+      if(have?.level===MAX_UPGRADE_LEVEL&&!have.evolved&&evolutionGear(skill).some(key=>p.gear[key])) pool.push({kind:'evolve',key});
+      if(have ? have.level<MAX_UPGRADE_LEVEL : opened) pool.push({kind:'skill',key});
     }
     const gearOpen=Object.keys(p.gear).length<GEAR_LIMIT;
     for(const key of Object.keys(GEAR)) {
       const rank=p.gear[key];
-      if(rank?rank<3:gearOpen) pool.push({kind:'gear',key});
+      if(rank?rank<MAX_UPGRADE_LEVEL:gearOpen) pool.push({kind:'gear',key});
     }
     const passiveOpen=Object.keys(p.passives).length<PASSIVE_LIMIT;
     for(const key of Object.keys(PASSIVES)) {
       const rank=p.passives[key];
-      if(rank?rank<3:passiveOpen) pool.push({kind:'passive',key});
+      if(rank?rank<MAX_UPGRADE_LEVEL:passiveOpen) pool.push({kind:'passive',key});
     }
     return pool;
   }
