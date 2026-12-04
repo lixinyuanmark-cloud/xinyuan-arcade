@@ -613,6 +613,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   const CAMPAIGN_INTERVALS={advance:17,flank:14.5,siege:12};
   const LANE_NAMES=['上路','中路','下路'];
   const ENDLESS_MAP=0, ENDLESS_WAVE_TIME=30, ENDLESS_BOSS_TIME=120, ENDLESS_RAMP_TIME=150;
+  const ENDLESS_DAMAGE_MULTIPLIER=.8;
   const SKILL_LIMIT=6, GEAR_LIMIT=6, PASSIVE_LIMIT=3;
   const DIFFICULTIES={
     relaxed:{name:'休闲',desc:'英雄生命更高，敌军更少、伤害更低',heroHp:1.18,enemyHp:.86,bossHp:.82,enemyDamage:.76,spawnInterval:1.18,assaultSize:.78},
@@ -2244,7 +2245,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     const p=g.heroPos, living=g.enemies.filter(e=>e.hp>0), allies=friendlyUnits(g);
     const {enemyDamage}=DIFFICULTIES[g.difficulty];
     const pressure=(g.endless?.wave??1)-1;
-    const damageScale=enemyDamage*(1+pressure*.066);
+    const damageScale=enemyDamage*(1+pressure*.066)*(g.endless?ENDLESS_DAMAGE_MULTIPLIER:1);
     const speedScale=1+Math.min(.38,pressure*.016);
     const columns=g.campaign?Array.from({length:Math.ceil(g.w/64)},()=>[]):null;
     if(columns) for(const e of living) {
