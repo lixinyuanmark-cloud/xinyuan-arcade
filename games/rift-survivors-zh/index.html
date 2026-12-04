@@ -285,7 +285,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
 .boss-hud,.battle-alert { position:absolute; left:50%; transform:translateX(-50%); pointer-events:none; z-index:4; }
 .boss-hud { top:13px; width:min(62%,395px); padding:4px 8px 6px; border:1px solid #b18563; border-radius:4px; background:#191c17ef; box-shadow:0 3px 15px #191114a0; }
 .boss-hud > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:7px; color:#fae6bd; padding-bottom:4px; font-size:.84rem; line-height:1.15; }
-.boss-hud > div:first-child span { color:#eab5a0; font-size:.73rem; }
+.boss-hud > div:first-child span { color:#eab5a0; font-size:.73rem; text-align:right; }
 .boss-hud.enraged { border-color:#e18968; }
 .boss-meter { height:8px; border-color:#894f43; background:#3a2627; }
 .boss-meter > i { background:linear-gradient(90deg,#ac543f,#f5a06f); }
@@ -295,6 +295,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
 .battle-alert span { color:#e2dbc2; font-size:.75rem; margin-top:2px; }
 .battle-alert[data-tone="start"],.battle-alert[data-tone="elite"] { top:18px; }
 .battle-alert[data-tone="danger"] { border-color:#d7826489; }
+.boss-hud:not([hidden]) + .battle-alert { top:70px; }
 .battle-alert[data-tone="danger"] strong { color:#ffc1aa; }
 .dash-control { position:absolute; bottom:13px; right:13px; z-index:4; display:flex; gap:7px; align-items:center; min-height:42px; padding:5px 7px; color:#e5f4d9; border:1px solid #9cc9a2; border-radius:5px; background:linear-gradient(90deg,#2c5139 0 var(--charge,100%),#1f2923 var(--charge,100%) 100%); box-shadow:0 4px 11px #0a100bc2; touch-action:manipulation; }
 .dash-control > i { width:15px; height:18px; background:#d7efd3; clip-path:polygon(0 30%,76% 0,76% 18%,100% 35%,71% 100%,56% 64%,0 81%,20% 58%,0 60%,22% 40%); }
@@ -425,6 +426,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   .boss-hud > div:first-child span { font-size:.67rem; }
   .boss-meter { height:6px; }
   .battle-alert { top:48px; }
+  .boss-hud:not([hidden]) + .battle-alert { top:54px; }
   .battle-alert[data-tone="start"],.battle-alert[data-tone="elite"] { top:11px; }
   .battle-alert strong { font-size:.91rem; }
   .battle-alert span { font-size:.66rem; }
@@ -595,7 +597,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       <div><dt>指挥技能</dt><dd>升级可学习列阵护盾、战地救护和连弦齐射，5 级优先出现。它们占用主动技能栏，满足条件时自动施放，也能搭配装备进化。</dd></div>
       <div><dt>升级与出装</dt><dd>收集经验碎片，升级时三选一，每局可重掷两次。最多携带 6 项主动技能、6 件装备和 3 项被动。主动技能、装备和被动最高都为 5 级。升到 3 级时会出现被动选项。</dd></div>
       <div><dt>技能进化</dt><dd>点开出装栏查看进化搭配。派系技能各有两件可搭配的装备，拥有其中一件即可。技能满级并满足搭配条件后，升级或开启精英旗兵掉落的宝匣就有机会进化。</dd></div>
-      <div><dt>关卡与首领</dt><dd>撑到本关时间上限，击败首领后解锁下一关。每一关都从 1 级开始，可以重新选择英雄与出装。</dd></div>
+      <div><dt>关卡与首领</dt><dd>撑到本关时间上限，击败首领后解锁下一关。每一关都从 1 级开始，可以重新选择英雄与出装。每位首领都有独特招式。观察地上的预警，狂暴后留意新的安全区域。</dd></div>
     </dl>
     <form method="dialog"><button class="primary">返回战场</button></form>
   </dialog>
@@ -647,7 +649,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
   };
   const CLASSIC_MAPS = [
     {
-      name:'灰桥前线', limit:240, boss:'灰盾统领', hp:1320, rhythm:1, campsEvery:17.5,
+      name:'灰桥前线', limit:240, boss:'灰盾统领', hp:1320, bossPattern:'shield', rhythm:1, campsEvery:17.5,
       hint:'浅滩会拖慢脚步，石桥和干地适合撤退。把追兵引上路口的地刺压板。',
       zones:[{kind:'marsh',x:360,y:413,rx:90,ry:47},{kind:'marsh',x:660,y:182,rx:105,ry:39}],
       traps:[{kind:'spikes',x:306,y:317},{kind:'spikes',x:758,y:296},{kind:'spikes',x:579,y:523}],
@@ -662,7 +664,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       bridges:points([[436,107],[541,325],[670,529]]),
     },
     {
-      name:'霜河关隘', limit:330, boss:'霜阵法将', hp:2520, rhythm:.96, campsEvery:20,
+      name:'霜河关隘', limit:330, boss:'霜阵法将', hp:2520, bossPattern:'frost', rhythm:.96, campsEvery:20,
       hint:'亮蓝色冰面会让你滑出一小段。冻裂机关会减速，留好闪避冲出冰圈。',
       zones:[{kind:'slick',x:302,y:210,rx:119,ry:51},{kind:'slick',x:692,y:454,rx:112,ry:56}],
       traps:[{kind:'frost',x:426,y:354},{kind:'frost',x:676,y:430},{kind:'frost',x:584,y:147}],
@@ -677,7 +679,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       bridges:points([[574,141],[536,286],[561,495]]),
     },
     {
-      name:'赤炉堡垒', limit:420, boss:'熔铁军团长', hp:4100, rhythm:.88, campsEvery:15,
+      name:'赤炉堡垒', limit:420, boss:'熔铁军团长', hp:4100, bossPattern:'forge', rhythm:.88, campsEvery:15,
       hint:'铸造平台的蒸汽喷口会按周期连喷三次。等最后一喷结束再搜军械宝箱。',
       zones:[{kind:'foundry',x:517,y:246,rx:89,ry:57},{kind:'foundry',x:662,y:350,rx:99,ry:56},{kind:'foundry',x:727,y:481,rx:97,ry:52}],
       traps:[{kind:'steam',x:517,y:246,first:8},{kind:'steam',x:662,y:350,first:12},{kind:'steam',x:727,y:481,first:5}],
@@ -935,6 +937,20 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     };
   }
   const CHAPTERS=[...CLASSIC_MAPS,...CAMPAIGN_MAPS.slice(CLASSIC_MAPS.length).map(compactBattlefield)];
+  const COMMANDERS={
+    shield:{attack:'举盾冲锋',hint:'横向离开冲锋路线，等统领停下后再靠近。',enrage:'冲锋距离变长，看到预警就向两侧闪开。',
+      color:'#e5bc89',reach:255,delay:3.85,fast:2.95,pace:1.02,hold:0},
+    frost:{attack:'裂隙冰墙',hint:'从两段冰墙之间的缺口穿过去。',enrage:'第二道冰墙会交叉出现，留意两个缺口。',
+      color:'#aae7ff',reach:312,delay:4.25,fast:3.4,pace:0.87,hold:140},
+    forge:{attack:'三段熔火',hint:'熔火按顺序喷发，向喷发线两侧移动。',enrage:'每处喷口都会喷发两次，等第二次结束再走。',
+      color:'#ff9b63',reach:275,delay:4.1,fast:3.45,pace:0.92,hold:0},
+    briar:{attack:'荆棘环',hint:'留在环心，或走到荆棘外圈以外。',enrage:'外圈先长出荆棘，随后环心爆发。外圈结束后再离开。',
+      color:'#d5e887',reach:282,delay:4.25,fast:3.65,pace:0.94,hold:100},
+    quarry:{attack:'岩崩重踏',hint:'在重踏落地前走出扇形预警区。',enrage:'巨像正面重踏后还会向身后横扫。',
+      color:'#ffc480',reach:230,delay:4.35,fast:3.55,pace:0.79,hold:0},
+    astral:{attack:'旋星雷束',hint:'走进两道交叉光束之间的空档。',enrage:'第二组光束会旋转切进原本的空档，继续移动。',
+      color:'#e4b9ff',reach:318,delay:4.55,fast:3.7,pace:0.87,hold:154},
+  };
   const HEROES = {
     blade: {name:'赤斧战将', role:'力量', skill:'cleave', hp:136, speed:150, power:1.05, color:'#ed855f', pitch:0,
       desc:'撑住第一波伤害，战斧会在受击时旋转反击。'},
@@ -1039,14 +1055,14 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     return String(Math.floor(second / 60)).padStart(2,'0') + ':' + String(second % 60).padStart(2,'0');
   };
   const need = level => Math.floor(4 + level * 2 + level * level * .118);
+  function pointSegmentDistanceSquared(point,a,b) {
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const t=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+    return (point.x-a.x-dx*t)**2+(point.y-a.y-dy*t)**2;
+  }
   function distanceToPathSquared(point,path) {
     let nearest=Infinity;
-    for(let i=1;i<path.length;i+=1) {
-      const a=path[i-1], b=path[i], dx=b.x-a.x, dy=b.y-a.y;
-      const t=clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/(dx*dx+dy*dy),0,1);
-      const distance=(point.x-a.x-dx*t)**2+(point.y-a.y-dy*t)**2;
-      nearest=Math.min(nearest,distance);
-    }
+    for(let i=1;i<path.length;i+=1) nearest=Math.min(nearest,pointSegmentDistanceSquared(point,path[i-1],path[i]));
     return nearest;
   }
   function groundAt(board,actor) {
@@ -1440,7 +1456,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(e.hp>0) {
       if(e.kind==='boss'&&!e.enraged&&e.hp/e.maxHp<=.48) {
         e.enraged=true;
-        signal(g,'首领狂暴','警戒范围扩大，留好闪避','danger',2.5);
+        signal(g,'首领狂暴',COMMANDERS[g.map.bossPattern].enrage,'danger',2.8);
         tell(g,CHAPTERS[g.chapter].boss+'进入狂暴。','gold');
       }
       return;
@@ -1605,7 +1621,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     endless.nextBoss=g.t+ENDLESS_BOSS_TIME;
     const gate=map.lanes[1][g.heroPos.x>g.w/2?1:3];
     enemy(g,'boss',gate.x,gate.y);
-    signal(g,map.boss,'第 '+endless.bossVisits+' 次首领来袭','danger',3);
+    signal(g,map.boss,COMMANDERS[map.bossPattern].hint,'danger',3.4);
     tell(g,map.boss+'现身。击退首领后战斗继续。','gold');
   }
   function deployFieldCache(g,until) {
@@ -1866,7 +1882,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         }
       }
       tell(g,level.boss+'现身！击败首领即可获胜。','gold');
-      signal(g,level.boss,'首领战','danger',3);
+      signal(g,level.boss,COMMANDERS[level.bossPattern].hint,'danger',3.4);
     }
   }
   function closest(g,origin,max=Infinity,skip=null) {
@@ -2358,31 +2374,83 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       }
     }
   }
-  const BOSS_PATTERNS={
-    briar:{offsets:[-84,0,84],turn:Math.PI/2,fan:0,delay:.81,step:.18,radius:59,color:'#dce888'},
-    quarry:{offsets:[0,88,176],turn:0,fan:0,delay:.9,step:.22,radius:69,color:'#ffc182'},
-    astral:{offsets:[0,94,94,94],turn:0,fan:Math.PI*2/3,delay:.89,step:.17,radius:56,color:'#e4b4ff'},
-  };
-  function heavyStrike(g,e,attack,target) {
-    const boss=e.kind==='boss';
-    const frost=boss&&g.chapter===1;
-    const forge=boss&&g.chapter===2;
-    const angle=angleTo(e,target);
-    const pattern=boss?BOSS_PATTERNS[g.map.bossPattern]:null;
-    const offsets=pattern?.offsets??(forge?[0,78,151]:frost?[-73,0,73]:e.enraged?[0,82]:[0]);
-    const radius=pattern?.radius??(forge?68:frost?63:boss?92:65);
-    offsets.forEach((offset,i)=>{
-      const direction=angle+(pattern?pattern.turn+i*pattern.fan:frost?Math.PI/2:0);
-      const duration=pattern?pattern.delay+i*pattern.step:forge?.72+i*.25:frost?.81+i*.14:.84+i*.2;
-      g.hazards.push({
-        x:clamp(target.x+Math.cos(direction)*offset,20,g.w-20),
-        y:clamp(target.y+Math.sin(direction)*offset,20,g.h-20),
-        radius:radius+(e.enraged?8:0),
-        time:duration,duration,
-        team:'enemy',damage:attack,
-        color:pattern?.color??(forge?'#ff9a67':'#ea7056'),chill:frost,
-      });
-    });
+  function offsetPoint(origin,angle,length) {
+    return {x:origin.x+Math.cos(angle)*length,y:origin.y+Math.sin(angle)*length};
+  }
+  function commanderStrike(g,boss,damage,target,command) {
+    const ahead=angleTo(boss,target), origin={x:boss.x,y:boss.y};
+    const furious=Boolean(boss.enraged);
+    const warn=(point,radius,windup,extra={})=>{
+      const {delay=0,...shape}=extra;
+      g.hazards.push({x:point.x,y:point.y,radius,time:windup+delay,duration:windup,team:'enemy',
+        color:command.color,damage,owner:boss,...shape});
+    };
+    boss.casts=(boss.casts??0)+1;
+    boss.windupUntil=g.t+.9;
+    switch(g.map.bossPattern) {
+      case 'shield': {
+        const length=Math.min(furious?330:260,Math.sqrt(d2(boss,target))+(furious?90:64));
+        const land=offsetPoint(origin,ahead,Math.max(120,length));
+        land.x=clamp(land.x,boss.r,g.w-boss.r);
+        land.y=clamp(land.y,boss.r,g.h-boss.r);
+        boss.windupUntil=g.t+1.66;
+        boss.look=Math.cos(ahead)<0?-1:1;
+        warn(origin,furious?36:30,.92,{shape:'line',end:land,charge:true});
+        break;
+      }
+      case 'frost': {
+        const wall=(axis,delay,direction)=>{
+          const center=offsetPoint(target,axis,direction*79);
+          for(const side of [-1,1]) {
+            warn(offsetPoint(center,axis,side*67),27,1.05,{
+              shape:'line',end:offsetPoint(center,axis,side*240),chill:true,delay,
+            });
+          }
+        };
+        wall(ahead+Math.PI/2,0,boss.casts%2?1:-1);
+        if(furious) wall(ahead,.73,boss.casts%2?-1:1);
+        break;
+      }
+      case 'forge':
+        for(const [i,offset] of [-75,0,75].entries()) {
+          warn(offsetPoint(target,ahead,offset),furious?64:55,.91,{
+            delay:i*.26,pulses:furious?2:1,interval:.66,
+          });
+        }
+        break;
+      case 'briar':
+        warn(target,furious?152:136,.99,{shape:'ring',inner:65,chill:true});
+        if(furious) warn(target,57,1.02,{delay:.8});
+        break;
+      case 'quarry':
+        warn(origin,furious?256:229,1.05,{shape:'cone',angle:ahead,halfAngle:Math.PI*.29});
+        if(furious) warn(origin,176,1.02,{shape:'cone',angle:ahead+Math.PI,halfAngle:.8,delay:.68});
+        break;
+      case 'astral': {
+        const cross=(heading,delay)=>{
+          for(const tilt of [0,Math.PI/2]) {
+            const axis=heading+tilt;
+            warn(offsetPoint(origin,axis,-320),furious?27:23,1.04,{
+              shape:'line',end:offsetPoint(origin,axis,320),delay,
+            });
+          }
+        };
+        cross(ahead,0);
+        if(furious) cross(ahead+Math.PI/4,.73);
+        break;
+      }
+    }
+  }
+  function hitByHazard(hazard,actor) {
+    if(hazard.shape==='line') return pointSegmentDistanceSquared(actor,hazard,hazard.end)<=hazard.radius**2;
+    const distance=d2(hazard,actor);
+    if(distance>hazard.radius**2) return false;
+    if(hazard.shape==='ring') return distance>=hazard.inner**2;
+    if(hazard.shape==='cone') {
+      const forward=(actor.x-hazard.x)*Math.cos(hazard.angle)+(actor.y-hazard.y)*Math.sin(hazard.angle);
+      return forward>=Math.sqrt(distance)*Math.cos(hazard.halfAngle);
+    }
+    return true;
   }
   function enemies(g,dt) {
     const p=g.heroPos, living=g.enemies.filter(e=>e.hp>0), allies=friendlyUnits(g);
@@ -2411,9 +2479,10 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         if(e.burn.life<=0) e.burn=null;
         if(e.hp<=0) continue;
       }
-      const big=e.kind==='elite'||e.kind==='boss';
+      const commander=e.kind==='boss'?COMMANDERS[g.map.bossPattern]:null;
+      const big=e.kind==='elite'||Boolean(commander);
       let aim=p, aimDist=d2(e,p);
-      const acquire=def.range??(big?200:146);
+      const acquire=def.range??commander?.reach??(big?200:146);
       if(!big||g.campaign) {
         let nearest=aimDist*.86;
         for(const ally of allies) {
@@ -2448,9 +2517,26 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           e.charge=2.5+random(g)*1.05;
         }
       }
-      if(big&&canCast&&dist<225) {
-        heavyStrike(g,e,attack,aim);
-        e.charge=e.kind==='boss'?(e.enraged?2.5:3.4):4.85;
+      if(e.lunge) {
+        const slide=e.lunge;
+        slide.elapsed+=dt;
+        const progress=Math.min(1,slide.elapsed/.18);
+        e.x=slide.x+(slide.end.x-slide.x)*progress;
+        e.y=slide.y+(slide.end.y-slide.y)*progress;
+        if(progress===1) e.lunge=null;
+        continue;
+      }
+      if(commander&&g.t<(e.windupUntil??0)) continue;
+      if(commander&&canCast&&dist<commander.reach) {
+        commanderStrike(g,e,attack,aim,commander);
+        e.charge=e.enraged?commander.fast:commander.delay;
+        continue;
+      }
+      if(e.kind==='elite'&&canCast&&dist<225) {
+        const duration=.84;
+        g.hazards.push({x:clamp(aim.x,20,g.w-20),y:clamp(aim.y,20,g.h-20),radius:65,
+          time:duration,duration,team:'enemy',damage:attack,color:'#ea7056'});
+        e.charge=4.85;
       }
       if(e.stun>0) continue;
       if(dist<(def.range??195)) e.route=null;
@@ -2460,7 +2546,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         objective=e.route[e.routeIndex];
       }
       objective??=aim;
-      const advance=def.hold&&dist<def.hold?0:1;
+      const hold=def.hold??commander?.hold??0;
+      const advance=dist<hold?0:1;
       if(Math.abs(objective.x-e.x)>1) e.look=objective.x>e.x?1:-1;
       const gap=Math.sqrt(d2(e,objective))||1;
       let vx=(objective.x-e.x)/gap*advance, vy=(objective.y-e.y)/gap*advance;
@@ -2476,7 +2563,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
         }
       }
       const terrain=footing(g.map,e,.82);
-      const speed=def.speed*(e.slow>0?.45:1)*(e.enraged?1.14:1)*(1+Math.min(g.t,300)*.00053)*terrain*speedScale;
+      const speed=def.speed*(commander?.pace??1)*(e.slow>0?.45:1)*(e.enraged?1.14:1)*(1+Math.min(g.t,300)*.00053)*terrain*speedScale;
       e.x=clamp(e.x+vx*speed*dt,8,g.w-8);
       e.y=clamp(e.y+vy*speed*dt,8,g.h-8);
       if(aim.kind==='clone'&&near(aim,e,e.r+aim.r+1)) {
@@ -2653,11 +2740,17 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     g.shots=g.shots.filter(s=>s.life>0 && s.x>-15 && s.y>-15 && s.x<g.w+15 && s.y<g.h+15);
     for(const hazard of g.hazards) {
       if(g.stage!=='playing') break;
+      if(hazard.owner?.hp<=0) {
+        hazard.time=0;
+        continue;
+      }
       hazard.time-=dt;
       if(hazard.time>0) continue;
+      if(hazard.charge) hazard.owner.lunge={x:hazard.x,y:hazard.y,end:hazard.end,elapsed:0};
       const star=hazard.kind==='starBurst';
       const impact=star?'starBurst':hazard.team==='hero'?'ice':'burst';
-      fx(g,impact,hazard.x,hazard.y,.5,{size:hazard.radius,color:hazard.color});
+      if(hazard.owner) fx(g,'commanderImpact',hazard.x,hazard.y,.36,{hazard:{...hazard},color:hazard.color});
+      else fx(g,impact,hazard.x,hazard.y,.5,{size:hazard.radius,color:hazard.color});
       if(hazard.team==='hero') {
         for(const e of g.enemies) if(e.hp>0&&near(hazard,e,hazard.radius+e.r)) {
           const recovery=hazard.recovery;
@@ -2670,11 +2763,18 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
           if(hazard.freeze) e.stun=Math.max(e.stun,.68);
         }
       } else {
-        if(near(hazard,g.heroPos,hazard.radius)&&hurt(g,hazard.damage)&&hazard.chill) g.heroPos.cold=1.85;
-        for(const ally of allies) if(near(hazard,ally,hazard.radius)) hurtFriendly(g,ally,hazard.damage);
-        for(const clone of g.clones) {
-          if(near(hazard,clone,hazard.radius)&&hurtClone(g,clone,hazard.damage)&&hazard.chill) clone.cold=1.85;
+        if(hitByHazard(hazard,g.heroPos)&&hurt(g,hazard.damage)&&hazard.chill) g.heroPos.cold=1.85;
+        for(const ally of allies) if(hitByHazard(hazard,ally)) {
+          hurtFriendly(g,ally,hazard.damage);
+          if(hazard.chill) ally.cold=Math.max(ally.cold,1.4);
         }
+        for(const clone of g.clones) {
+          if(hitByHazard(hazard,clone)&&hurtClone(g,clone,hazard.damage)&&hazard.chill) clone.cold=1.85;
+        }
+      }
+      if(hazard.pulses>1) {
+        hazard.pulses-=1;
+        hazard.time=hazard.duration=hazard.interval;
       }
     }
     g.hazards=g.hazards.filter(h=>h.time>0);
@@ -2802,7 +2902,7 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       if(p.passives.focus) p.focusReady=true;
     }
   }
-  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,CAMPAIGN_MAPS,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,COMPANY_SIZE,LANE_NAMES,WAGON,campaignWaveSize,create,createCampaign,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,distanceToPathSquared,need,clock};
+  globalThis.RiftEngine={W,H,DASH_COOLDOWN,RALLY_COOLDOWN,REINFORCE_DELAY,SKILL_LIMIT,GEAR_LIMIT,PASSIVE_LIMIT,ENDLESS_MAP,ENDLESS_WAVE_TIME,CHAPTERS,DIFFICULTIES,CAMPAIGN_MAPS,COMMANDERS,LESSONS,HEROES,FACTIONS,SKILLS,GEAR,PASSIVES,ALLIES,SQUAD_ROSTER,ENEMIES,RUNES,TRAPS,CHESTS,COMPANY_SIZE,LANE_NAMES,WAGON,campaignWaveSize,create,createCampaign,createEndless,createTutorial,update,choose,dash,rally,reroll,canReroll,stats,baseStats,starterSkills,evolutionGear,groundAt,distanceToPathSquared,need,clock};
 })();
 </script>
   <script>
@@ -3101,7 +3201,86 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(!clone) poly(c,[[x,y-32],[x+4,y-27],[x,y-22],[x-4,y-27]],'#f8e8a8','#364737',1);
     if(p.dash) ring(c,x,y,23,'#d3fbe4',2,Math.PI*.22,Math.PI*1.19);
   }
-  const bossCoats={briar:'#98a65e',quarry:'#cc9b70',astral:'#a889d5'};
+  const bossCoats={shield:'#a2b1bd',frost:'#7fcce8',forge:'#c86a43',briar:'#9bb764',quarry:'#c49266',astral:'#a98cde'};
+  function commanderBody(c,e,t,coat) {
+    c.save();
+    c.scale(e.r/32,e.r/32);
+    c.lineJoin='round';
+    switch(e.pattern) {
+      case 'shield':
+        poly(c,[[-26,21],[-22,-19],[-8,-25],[17,-17],[22,16],[11,27],[-11,28]],'#495765','#242d36',2.2);
+        poly(c,[[-20,-18],[-21,-30],[-10,-36],[3,-32],[8,-18],[-5,-13]],coat,'#33363e',2);
+        line(c,[{x:-18,y:-23},{x:4,y:-23}],'#292b32',4);
+        line(c,[{x:-11,y:11},{x:35,y:-37}],'#594637',4);
+        poly(c,[[28,-32],[42,-44],[38,-28],[34,-27]],'#f3d8a7','#75624f',1.9);
+        poly(c,[[2,-20],[30,-17],[41,-8],[37,17],[21,31],[5,20]],'#748c9e','#e5c498',3);
+        poly(c,[[10,-12],[28,-12],[34,-6],[31,12],[20,22],[11,12]],coat,'#435360',2);
+        poly(c,[[20,-8],[26,5],[20,13],[15,5]],'#fbe1b4','#6c5d55',1.2);
+        break;
+      case 'frost':
+        poly(c,[[-27,22],[-19,-6],[-12,-24],[7,-27],[19,-2],[29,24],[8,31],[-5,26],[-22,32]],'#3b7095','#233e59',2.2);
+        poly(c,[[-24,-7],[-16,-24],[-8,-39],[2,-29],[10,-37],[17,-22],[22,-6],[6,-12],[-6,-8]],coat,'#daf5fd',2);
+        poly(c,[[-10,-20],[-2,-24],[8,-19],[6,-10],[-3,-7],[-10,-12]],'#35435a','#9ee3ff',1.5);
+        line(c,[{x:-5,y:-16},{x:7,y:-15}],'#e1faff',2);
+        line(c,[{x:24,y:25},{x:33,y:-31}],'#c1d9e7',4);
+        poly(c,[[33,-48],[42,-36],[39,-24],[29,-22],[24,-35]],'#b3f2ff','#518caa',2);
+        line(c,[{x:32,y:-43},{x:34,y:-30}],'#f6ffff',2);
+        break;
+      case 'forge':
+        poly(c,[[-31,-10],[-17,-26],[17,-26],[31,-9],[24,20],[8,31],[-17,29],[-28,19]],'#713c35','#291e25',2.6);
+        poly(c,[[-20,-19],[-29,-38],[-14,-31],[-5,-23],[5,-23],[17,-35],[27,-38],[19,-19]],'#dcaa68','#4a302a',2);
+        poly(c,[[-18,-23],[-11,-34],[9,-33],[18,-23],[16,-11],[0,-6],[-16,-11]],coat,'#f4ac70',2.2);
+        line(c,[{x:-11,y:-18},{x:11,y:-18}],'#fff2b5',2.8);
+        for(const side of [-1,1]) {
+          line(c,[{x:side*18,y:14},{x:side*38,y:-23}],'#ab7857',5);
+          poly(c,[[side*24,-31],[side*40,-41],[side*49,-29],[side*42,-16],[side*28,-17]],'#5b3c3c','#e99a60',2.8);
+          line(c,[{x:side*30,y:-26},{x:side*41,y:-30}],'#ffd18b',3);
+        }
+        poly(c,[[0,-2],[8,12],[0,24],[-8,13]],'#ffd293','#ff8f58',2);
+        break;
+      case 'briar':
+        for(const side of [-1,1]) {
+          const fork=[{x:side*11,y:11},{x:side*25,y:-7},{x:side*31,y:-30},{x:side*42,y:-40}];
+          line(c,fork,'#42392d',8);
+          line(c,fork,'#a08655',4.3);
+          line(c,[fork[2],{x:side*21,y:-47}],'#a4885c',3.6);
+          poly(c,[[side*27,-15],[side*46,-21],[side*37,-6],[side*27,-4]],coat,'#5c774c',1.7);
+          poly(c,[[side*14,17],[side*29,26],[side*37,24],[side*26,33],[side*13,29]],'#766747','#45372b',2);
+        }
+        poly(c,[[-19,18],[-25,-5],[-16,-23],[-6,-18],[6,-22],[20,-12],[22,8],[14,29],[-10,28]],'#496348','#2f3d28',2.3);
+        poly(c,[[-14,-10],[-10,-23],[-2,-29],[11,-22],[16,-11],[6,-2],[-5,-3]],coat,'#c4d886',2);
+        line(c,[{x:-7,y:-13},{x:6,y:-14}],'#f1f2ab',2.8);
+        poly(c,[[4,2],[13,10],[2,21],[-6,11]],'#e8eb9c','#768a53',1.8);
+        break;
+      case 'quarry':
+        poly(c,[[-22,27],[-26,1],[-18,-18],[16,-18],[27,-2],[24,23],[8,31],[-13,31]],'#927562','#493c37',2.8);
+        poly(c,[[-13,-18],[-15,-31],[-5,-40],[11,-37],[18,-29],[12,-17]],coat,'#e6bc85',2.2);
+        for(const side of [-1,1]) {
+          const hand=[[side*16,-8],[side*30,-24],[side*44,-15],[side*49,0],[side*43,18],[side*29,21],[side*22,12]];
+          poly(c,hand,coat,'#5b493c',2.7);
+          line(c,[{x:side*26,y:-6},{x:side*35,y:0},{x:side*43,y:-5}],'#f2cd9b',2.5);
+        }
+        line(c,[{x:-8,y:-26},{x:12,y:-26}],'#fff0b2',3);
+        poly(c,[[0,-9],[11,6],[4,23],[-10,8]],'#f6c47c','#e5a55e',2);
+        break;
+      case 'astral': {
+        const orbit=reducedMotion.matches?0:t*.85;
+        for(let i=0;i<3;i+=1) {
+          const a=orbit+i*Math.PI*2/3;
+          ring(c,0,-5,33,'#d6b5fc',2.4,a+1.3,a);
+          const x=Math.cos(a+1.3)*33,y=-5+Math.sin(a+1.3)*33;
+          poly(c,[[x,y-5],[x+4,y],[x,y+5],[x-4,y]],'#f8d8ff','#5b5076',1.1);
+        }
+        poly(c,[[-19,21],[-16,-8],[-10,-22],[8,-25],[18,-8],[21,17],[10,25],[0,35],[-3,20],[-14,30]],'#59477d','#2c2348',2.4);
+        poly(c,[[0,-40],[16,-28],[14,-16],[0,-9],[-12,-18],[-14,-29]],coat,'#f0d5ff',2.1);
+        poly(c,[[0,-31],[8,-24],[0,-16],[-7,-23]],'#3a2c58','#e9cbff',1.2);
+        ring(c,0,4,8,'#e1bbff',2);
+        poly(c,[[0,-4],[5,4],[0,13],[-5,4]],'#fff1ff');
+        break;
+      }
+    }
+    c.restore();
+  }
   function enemy(c,e,t) {
     const d=ENEMIES[e.kind], r=e.r, coatColor=bossCoats[e.pattern]??d.color;
     c.save();
@@ -3113,7 +3292,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     if(e.enraged) ring(c,0,0,r+10+(reducedMotion.matches?0:Math.sin(t*6)*2),'#fac693a6',2.5);
     c.save();
     c.scale(e.look,1);
-    if(e.kind==='siege') {
+    if(e.pattern) commanderBody(c,e,t,coat);
+    else if(e.kind==='siege') {
       for(const x of [-r*.49,r*.49]) for(const y of [-r*.62,r*.62]) {
         oval(c,x,y,5.2,4.8,'#291e1a');
         ring(c,x,y,3.6,'#8d7560',1.2);
@@ -3322,7 +3502,53 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
       line(c,[point,{x:point.x+dx*(4+i%3)*1.9,y:point.y+dy*(4+i%3)*1.9}],i%3?f.color:'#ffe3ae',i%2?1.5:2.4);
     }
   }
+  function commanderZone(c,h,flare,progress) {
+    const {x,y,radius}=h, alpha=c.globalAlpha;
+    const full=2*Math.PI;
+    c.save();
+    c.beginPath();
+    if(h.shape==='line') {
+      const {end}=h, heading=Math.atan2(end.y-y,end.x-x);
+      const nx=Math.sin(heading)*radius, ny=-Math.cos(heading)*radius;
+      c.moveTo(x+nx,y+ny);c.lineTo(end.x+nx,end.y+ny);
+      c.arc(end.x,end.y,radius,heading-Math.PI/2,heading+Math.PI/2);
+      c.lineTo(x-nx,y-ny);
+      c.arc(x,y,radius,heading+Math.PI/2,heading+Math.PI*1.5);
+    } else if(h.shape==='cone') {
+      c.moveTo(x,y);
+      c.arc(x,y,radius,h.angle-h.halfAngle,h.angle+h.halfAngle);
+    } else {
+      c.arc(x,y,radius,0,full);
+      if(h.shape==='ring') {
+        c.moveTo(x+h.inner,y);
+        c.arc(x,y,h.inner,0,full);
+      }
+    }
+    c.closePath();
+    c.fillStyle=h.color;
+    c.globalAlpha=flare?alpha*.38:.18+Math.min(1,progress)*.15;
+    c.fill('evenodd');
+    c.globalAlpha=flare?alpha:.91;
+    c.strokeStyle=h.color;c.lineWidth=flare?5:2.8;
+    if(!flare&&progress<.65) c.setLineDash([8,5]);
+    c.stroke();
+    c.setLineDash([]);
+    if(h.charge) {
+      const {end}=h, angle=Math.atan2(end.y-y,end.x-x);
+      for(const p of [.28,.5,.72]) {
+        c.save();
+        c.translate(x+(end.x-x)*p,y+(end.y-y)*p);c.rotate(angle);
+        line(c,[{x:-8,y:-10},{x:4,y:0},{x:-8,y:10}],'#fff1ca',3.1);
+        c.restore();
+      }
+    }
+    c.restore();
+  }
   function warning(c,h) {
+    if(h.owner) {
+      if(h.owner.hp>0&&h.time<=h.duration) commanderZone(c,h,false,1-h.time/h.duration);
+      return;
+    }
     const enemy=h.team==='enemy';
     const progress=h.duration?Math.max(0,1-h.time/h.duration):Math.max(.16,.79-h.time*.62);
     c.globalAlpha=enemy?.18+progress*.15:.22;
@@ -3561,7 +3787,8 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     for(const f of g.fx) {
       const progress=f.age/f.life;
       c.globalAlpha=(1-progress)*.92;
-      if(f.type==='chain') {
+      if(f.type==='commanderImpact') commanderZone(c,f.hazard,true,progress);
+      else if(f.type==='chain') {
         for(let i=1;i<f.path.length;i+=1) {
           const a=f.path[i-1],b=f.path[i],dx=b.x-a.x,dy=b.y-a.y;
           const pts=[a,{x:a.x+dx*.34-dy*.10,y:a.y+dy*.34+dx*.10},{x:a.x+dx*.67+dy*.10,y:a.y+dy*.67-dx*.10},b];
@@ -4253,7 +4480,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     label('goal',game?.tutorial?'完成前线练习。':objective);
     $('chapter-hint').hidden=!!game?.tutorial;
     $('map-objectives').hidden=!!game?.tutorial;
-    label('chapter-hint',map.hint);
+    const boss=activeBoss();
+    const command=E.COMMANDERS[map.bossPattern];
+    label('chapter-hint',boss?(boss.enraged?command.enrage:command.hint):map.hint);
     label('trap-name',E.TRAPS[map.traps[0].kind].name);
     label('chest-count',(game?.chests.filter(chest=>chest.opened&&chest.kind!=='field').length??0)+' / '+map.chests.length);
     $('notices').hidden=!game;
@@ -4301,6 +4530,9 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     rallyButton.style.setProperty('--charge',100*(1-rallyCooldown/E.RALLY_COOLDOWN)+'%');
     label('rally-status',approachingFront?'前往旗帜':!canRally?'待归队':rallyTime>0?'振奋':rallyCooldown>0?Math.ceil(rallyCooldown)+' 秒':'就绪');
   }
+  function activeBoss() {
+    return game?.bossSpawned?game.enemies.find(enemy=>enemy.kind==='boss'&&enemy.hp>0):null;
+  }
   function combatHUD(map) {
     const dash=$('dash');
     const playing=isPlaying();
@@ -4310,11 +4542,11 @@ kbd { display:inline-grid; min-width:23px; min-height:20px; place-items:center; 
     dash.classList.toggle('charging',cooldown>0);
     dash.style.setProperty('--charge',100*(1-cooldown/dashPeriod)+'%');
     label('dash-status',cooldown>0?(Math.ceil(cooldown*10)/10).toFixed(1)+' 秒':'就绪');
-    const boss=game?.bossSpawned?game.enemies.find(enemy=>enemy.kind==='boss'&&enemy.hp>0):null;
+    const boss=activeBoss();
     $('boss-hud').hidden=!boss;
     if(boss) {
       label('boss-name',map.boss);
-      label('boss-phase',boss.enraged?'狂暴':'首领');
+      label('boss-phase',(boss.enraged?'狂暴 · ':'')+E.COMMANDERS[map.bossPattern].attack);
       $('boss-hud').classList.toggle('enraged',!!boss.enraged);
       bar('boss-bar',Math.ceil(boss.hp),boss.maxHp);
     }
