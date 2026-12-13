@@ -1,5 +1,18 @@
 [
   {
+    "slug": "dota-lab-rift-trials",
+    "title": "DOTA 实验室 · 裂谷试炼",
+    "description": "从 28 位原创英雄中挑选阵容，自由搭配技能。观看电脑在 3D 三路战场补刀、支援和打团，或亲自操控一位英雄，和四名电脑队友并肩作战。",
+    "emoji": "⚔️",
+    "tags": [
+      "MOBA",
+      "策略",
+      "3D",
+      "单人"
+    ],
+    "updatedAt": "2026-12-13"
+  },
+  {
     "slug": "moonclaw-siege",
     "title": "月爪攻城 · Moonclaw Siege",
     "description": "召唤猫英雄、施放技能、争夺符文，在七关攻城战中解锁 20 只猫。支持触屏、键盘和六种语言。 Lead 20 cat heroes through seven siege stages. Touch, keyboard and six languages.",
