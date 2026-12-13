@@ -1,5 +1,18 @@
 [
   {
+    "slug": "moonclaw-siege",
+    "title": "月爪攻城 · Moonclaw Siege",
+    "description": "召唤猫英雄、施放技能、争夺符文，在七关攻城战中解锁 20 只猫。支持触屏、键盘和六种语言。 Lead 20 cat heroes through seven siege stages. Touch, keyboard and six languages.",
+    "emoji": "🐾",
+    "tags": [
+      "策略",
+      "战役",
+      "Strategy",
+      "Campaign"
+    ],
+    "updatedAt": "2026-12-13"
+  },
+  {
     "slug": "chibi-yizhen",
     "title": "赤壁弈阵 · Red Cliffs Tactics",
     "description": "三国自走棋。匹配真人，或用房间码邀请好友组队迎战。招募 48 位武将、布阵激活羁绊、合成装备。支持简体中文、繁體中文和 English。",
