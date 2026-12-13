@@ -1,5 +1,18 @@
 [
   {
+    "slug": "chibi-yizhen",
+    "title": "赤壁弈阵 · Red Cliffs Tactics",
+    "description": "三国自走棋。可自动匹配对手或队友，也可用房间码邀请好友。招募 48 位武将、布阵激活羁绊、合成装备。支持简体中文、繁體中文和 English。",
+    "emoji": "⚔️",
+    "tags": [
+      "自走棋",
+      "三国",
+      "策略",
+      "多人"
+    ],
+    "updatedAt": "2026-12-13"
+  },
+  {
     "slug": "dota-lab-rift-trials",
     "title": "DOTA 实验室 · 裂谷试炼",
     "description": "从 28 位原创英雄中挑选阵容，自由搭配技能。观看电脑在 3D 三路战场补刀、支援和打团，或亲自操控一位英雄，和四名电脑队友并肩作战。",
@@ -22,19 +35,6 @@
       "战役",
       "Strategy",
       "Campaign"
-    ],
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "slug": "chibi-yizhen",
-    "title": "赤壁弈阵 · Red Cliffs Tactics",
-    "description": "三国自走棋。匹配真人，或用房间码邀请好友组队迎战。招募 48 位武将、布阵激活羁绊、合成装备。支持简体中文、繁體中文和 English。",
-    "emoji": "⚔️",
-    "tags": [
-      "自走棋",
-      "三国",
-      "策略",
-      "多人"
     ],
     "updatedAt": "2026-12-13"
   },
