@@ -63,7 +63,7 @@ paths:
                   description: Up to 5 short tags such as Arcade, Puzzle, Action.
                 html:
                   type: string
-                  description: Complete standalone single-file HTML5 document (no size limit; soft warning only above 10 MB).
+                  description: Complete standalone single-file HTML5 document (maximum 25 MiB or 26,214,400 UTF-8 bytes; warning above 10 MiB).
       responses:
         "200":
           description: Published successfully
@@ -83,6 +83,17 @@ paths:
                   arcadeUrl:
                     type: string
                   deployNote:
+                    type: string
+                  warning:
+                    type: string
+        "413":
+          description: Game HTML exceeds 25 MiB in UTF-8.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
                     type: string
 components:
   securitySchemes:
