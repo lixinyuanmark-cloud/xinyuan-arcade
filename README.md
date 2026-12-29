@@ -6,6 +6,8 @@
 - **备用网页上传页**（`/studio.html`）与 **隐私说明页**（`/privacy.html`）
 - **ChatGPT 自定义 GPT 配置**（`chatgpt/custom-gpt-instructions.txt`、`chatgpt/openapi.yaml`）
 
+发布单个游戏时，网页上传、`publishGame` 和 MCP `publish_game` 都按 HTML 的 UTF-8 字节数计算大小。超过 10 MiB 会提示加载可能较慢，最多可发布 25 MiB（26,214,400 字节）。超过上限会在写入 GitHub 前拒绝。
+
 ---
 
 ## 第 1 步：用儿子的 GitHub 建仓库并上传代码

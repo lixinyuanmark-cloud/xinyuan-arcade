@@ -1,4 +1,4 @@
-const WARN_HTML_BYTES = 10 * 1024 * 1024; // 10 MB soft reminder only, never block
+import { MAX_HTML_BYTES, HTML_TOO_LARGE, htmlSizeWarning } from "../../../publish-size.js";
 const PROTOCOL_VERSION = "2025-03-26";
 
 const CORS_HEADERS = {
@@ -94,14 +94,12 @@ async function publishGameToGitHub(env, origin, args) {
     throw new Error("Title is required and must be at most 80 characters.");
   }
   const htmlBytes = new TextEncoder().encode(html).length;
+  if (htmlBytes > MAX_HTML_BYTES) throw new Error(HTML_TOO_LARGE);
   if (htmlBytes < 50) throw new Error("HTML content is too short or empty.");
   if (!/<(html|!doctype|body|canvas|script)/i.test(html)) {
     throw new Error("HTML content does not look like a valid HTML document.");
   }
-  const sizeWarning =
-    htmlBytes > WARN_HTML_BYTES
-      ? `Note: this game file is ${(htmlBytes / (1024 * 1024)).toFixed(2)} MB (over 10 MB). It was published as-is, though loading may take a moment.`
-      : null;
+  const sizeWarning = htmlSizeWarning(htmlBytes);
 
   const owner = encodeURIComponent(env.GITHUB_OWNER);
   const repo = encodeURIComponent(env.GITHUB_REPO);
@@ -214,7 +212,7 @@ const TOOLS = [
   {
     name: "publish_game",
     description:
-      "Publish a new single-file HTML5 game or update an existing game on Xinyuan's Arcade (https://xinyuan.li). Keep HTML untouched and do not restrict file size; if larger than 10 MB, still publish as-is and mention the size warning to the user.",
+      "Publish a new single-file HTML5 game or update an existing game on Xinyuan's Arcade (https://xinyuan.li). Publish HTML unchanged up to 25 MiB (26,214,400 UTF-8 bytes). Above 10 MiB, relay the size warning.",
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
@@ -244,7 +242,7 @@ const TOOLS = [
         },
         html: {
           type: "string",
-          description: "Complete standalone single-file HTML5 document (inline CSS and JS, zero external dependencies).",
+          description: "Complete standalone single-file HTML5 document (inline CSS and JS, zero external dependencies, maximum 25 MiB in UTF-8).",
         },
       },
       additionalProperties: false,

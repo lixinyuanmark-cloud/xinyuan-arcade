@@ -1,4 +1,4 @@
-const WARN_HTML_BYTES = 10 * 1024 * 1024; // 10 MB soft reminder only, never block
+import { MAX_HTML_BYTES, HTML_TOO_LARGE, htmlSizeWarning } from "../../publish-size.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -96,16 +96,14 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: "Title is required and must be at most 80 characters." }, 400);
   }
   const htmlBytes = new TextEncoder().encode(html).length;
+  if (htmlBytes > MAX_HTML_BYTES) return jsonResponse({ error: HTML_TOO_LARGE }, 413);
   if (htmlBytes < 50) {
     return jsonResponse({ error: "HTML content is too short or empty." }, 400);
   }
   if (!/<(html|!doctype|body|canvas|script)/i.test(html)) {
     return jsonResponse({ error: "HTML content does not look like a valid HTML document." }, 400);
   }
-  const sizeWarning =
-    htmlBytes > WARN_HTML_BYTES
-      ? `Note: this game file is ${(htmlBytes / (1024 * 1024)).toFixed(2)} MB (over 10 MB). It was published as-is, though loading may take a moment.`
-      : null;
+  const sizeWarning = htmlSizeWarning(htmlBytes);
 
   const owner = encodeURIComponent(env.GITHUB_OWNER);
   const repo = encodeURIComponent(env.GITHUB_REPO);
